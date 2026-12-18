@@ -19,15 +19,115 @@ concurrency:
 
 jobs:
   lint:
-    # Intentionally tracked at @main (not SHA-pinned) so org-wide CI improvements, security fixes, and build optimizations propagate without PR churn across all craftapp repos.
-    uses: storytold/craft-common-actions/.github/workflows/packaging-lint.yml@main
-    with:
-      extra-checks-script: packaging/check-app-specific.sh
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install lint tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            shellcheck desktop-file-utils appstream libxml2-utils python3-yaml
+          archive="$RUNNER_TEMP/actionlint.tar.gz"
+          curl --proto '=https' --proto-redir '=https' -fsSL -o "$archive" \
+            https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $archive" | sha256sum -c -
+          tar -xz -C "$RUNNER_TEMP" -f "$archive" actionlint
+          pwsh_archive="$RUNNER_TEMP/powershell.tar.gz"
+          curl --proto '=https' --proto-redir '=https' -fsSL -o "$pwsh_archive" \
+            https://github.com/PowerShell/PowerShell/releases/download/v7.5.4/powershell-7.5.4-linux-x64.tar.gz
+          echo "1fd7983fe56ca9e6233f126925edb24bf6b6b33e356b69996d925c4db94e2fef  $pwsh_archive" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/powershell"
+          tar -xz -C "$RUNNER_TEMP/powershell" -f "$pwsh_archive"
+          echo "$RUNNER_TEMP" >>"$GITHUB_PATH"
+          echo "$RUNNER_TEMP/powershell" >>"$GITHUB_PATH"
+      - name: actionlint
+        run: actionlint -color
+      - name: shellcheck
+        run: |
+          set -euo pipefail
+          sh_files="$(find packaging -type f -name '*.sh')"
+          if [[ -f packaging/linux/AppRun ]]; then
+            sh_files="$sh_files packaging/linux/AppRun"
+          fi
+          # shellcheck disable=SC2086
+          shellcheck $sh_files
+      - name: AppImage AppRun desktop integration
+        run: bash packaging/linux/apprun-test.sh
+      - name: PowerShell parse
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($f in Get-ChildItem packaging/windows/*.ps1) {
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$null, [ref]$errors) | Out-Null
+            if ($errors) { $errors | ForEach-Object { Write-Output "::error file=$($f.Name)::$_" }; exit 1 }
+            Write-Output "ok $($f.Name)"
+          }
+          if (Test-Path ./packaging/windows/check-icons.ps1) {
+            ./packaging/windows/check-icons.ps1
+          }
+      - name: XML, desktop entry, AppStream, Flatpak manifest
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(packaging/windows/*.wxs packaging/windows/*.wxl packaging/macos/*.plist* packaging/linux/*.xml*)
+          if ((${#files[@]})); then
+            xmllint --noout "${files[@]}"
+          fi
+          wxs=(packaging/windows/*.wxs)
+          if ((${#wxs[@]})); then
+            bad="$(grep -oE '<Icon Id="[^"]*"' "${wxs[@]}" | grep -vE '\.(ico|exe)"$' || true)"
+            if [[ -n "$bad" ]]; then
+              echo "::error::Icon Id must end in .ico or .exe"
+              echo "$bad"
+              exit 1
+            fi
+            dup="$(grep -oiE '(UpgradeCode|Guid)="[0-9A-F-]{36}"' "${wxs[@]}" | cut -d'"' -f2 | sort -f | uniq -di || true)"
+            if [[ -n "$dup" ]]; then
+              echo "::error::duplicate GUID"
+              echo "$dup"
+              exit 1
+            fi
+          fi
+          for df in packaging/linux/*.desktop; do
+            [[ -f "$df" ]] || continue
+            desktop-file-validate "$df"
+          done
+          for mi in packaging/linux/*.metainfo.xml.in; do
+            [[ -f "$mi" ]] || continue
+            base="$(basename "$mi" .in)"
+            sed -e 's/@VERSION@/0.0.0/' -e 's/@DATE@/2026-01-01/' "$mi" >"$RUNNER_TEMP/$base"
+            appstreamcli validate --no-net --explain "$RUNNER_TEMP/$base"
+          done
+          python3 - <<'PY'
+          import glob
+          import yaml
+
+          src_files = [f for f in glob.glob("packaging/linux/flatpak/*.yml") if not f.endswith(".bundle.yml")]
+          bundle_files = glob.glob("packaging/linux/flatpak/*.bundle.yml")
+          if src_files and bundle_files:
+              src = yaml.safe_load(open(src_files[0], encoding="utf-8"))
+              bundle = yaml.safe_load(open(bundle_files[0], encoding="utf-8"))
+              for key in ("runtime", "runtime-version", "sdk", "finish-args"):
+                  if key in src and key in bundle:
+                      assert src[key] == bundle[key], f"Flatpak manifests disagree on {key}: {src[key]} vs {bundle[key]}"
+              print("Flatpak manifests ok")
+          PY
+      - name: App-specific packaging checks
+        run: bash packaging/check-app-specific.sh
 
   freebsd-layout:
     # The FreeBSD package layout, with stub binaries standing in for the build: RFC-0018 rule 1.9
     # puts borniteui-cli's man pages and its bash, zsh and fish completions in it.
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7.0.1
@@ -36,7 +136,7 @@ jobs:
       - name: FreeBSD package layout (dry run)
         run: |
           CARGO_TARGET_DIR="$RUNNER_TEMP/figcraft-target" bash packaging/freebsd/package.sh --dry-run
-          listing="$(tar -tzf "$RUNNER_TEMP"/figcraft-target/freebsd-package/figcraft-*-freebsd-x86_64.tar.gz)"
+          listing="$(tar -tzf "$RUNNER_TEMP"/figcraft-target/freebsd-package/borniteui-*-freebsd-x86_64.tar.gz)"
           for f in man/man1/borniteui-cli.1 share/bash-completion/completions/borniteui-cli \
             share/zsh/site-functions/_borniteui-cli share/fish/vendor_completions.d/borniteui-cli.fish; do
             grep -q "/$f$" <<<"$listing" || { echo "::error::$f is missing from the FreeBSD package"; exit 1; }
@@ -48,7 +148,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@v2.23.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
       - uses: actions/checkout@v7.0.1

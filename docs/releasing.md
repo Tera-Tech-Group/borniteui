@@ -44,11 +44,12 @@ lowercase (`borniteui-<version>-<platform>-<arch>.<ext>`, `studio.norite.bornite
 Pushing to `release` again before publishing rebuilds the same draft and replaces its assets.
 After the draft is published, the workflow refuses to touch that version again, so bump first.
 
-**Dry runs:** `gh workflow run release.yml --ref <branch> -f version=0.2.0-rc.1` builds every
-unsigned platform (Linux, Flatpak, FreeBSD, Web, the server) on any branch. Only the macOS,
-Windows and draft-release jobs declare `environment: release`; off the `release` branch the
-environment refuses them (0 steps) and no release is created. The `version` input is applied with
-`xtask version set` before building, so the binaries report it too.
+**Dry runs:** `gh workflow run release.yml --ref <branch> -f version=0.2.0-rc.1 -f dry-run=true`
+builds every platform except macOS, unsigned, including the Windows x64 and ARM64 packages, and
+does not create a release. A push to `release`, or a dispatch on that branch with `dry-run` left
+off, signs macOS (`APPLE_*`), Windows (`WINDOWS_CERTIFICATE*` or `AZURE_*`) and Linux
+(`LINUX_SIGNING_KEY`) and opens the draft. The `version` input is applied with `xtask version set`
+before building, so the binaries report it too.
 
 ## The default server
 
@@ -86,12 +87,12 @@ faces that are. The release workflow leaves it unset.
 
 | Platform | Artifacts | Built on |
 |---|---|---|
-| macOS 11+ (universal) | `borniteui-<v>-macos-universal.dmg`, `borniteui-cli-<v>-macos-universal.zip` | `macos-15-xlarge` |
-| Windows 10+ x64 / x86 / arm64 | `borniteui-<v>-windows-<arch>.msi`, `borniteui-<v>-windows-<arch>-portable.zip` | `windows-latest` (arm64 cross-compiled) |
-| Linux x86_64 / aarch64 | `borniteui-<v>-linux-<arch>.{AppImage,AppImage.zsync,deb,rpm,tar.gz,flatpak}` | `ubuntu-22.04` / `ubuntu-22.04-arm` (Flatpak: 24.04) |
-| Linux riscv64 | `borniteui-<v>-linux-riscv64.tar.gz` (CLI smoke-tested under QEMU; needs glibc ≥ 2.39) | cross-compiled on `ubuntu-24.04` against ports.ubuntu.com riscv64 libraries |
-| FreeBSD 15.1+ x86_64 | `borniteui-<v>-freebsd-x86_64.tar.gz` | FreeBSD 15.1 VM on `ubuntu-latest` |
-| Web | `figcraft-web-<v>.zip` (static site; [`packaging/web/README.md`](../packaging/web/README.md)) | `ubuntu-latest` |
+| macOS 11+ (universal) | `borniteui-<v>-macos-universal.dmg`, `borniteui-cli-<v>-macos-universal.zip` | `macos-15` (signed releases only) |
+| Windows 10+ x64 / arm64 | `borniteui-<v>-windows-<arch>.msi`, `borniteui-<v>-windows-<arch>-portable.zip` | `windows-latest` / `windows-11-arm` (ARM64 is native) |
+| Linux x86_64 / aarch64 | `borniteui-<v>-linux-<arch>.{AppImage,AppImage.zsync,deb,rpm,tar.gz,flatpak,pkg.tar.zst}` | `ubuntu-22.04` / `ubuntu-22.04-arm` (Flatpak and Arch: 24.04) |
+| Linux riscv64 | `borniteui-<v>-linux-riscv64.tar.gz` (CLI smoke-tested under QEMU; needs glibc ≥ 2.39), plus deb and rpm | cross-compiled on `ubuntu-24.04` against ports.ubuntu.com riscv64 libraries |
+| FreeBSD 15.1+ x86_64 | `borniteui-<v>-freebsd-x86_64.tar.gz` | FreeBSD 15.1 VM on `ubuntu-24.04` |
+| Web | `figcraft-web-<v>.zip` (static site; [`packaging/web/README.md`](../packaging/web/README.md)) | `ubuntu-24.04` |
 | Server, Linux x86_64 / aarch64 | `borniteui-server-<v>-linux-<arch>.tar.gz` (the collaboration server; [`server.md`](server.md)) | `ubuntu-22.04` / `ubuntu-22.04-arm` |
 
 `borniteui-cli` ships in every desktop package (and its own macOS zip) when `apps/figcraft-cli`
@@ -148,7 +149,7 @@ success or failure; neither check repairs metadata. `makehybrid -hfs` is avoided
 FinderInfo to resources after signing (#387). `bash packaging/macos/dmg-test.sh` exercises this
 round trip with an ad-hoc signed fixture, rejects FinderInfo in either the image or installation
 copy, a missing app and a top-level app symlink, and checks mount cleanup. The release workflow runs it once
-in a separate `macOS DMG integrity` job, without signing secrets, before the shared release job.
+in a separate `macOS DMG integrity` job, without signing secrets, before the macOS package job.
 Local packaging runs only the real artifact checks, without repeating the fixture test.
 
 Locally (no certificates: ad-hoc signature, no notarization):
@@ -177,7 +178,7 @@ exes, builds the MSI with WiX v5 (`borniteui.wxs`: per-machine, Start Menu short
 icon), validates ICE50, signs the MSI and zips a portable build. `sign.ps1` uses a `.pfx`
 (`WINDOWS_CERTIFICATE*`) or Azure Trusted Signing (`AZURE_*`), else warns and leaves files
 unsigned. `apps/figcraft/build.rs` embeds the icon and version info with `winresource`.
-`.github/workflows/windows-arm64.yml` installs the arm64 MSI on real ARM64 hardware nightly.
+`.github/workflows/windows-arm64.yml` builds the unsigned arm64 MSI on `windows-11-arm` and installs it there.
 
 Locally on Windows: `dotnet tool install -g wix --version 5.0.2`,
 `wix extension add -g WixToolset.UI.wixext/5.0.2 WixToolset.Util.wixext/5.0.2`, then
@@ -204,7 +205,7 @@ The `linux-riscv64` job cross-compiles with `CROSS_ARCH`/`CROSS_TARGET`/`CROSS_C
 ### FreeBSD
 
 The `freebsd` job runs `packaging/freebsd/package.sh` in a FreeBSD 15.1 VM
-(`step-security/freebsd-vm`, pinned by commit) and writes a `/usr/local`-style tarball.
+on `ubuntu-24.04` and writes a `/usr/local`-style tarball.
 `packaging/freebsd/package.sh --dry-run` checks the layout on any OS with stub binaries
 (packaging-lint runs it). `.github/workflows/freebsd.yml` builds, tests and packages nightly.
 
@@ -235,18 +236,19 @@ with `web-release`. The desktop builds keep `release`.
 ## Secrets
 
 All signing secrets are **`release`-environment secrets** (deployment branches: `release` only),
-never repo or org secrets. Names (identical in every app): `APPLE_CERTIFICATE`,
-`APPLE_CERTIFICATE_PASSWORD`, `KEYCHAIN_PASSWORD`, `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID`,
-`WINDOWS_CERTIFICATE`, `WINDOWS_CERTIFICATE_PASSWORD`, `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`,
-`AZURE_CLIENT_SECRET`, `AZURE_SIGNING_ENDPOINT`, `AZURE_SIGNING_ACCOUNT`, `AZURE_CERT_PROFILE`.
-Each is optional: a missing one gives an unsigned artifact and a `::warning::`. An org admin
-provisions the environment, ruleset and secrets, and
-adds the repo to the org's Default runner group so `macos-15-xlarge` can pick up the job.
+never repo or org secrets. Names: `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`,
+`KEYCHAIN_PASSWORD`, `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID`, `WINDOWS_CERTIFICATE`,
+`WINDOWS_CERTIFICATE_PASSWORD`, `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`,
+`AZURE_SIGNING_ENDPOINT`, `AZURE_SIGNING_ACCOUNT`, `AZURE_CERT_PROFILE`, `LINUX_SIGNING_KEY`.
+Windows accepts either the `WINDOWS_CERTIFICATE` pair or the six `AZURE_*` values. A signed
+release fails closed when the secrets for that platform are missing. A dry run does not read
+them. An org admin provisions the environment, ruleset and secrets. macOS packaging uses the
+hosted `macos-15` runner.
 
 ## Checks
 
-- `.github/workflows/ci.yml` (PRs and `main`, Linux only): fmt, clippy `-D warnings`, tests,
-  layering, asset attribution, wasm32 check. No macOS in CI (playbook).
+- `.github/workflows/ci.yml` (PRs and `main`, `ubuntu-24.04`): fmt, clippy `-D warnings`, tests,
+  layering, asset attribution, wasm32 check. No macOS in CI.
 - `.github/workflows/packaging-lint.yml` (changes to `packaging/` or workflows): actionlint,
   shellcheck, the AppRun test, a PowerShell parse, the MSI icon check, the FreeBSD dry run, a
   grep for other products' names, xmllint, `desktop-file-validate`, `appstreamcli validate` and
@@ -254,6 +256,5 @@ adds the repo to the org's Default runner group so `macos-15-xlarge` can pick up
 
 ## Flatpak OCI images
 
-BorniteUI does not publish Flatpak OCI images. The release workflow sets `stage-flatpak-oci: false`
-and has no job that pushes to a container registry. Flatpak bundles built locally with
-`packaging/linux/flatpak-bundle.sh` stay on disk.
+BorniteUI does not publish Flatpak OCI images. The release workflow builds `.flatpak` bundles and
+attaches them to the draft release. It has no job that pushes to a container registry.

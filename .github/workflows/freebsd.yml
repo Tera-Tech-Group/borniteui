@@ -4,9 +4,8 @@
 # before it can fail a release. Nothing is uploaded and no secrets are used.
 name: FreeBSD
 
-# The VM build is slow, so it runs nightly on main and on pushes to `release`, not on every pull
-# request: a drifted dependency still shows up within a day, and always before a release ships.
-# PRs that change the FreeBSD workflow or packaging itself still run it.
+# The VM build is slow, so it runs on pushes to `release` and when someone starts it, not on every
+# pull request. PRs that change the FreeBSD workflow or packaging itself still run it.
 on:
   push:
     branches: [release]
@@ -24,10 +23,72 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  GIT_CONFIG_COUNT: 1
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
+
 jobs:
   freebsd:
-    # Intentionally tracked at @main (not SHA-pinned) so org-wide CI improvements, security fixes, and build optimizations propagate without PR churn across all craftapp repos.
-    uses: storytold/craft-common-actions/.github/workflows/freebsd.yml@main
-    with:
-      run-package-check: true
-      craft-fonts-ref: 24784f1552471dad877558495d2f3acfc50430c5
+    name: FreeBSD 15 x86_64 (build + test)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check out craft-fonts
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: storytold/craft-fonts
+          ref: 24784f1552471dad877558495d2f3acfc50430c5
+          path: craft-fonts
+          persist-credentials: false
+      - name: Free space and add swap for the VM
+        run: |
+          set -euo pipefail
+          sudo rm -rf -- /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          sudo fallocate -l 8G /swapfile-borniteui
+          sudo chmod 600 /swapfile-borniteui
+          sudo mkswap /swapfile-borniteui >/dev/null
+          sudo swapon /swapfile-borniteui
+      - name: Build, test, and package in FreeBSD 15.1
+        uses: step-security/freebsd-vm@v1.5.9
+        with:
+          release: "15.1"
+          cpu: 4
+          mem: 12288
+          copyback: false
+          disable-cache: ${{ github.event_name == 'pull_request' }}
+          prepare: |
+            pkg install -y bash git curl pkgconf cmake-core python3 libxkbcommon wayland libX11 libXcursor libXrandr libXi libxcb mesa-libs vulkan-loader gtk3 libsoup3 fontconfig freetype2 alsa-lib dejavu
+            curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain 1.95.0
+          run: |
+            set -eu
+            . "$HOME/.cargo/env"
+            export CARGO_TERM_COLOR=always
+            export CARGO_INCREMENTAL=0
+            export CARGO_BUILD_JOBS=2
+            export CARGO_TARGET_DIR=/var/tmp/borniteui-target
+            export CRAFT_FONTS_DIR="$PWD/craft-fonts"
+            export CRAFT_FONTS_REQUIRED=1
+            mkdir -p "$CARGO_TARGET_DIR"
+            rustc --version
+            cargo test --workspace --locked
+            bash packaging/freebsd/package.sh
+            found=0
+            for archive in dist/release/borniteui-*-freebsd-*.tar.gz; do
+              if [ -f "$archive" ]; then
+                found=1
+                echo "ok $archive"
+              fi
+            done
+            if [ "$found" -eq 0 ]; then
+              ls -l dist/release || true
+              echo "error: FreeBSD packaging produced no tarball" >&2
+              exit 1
+            fi
