@@ -236,12 +236,13 @@ pub(super) fn sync(app: &mut FigApp, ctx: &egui::Context, ppp: f32, max_side: u3
 
 /// What the canvas shows that the sprite can't stand in for.
 fn view_allows(ds: &figcraft_engine::DocState) -> bool {
-    !ds.view.outlines
-        && !ds.view.outlines_selection
-        && !ds.view.outline_hidden
-        && ds.focused().is_none()
-        && ds.view.pixel_preview_scale().is_none()
-        && !(ds.view.proof_srgb && !ds.doc.color_profile.is_srgb())
+    let blocked = ds.view.outlines
+        || ds.view.outlines_selection
+        || ds.view.outline_hidden
+        || ds.focused().is_some()
+        || ds.view.pixel_preview_scale().is_some()
+        || (ds.view.proof_srgb && !ds.doc.color_profile.is_srgb());
+    !blocked
 }
 
 /// The largest scale `figcraft_render::render_area` renders at (it clamps to this).
