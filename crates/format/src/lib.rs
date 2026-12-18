@@ -71,6 +71,15 @@ use serde_json::Value;
 use serde_json::json;
 use sha2::Digest;
 
+/// What a person reads for a format error. The shared format crate still names the upstream product.
+pub fn error_text(err: &FormatError) -> String {
+    match err {
+        FormatError::Io(message) => message.clone(),
+        FormatError::Corrupt(message) => format!("not a valid BorniteUI file: {message}"),
+        FormatError::Newer(version) => format!("this file was saved by a newer BorniteUI (format version {version})"),
+    }
+}
+
 pub use craft_figcraft_format::{
     BRANCH_INDEX, BranchEntry as NativeBranchEntry, BranchIndex as NativeBranchIndex, BranchState as NativeBranchState, DOCUMENT_RATIO, EXTENSION,
     FORMAT, FormatError, IMAGE_BUDGET, ImageBudget, MAX_BRANCHES, MAX_DOCUMENT, MAX_MEMBER, MAX_UNPACKED, MAX_VERSION_BYTES, MAX_VERSION_DESCRIPTION,
