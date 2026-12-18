@@ -1,0 +1,4 @@
+The BorniteUI app icon and its nightly variant are Norite trademarks.
+
+They are not open source and are not covered by the MIT OR Apache-2.0 license of the
+software. See docs/brand/LICENSE-brand.txt.

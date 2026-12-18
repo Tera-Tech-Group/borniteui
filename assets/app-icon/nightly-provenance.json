@@ -1,0 +1,55 @@
+{
+  "title": "BorniteUI nightly deep-badge icons",
+  "author": "Norite",
+  "license": "Norite trademark; see docs/brand/LICENSE-brand.txt",
+  "inputs": [
+    {
+      "path": "assets/app-icon/borniteui-1024.png",
+      "sha256": "6c0ee7c1d4187658e9ac4d40fd2ac27c84162f00f15c511cb8514a0d452df022",
+      "purpose": "the 1024 px badge render; every nightly frame is an area average of it"
+    }
+  ],
+  "method": {
+    "kind": "generated derivative of the Norite BorniteUI icon (packaging/nightly-icons.py)",
+    "original_palette": {
+      "glyph": "#f2eee6",
+      "background": "#5443b8"
+    },
+    "nightly_background": "#382c7a",
+    "transform": "Solve each pixel's field contribution from the badge colour (the bone glyph is near-neutral), move that contribution one third of the way toward black, and leave the glyph and alpha as they are. Frames are premultiplied area averages of the 1024 px master. Windows frames are 32bpp DIBs up to 128 px plus one 256 px PNG; the macOS slots are PNG payloads.",
+    "generator_sha256": "db1b41c9e23bd97d13e526a1c749c90bdbc70bc7dc357cf4744c8037e7a51f67"
+  },
+  "outputs": {
+    "assets/app-icon/borniteui-nightly-1024.png": "74ca99426a4ef088ae576e2ac08339c29a99f44730be8cde80f5f748302619de",
+    "assets/app-icon/borniteui-nightly.png": "60a06c1190ceb3a53e388aa5d230b79c120cac5b1f112ad51436d68e8ae4336d",
+    "assets/app-icon/borniteui-nightly-256.png": "2c078dc9a8945474a9c53edc5389114ad536f95a75b4e75146deca8fbcfcd3ea",
+    "assets/app-icon/borniteui-nightly-128.png": "3031b7865547aad3a966e72e241099f1c93734b95a6d3165582d37800bb17b22",
+    "assets/app-icon/borniteui-nightly-64.png": "7596ac725a25e35fe8a0ab630a73d3d73d79ca79730baa74f3d37bb47a1cf899",
+    "assets/app-icon/borniteui-nightly-48.png": "61db18cf758c557f56d92bd41c97ecc0fad846485dec24021b5d898182f5ba5f",
+    "assets/app-icon/borniteui-nightly-32.png": "1fba33d14281d5024cd4d81d42e3ac4c6e120c9bc3c91d6c547a0b81384f8296",
+    "assets/app-icon/borniteui-nightly-16.png": "a88a65657f3f706dd92dcdafa47f2626eeadd811643ebcdad1662070b5ca89bb",
+    "assets/app-icon/borniteui-nightly.ico": "a8be14e0d0c6cc9a239d8f8626bec8d0271e680478ede83cd7e0be74585fb8a6",
+    "assets/app-icon/borniteui-nightly.icns": "e1bf8f9629ec24558fbbd4d83edbfca432dabd189c35c148e524db29547554a3"
+  },
+  "ico_frame_sizes": [
+    16,
+    32,
+    48,
+    64,
+    128,
+    256
+  ],
+  "icns_png_slots": {
+    "icp4": 16,
+    "icp5": 32,
+    "ic11": 32,
+    "icp6": 64,
+    "ic12": 64,
+    "ic07": 128,
+    "ic08": 256,
+    "ic13": 256,
+    "ic09": 512,
+    "ic14": 512,
+    "ic10": 1024
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "id": "borniteui",
+  "name": "BorniteUI",
+  "upgradeCode": "F4356D7A-AC44-4A4D-9C5D-D311D556D0CD",
+  "sources": [
+    "borniteui.wxs"
+  ],
+  "icon": "assets/app-icon/borniteui.ico",
+  "localization": [
+    "borniteui.en-us.wxl"
+  ],
+  "extensions": [
+    "UI",
+    "Util"
+  ],
+  "payloads": [
+    "NOTICE",
+    "borniteui-cli.exe",
+    "borniteui.exe"
+  ],
+  "registry": [
+    [
+      "-1",
+      "Software\\Classes\\BorniteUI.Image\\shell\\open\\command",
+      "",
+      "\"[#FigcraftExe]\" \"%1\""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\.svg\\OpenWithProgids",
+      "BorniteUI.Image",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\.png\\OpenWithProgids",
+      "BorniteUI.Image",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\.jpg\\OpenWithProgids",
+      "BorniteUI.Image",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\.jpeg\\OpenWithProgids",
+      "BorniteUI.Image",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\BorniteUI.Sketch\\shell\\open\\command",
+      "",
+      "\"[#FigcraftExe]\" \"%1\""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\.sketch\\OpenWithProgids",
+      "BorniteUI.Sketch",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\BorniteUI.Design\\shell\\open\\command",
+      "",
+      "\"[#FigcraftExe]\" \"%1\""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\.fig\\OpenWithProgids",
+      "BorniteUI.Design",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\.jam\\OpenWithProgids",
+      "BorniteUI.Design",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\borniteui.exe",
+      "FriendlyAppName",
+      "BorniteUI"
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\borniteui.exe\\shell\\open\\command",
+      "",
+      "\"[#FigcraftExe]\" \"%1\""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\borniteui.exe\\SupportedTypes",
+      ".figcraft",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\borniteui.exe\\SupportedTypes",
+      ".svg",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\borniteui.exe\\SupportedTypes",
+      ".png",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\borniteui.exe\\SupportedTypes",
+      ".jpg",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\borniteui.exe\\SupportedTypes",
+      ".jpeg",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\borniteui.exe\\SupportedTypes",
+      ".sketch",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\borniteui.exe\\SupportedTypes",
+      ".fig",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\borniteui.exe\\SupportedTypes",
+      ".jam",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\borniteui.exe",
+      "",
+      "[#FigcraftExe]"
+    ],
+    [
+      "-1",
+      "Software\\BorniteUI",
+      "InstallDir",
+      "[INSTALLFOLDER]"
+    ]
+  ],
+  "mode": "dualScope"
+}
