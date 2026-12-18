@@ -2,8 +2,8 @@
 # Trusted signing step for the macOS Nightly, the stable release's macOS signing route
 # (import-cert.sh, then package.sh's codesign, notarytool and stapler steps):
 #
-#   nightly-sign.sh --arch aarch64 --input /abs/figcraft-<version>-macos-aarch64-nightly.zip \
-#                   --output /abs/<dir>/figcraft-<version>-macos-aarch64-nightly.zip
+#   nightly-sign.sh --arch aarch64 --input /abs/borniteui-<version>-macos-aarch64-nightly.zip \
+#                   --output /abs/<dir>/borniteui-<version>-macos-aarch64-nightly.zip
 #
 # Input: the unsigned archive nightly.sh made. Output: the same bundle signed with the Developer ID and
 # hardened runtime, notarized, with the ticket stapled into the bundle, zipped without extended
