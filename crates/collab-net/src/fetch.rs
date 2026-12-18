@@ -23,8 +23,9 @@ pub(crate) fn web(url: &str) -> Result<WebPage, String> {
     if !matches!(scheme.as_deref(), Some("http" | "https")) {
         return Err("only http and https addresses have previews".into());
     }
-    let agent = config(ureq::Agent::config_builder().max_redirects(5).user_agent(concat!("BorniteUI/", env!("CARGO_PKG_VERSION"), " (link preview)")))
-        .new_agent();
+    let agent =
+        config(ureq::Agent::config_builder().max_redirects(5).user_agent(concat!("BorniteUI/", env!("CARGO_PKG_VERSION"), " (link preview)")))
+            .new_agent();
     let mut resp = agent.get(url).call().map_err(|e| format!("couldn't reach {}: {e}", host(url)))?;
     let final_url = resp.get_uri().to_string();
     let content_type = header(&resp, "content-type");

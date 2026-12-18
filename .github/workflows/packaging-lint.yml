@@ -40,14 +40,10 @@ jobs:
             https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
           echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $archive" | sha256sum -c -
           tar -xz -C "$RUNNER_TEMP" -f "$archive" actionlint
-          pwsh_archive="$RUNNER_TEMP/powershell.tar.gz"
-          curl --proto '=https' --proto-redir '=https' -fsSL -o "$pwsh_archive" \
-            https://github.com/PowerShell/PowerShell/releases/download/v7.5.4/powershell-7.5.4-linux-x64.tar.gz
-          echo "1fd7983fe56ca9e6233f126925edb24bf6b6b33e356b69996d925c4db94e2fef  $pwsh_archive" | sha256sum -c -
-          mkdir -p "$RUNNER_TEMP/powershell"
-          tar -xz -C "$RUNNER_TEMP/powershell" -f "$pwsh_archive"
           echo "$RUNNER_TEMP" >>"$GITHUB_PATH"
-          echo "$RUNNER_TEMP/powershell" >>"$GITHUB_PATH"
+          # ubuntu-24.04 already provides pwsh, which is what the upstream packaging-lint
+          # action runs. The PowerShell linux tarball stores pwsh as mode 664, so extracting
+          # it onto PATH makes `shell: pwsh` fail with "Permission denied".
       - name: actionlint
         run: actionlint -color
       - name: shellcheck
