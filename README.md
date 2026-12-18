@@ -33,12 +33,12 @@
 
 <p align="center">
   <a href="#a-look-around">A look around</a> ·
-  <a href="#made-in-figcraft">Made in BorniteUI</a> ·
+  <a href="#made-in-borniteui">Made in BorniteUI</a> ·
   <a href="#features">Features</a> ·
   <a href="#built-for-agents">Agents</a> ·
   <a href="#under-the-hood">Under the hood</a> ·
   <a href="#get-started">Get started</a> ·
-  <a href="#the-crafting-apps">Crafting Apps</a> ·
+  <a href="#the-norite-suite">Norite Suite</a> ·
 </p>
 
 <br>
@@ -193,8 +193,7 @@ borniteui-cli run build-card.json --out card.figcraft
 # Every command, with its parameters
 borniteui-cli commands --filter autoLayout
 
-# Let an agent work in the open window over MCP (once agents are on in Preferences › AI agents,
-# or in the ArtCraft Launcher's switch with the suite's AI-MCP flag)
+# Let an agent work in the open window over MCP (once agents are on in Preferences › AI agents)
 borniteui-cli mcp --automation-read-root AGENT_FOLDER --automation-write-root AGENT_FOLDER
 # Or headless: the files its calls name stay inside these folders (docs/mcp.md lists the exceptions)
 borniteui-cli mcp --headless --automation-read-root DIR --automation-write-root DIR
@@ -285,46 +284,17 @@ know what sharing does:
 
 The default server's terms are in [`docs/online-sharing-terms.md`](docs/online-sharing-terms.md).
 
-## The Crafting Apps
+## The Norite Suite
 
-BorniteUI is one of the **Crafting Apps**: free, open-source creative tools from the
-[ArtCraft](https://norite.studio/) team, each written from scratch in Rust and each able to
-stand on its own.
+BorniteUI is the interface-design app in the [Norite Suite](https://norite.studio/): free,
+open-source software written from scratch in Rust, able to stand on its own.
 
-| | App | What it's for | Code | Learn more |
-|:-:|---|---|---|---|
-| <img src="https://raw.githubusercontent.com/storytold/photocraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.photocraft.png" alt="" width="32" height="32"> | **PhotoCraft** | Image editing: layers, masks, type and real PSD files | [GitHub](https://github.com/storytold/photocraft) | [Website](https://norite.studio/apps/photocraft) |
-| <img src="https://raw.githubusercontent.com/storytold/vectorcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.vectorcraft.png" alt="" width="32" height="32"> | **VectorCraft** | Vector illustration | [GitHub](https://github.com/storytold/vectorcraft) | [Website](https://norite.studio/apps/vectorcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/filmcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.filmcraft.png" alt="" width="32" height="32"> | **FilmCraft** | Video editing, color and sound | [GitHub](https://github.com/storytold/filmcraft) | [Website](https://norite.studio/apps/filmcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/lightcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.lightcraft.png" alt="" width="32" height="32"> | **LightCraft** | Photo library and raw development | [GitHub](https://github.com/storytold/lightcraft) | [Website](https://norite.studio/apps/lightcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/pdfcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.pdfcraft.png" alt="" width="32" height="32"> | **PdfCraft** | Reading, organizing and protecting PDFs | [GitHub](https://github.com/storytold/pdfcraft) | [Website](https://norite.studio/apps/pdfcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/effectcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.effectcraft.png" alt="" width="32" height="32"> | **EffectCraft** | Motion graphics and visual effects | [GitHub](https://github.com/storytold/effectcraft) | [Website](https://norite.studio/apps/effectcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/designcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.designcraft.png" alt="" width="32" height="32"> | **DesignCraft** | Page layout and publishing | [GitHub](https://github.com/storytold/designcraft) | [Website](https://norite.studio/apps/designcraft) |
-| <img src="https://raw.githubusercontent.com/Tera-Tech-Group/borniteui/main/assets/app-icon/hicolor/64x64/apps/studio.norite.borniteui.png" alt="" width="32" height="32"> | **BorniteUI** | Interface design and prototyping | [GitHub](https://github.com/Tera-Tech-Group/borniteui) | [Website](https://norite.studio/borniteui) |
-| <img src="https://raw.githubusercontent.com/storytold/wordcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.wordcraft.png" alt="" width="32" height="32"> | **WordCraft** | Word processing and documents | [GitHub](https://github.com/storytold/wordcraft) | [Website](https://norite.studio/apps/wordcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/soundcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.soundcraft.png" alt="" width="32" height="32"> | **SoundCraft** | Audio recording and editing | [GitHub](https://github.com/storytold/soundcraft) | [Website](https://norite.studio/apps/soundcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/deckcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.deckcraft.png" alt="" width="32" height="32"> | **DeckCraft** | Presentations and slide decks | [GitHub](https://github.com/storytold/deckcraft) | [Website](https://norite.studio/apps/deckcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/cadcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.cadcraft.png" alt="" width="32" height="32"> | **CADCraft** | Computer-aided design | [GitHub](https://github.com/storytold/cadcraft) | [Website](https://norite.studio/apps/cadcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/gridcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.gridcraft.png" alt="" width="32" height="32"> | **GridCraft** | Spreadsheets and data | [GitHub](https://github.com/storytold/gridcraft) | [Website](https://norite.studio/apps/gridcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/texturecraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.texturecraft.png" alt="" width="32" height="32"> | **TextureCraft** | 3D texture painting | [GitHub](https://github.com/storytold/texturecraft) | [Website](https://norite.studio/apps/texturecraft) |
-| <img src="https://raw.githubusercontent.com/storytold/craft-anything/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.craft-anything.png" alt="" width="32" height="32"> | **Craft Anything** | See how any software works, then build your own | [GitHub](https://github.com/storytold/craft-anything) | [Website](https://norite.studio/apps/craft-anything) |
-| <img src="https://raw.githubusercontent.com/tangency-labs/solidcraft/main/assets/icons/app/linux/exports/hicolor/64x64/apps/io.tangencylabs.solidcraft.png" alt="" width="32" height="32"> | **SolidCraft** | Parametric 3D CAD by Tangency Labs (community app) | [GitHub](https://github.com/tangency-labs/solidcraft) | |
-| <img src="https://raw.githubusercontent.com/storytold/anicraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.anicraft.png" alt="" width="32" height="32"> | **AniCraft** | 2D vector animation | [GitHub: AniCraft](https://github.com/storytold/anicraft) | [Website](https://norite.studio/apps/anicraft) |
-|  | **ArtCraft** | AI-assisted image and video creation | [GitHub: ArtCraft](https://github.com/storytold/artcraft) | [Website](https://norite.studio/) |
-| <img src="https://raw.githubusercontent.com/storytold/craft-launcher/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.artcraft-launcher.png" alt="" width="32" height="32"> | **ArtCraft Launcher** | Discover and install Craft apps | [GitHub: ArtCraft Launcher](https://github.com/storytold/craft-launcher) | [Releases](https://github.com/storytold/craft-launcher/releases) |
-| <img src="https://raw.githubusercontent.com/storytold/fontcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.fontcraft.png" alt="" width="32" height="32"> | **FontCraft** | Browse, compare and manage fonts | [GitHub: FontCraft](https://github.com/storytold/fontcraft) |  |
-| <img src="https://raw.githubusercontent.com/storytold/loopcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.loopcraft.png" alt="" width="32" height="32"> | **LoopCraft** | Beats, patterns and songs | [GitHub: LoopCraft](https://github.com/storytold/loopcraft) |  |
-| <img src="https://raw.githubusercontent.com/storytold/materialcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.materialcraft.png" alt="" width="32" height="32"> | **MaterialCraft** | Procedural materials | [GitHub: MaterialCraft](https://github.com/storytold/materialcraft) | [Website](https://norite.studio/apps/materialcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/stencilcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.stencilcraft.png" alt="" width="32" height="32"> | **StencilCraft** | Stencil design and cutting preparation | [GitHub: StencilCraft](https://github.com/storytold/stencilcraft) |  |
-
-And [**ArtCraft**](https://norite.studio/) itself, our AI image and video studio for artists who want real control.
-
-The Crafting Apps share the same conventions: clean-room and pure Rust, native on macOS, Windows, Linux and FreeBSD, in the browser via WebAssembly, and fully drivable by agents.
+It runs natively on macOS, Windows, Linux and FreeBSD, in the browser through WebAssembly, and
+through the same commands an agent can call. The suite's site is
+[norite.studio](https://norite.studio/), and BorniteUI's page is
+[norite.studio/borniteui](https://norite.studio/borniteui).
 
 <br>
-
-<p align="center">
-</p>
 
 <h3 align="center">Come make things with us</h3>
 
@@ -335,8 +305,7 @@ The Crafting Apps share the same conventions: clean-room and pure Rust, native o
 </p>
 
 <p align="center">
-  <a href="https://norite.studio/">getartcraft.com</a> ·
-  <a href="https://norite.studio/apps">The Crafting Apps</a> ·
+  <a href="https://norite.studio/">Norite Suite</a> ·
   <a href="https://norite.studio/borniteui">BorniteUI</a>
 </p>
 
@@ -345,20 +314,18 @@ The Crafting Apps share the same conventions: clean-room and pure Rust, native o
 ## License and credits
 
 BorniteUI is dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
-Copyright (c) 2026 ArtCraft Team and the BorniteUI contributors. Required notices are in [NOTICE](NOTICE).
+Required notices are in [NOTICE](NOTICE).
 
-Every icon in BorniteUI is drawn in code or made for this project, and bundled fonts, images and other
-assets keep their own open licenses; each one is listed with its author, source and license in
-[ATTRIBUTION.md](ATTRIBUTION.md).
+Every icon in BorniteUI is drawn in code or made for this project. Authors, sources and licenses
+for bundled files are listed in [ATTRIBUTION.md](ATTRIBUTION.md).
 
-The ArtCraft name, wordmark and logos in [`docs/brand/`](docs/brand/) are trademarks of the
-ArtCraft Team and are not covered by this license. They may be used only unmodified, and only as
-part of this repository and BorniteUI, under [`docs/brand/LICENSE-brand.txt`](docs/brand/LICENSE-brand.txt).
-Forks and modified versions must remove them.
+The Norite and BorniteUI names, wordmarks, marks and app icons in [`docs/brand/`](docs/brand/) and
+[`assets/app-icon/`](assets/app-icon/) are Norite trademarks. They are not covered by the MIT or
+Apache-2.0 license. Their terms are in [`docs/brand/LICENSE-brand.txt`](docs/brand/LICENSE-brand.txt).
 
 <p align="center">
-  <a href="https://norite.studio/"><img alt="ArtCraft" src="https://raw.githubusercontent.com/storytold/vectorcraft/main/docs/brand/artcraft-mark.png" width="28"></a><br>
-  <sub>Made by the <a href="https://norite.studio/">ArtCraft</a> team and community.</sub>
+  <a href="https://norite.studio/"><img alt="Norite" src="docs/brand/norite-mark-ink-transparent.svg" width="28"></a><br>
+  <sub>Made by <a href="https://norite.studio/">Norite</a>.</sub>
 </p>
 
 ## Star history
