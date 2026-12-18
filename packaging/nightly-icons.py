@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """Derive the Nightly app icons from the committed stable master, with no image tools needed.
 
-The Nightly uses the same chameleon on a deeper field, so the two icons are told apart at 16 px
-without a badge, crescent or letter. Nothing is upscaled: the 1024 px render (the real padded
-macOS-grid master) is the only input, and every smaller frame is an area average of it, so each
-size is rendered from the full detail.
+The Nightly uses the same BorniteUI badge on a deeper field, so the two icons are told apart at
+16 px without a letter. Nothing is upscaled: the 1024 px render is the only input, and every
+smaller frame is an area average of it.
 
-The background contribution of every pixel is solved from the palette's three colours (ink and
-paper are neutral, the field is saturated), the field colour is moved and the ink, paper, shading
-and alpha are left exactly as they are.
+The background contribution of every pixel is solved from the badge colour (the bone glyph is
+near-neutral), the field colour is moved one third of the way toward black, and the glyph and
+alpha are left as they are.
 
     python3 packaging/nightly-icons.py [--check]
 
@@ -23,10 +22,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ICONS = ROOT / "assets/app-icon"
-MASTER = ICONS / "figcraft-1024.png"
+MASTER = ICONS / "borniteui-1024.png"
 
-PALETTE_FIELD = (0x02, 0xda, 0x96)  # FigCraft green, the committed field
-NIGHTLY_FIELD = (0x01, 0x96, 0x68)  # the same field, deeper: one third of the way to black
+PALETTE_FIELD = (0x54, 0x43, 0xB8)  # BorniteUI badge
+NIGHTLY_FIELD = (0x38, 0x2C, 0x7A)  # the badge, one third of the way to black
 MASTER_SIZE = 1024
 # Windows frames: 32bpp DIBs up to 128 px (what every resource compiler and Explorer accepts) and
 # one PNG frame for 256. macOS: PNG payloads per slot, including the @2x slots iconutil expects.
@@ -232,14 +231,14 @@ def build():
     files = {}
     for size in PNG_SIZES:
         files[file_name(size)] = png_bytes(rendered[size], size)
-    files["figcraft-nightly.ico"] = ico([(size, dib(rendered[size], size)) for size in ICO_DIB_SIZES] + [(size, files[file_name(size)]) for size in ICO_PNG_SIZES])
-    files["figcraft-nightly.icns"] = icns({size: files[file_name(size)] for _, size in ICNS_SLOTS})
+    files["borniteui-nightly.ico"] = ico([(size, dib(rendered[size], size)) for size in ICO_DIB_SIZES] + [(size, files[file_name(size)]) for size in ICO_PNG_SIZES])
+    files["borniteui-nightly.icns"] = icns({size: files[file_name(size)] for _, size in ICNS_SLOTS})
     return files
 
 
 def file_name(size):
     """The committed file a frame of `size` px lives in (the 512 one is the plain nightly PNG)."""
-    return "figcraft-nightly.png" if size == 512 else f"figcraft-nightly-{size}.png"
+    return "borniteui-nightly.png" if size == 512 else f"borniteui-nightly-{size}.png"
 
 
 def png_bytes(rows, size):

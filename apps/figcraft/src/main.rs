@@ -1,4 +1,4 @@
-//! FigCraft desktop app.
+//! BorniteUI desktop app.
 //!
 //! Usage: `figcraft [--control <port>] [--fresh] [files…] [figcraft://join?…]` (an invite link
 //! joins that live session; the app registers itself as the opener of such links:
@@ -6,7 +6,7 @@
 //! Start on the Home screen; `--fresh`, or Shift held as the app starts, starts without them
 //! once), and files and links given here open in front of them.
 //!
-//! `--control <port>` (or `FIGCRAFT_CONTROL_PORT`) starts a localhost JSON-lines control server:
+//! `--control <port>` (or `BORNITEUI_CONTROL_PORT`) starts a localhost JSON-lines control server:
 //! `{"id":1,"method":"engine.execute","params":{"command":"shape.rectangle","params":{"x":0,"y":0,"width":100,"height":100}}}`
 //! → `{"id":1,"ok":true,"result":{…}}`. Methods: `figcraft_ui_egui::control`.
 //!
@@ -267,11 +267,11 @@ impl eframe::App for App {
 }
 
 /// The Windows taskbar identity of the Nightly: distinct from stable's, so both can be open.
-const NIGHTLY_WINDOW_ID: &str = "ai.storyteller.figcraft.nightly-v1";
+const NIGHTLY_WINDOW_ID: &str = "studio.norite.borniteui.nightly-v1";
 
 /// The window and Wayland/X11 app id: the Nightly's own, so its window is not the stable app's.
 fn window_app_id() -> &'static str {
-    if launch_profile::current().is_nightly() { NIGHTLY_WINDOW_ID } else { "ai.storyteller.figcraft" }
+    if launch_profile::current().is_nightly() { NIGHTLY_WINDOW_ID } else { "studio.norite.borniteui" }
 }
 
 /// Whether a desktop session can show a dialog (a headless run has no one to ask).
@@ -297,13 +297,13 @@ fn refusal_dialog(flavor: build_flavor::BuildFlavor, desktop_session: bool, maco
 /// X11/Wayland desktop (its release build has no console), and on standard error in every case (macOS
 /// included: a modal there before the event loop never appears). Always exits 2.
 fn report_launch_profile_error(error: &str) -> ! {
-    eprintln!("FigCraft launch profile: {error}");
+    eprintln!("borniteui: launch profile: {error}");
     if refusal_dialog(build_flavor::COMPILED, desktop_session(), cfg!(target_os = "macos")) {
         if let Err(error) = initialize_nightly_identity() {
-            eprintln!("FigCraft launch profile: {error}");
+            eprintln!("borniteui: launch profile: {error}");
         } else {
             let _ = rfd::MessageDialog::new()
-                .set_title("FigCraft Nightly")
+                .set_title("BorniteUI Nightly")
                 .set_description(error)
                 .set_level(rfd::MessageLevel::Error)
                 .set_buttons(rfd::MessageButtons::Ok)
@@ -344,7 +344,7 @@ fn prepare_launch() -> Option<Vec<std::ffi::OsString>> {
     // A bare version query must not resolve HOME or LOCALAPPDATA.
     if nightly_build && matches!(argv.as_slice(), [arg] if arg == "--version" || arg == "-V") {
         use std::io::Write as _;
-        let _ = writeln!(std::io::stdout(), "FigCraft {}", build_flavor::version(build_flavor::COMPILED, env!("FIGCRAFT_BUILT_VERSION")));
+        let _ = writeln!(std::io::stdout(), "BorniteUI {}", build_flavor::version(build_flavor::COMPILED, env!("FIGCRAFT_BUILT_VERSION")));
         return None;
     }
     let launcher_delimited = nightly_build && has_launcher_delimiter(&argv);
@@ -353,7 +353,7 @@ fn prepare_launch() -> Option<Vec<std::ffi::OsString>> {
         // Before root validation, logging, the update helper, fonts or any window: a runner reads
         // this line and the process ends. Nothing else may be printed here.
         use std::io::Write as _;
-        let _ = writeln!(std::io::stdout(), "FigCraft {}", build_flavor::version(build_flavor::COMPILED, env!("FIGCRAFT_BUILT_VERSION")));
+        let _ = writeln!(std::io::stdout(), "BorniteUI {}", build_flavor::version(build_flavor::COMPILED, env!("FIGCRAFT_BUILT_VERSION")));
         return None;
     }
     if let Err(error) = initialize_nightly_identity() {
@@ -418,7 +418,7 @@ fn main() -> eframe::Result {
     // answered before any startup effect (`prepare_launch`).
     if !nightly && args.iter().any(|a| a == "--version" || a == "-V") {
         println!(
-            "FigCraft {}{}",
+            "BorniteUI {}{}",
             env!("CARGO_PKG_VERSION"),
             option_env!("FIGCRAFT_BUILD_SHA").filter(|s| !s.is_empty()).map(|s| format!(" ({s})")).unwrap_or_default()
         );
@@ -427,14 +427,14 @@ fn main() -> eframe::Result {
     let args = args::parse(&args);
     if let Some(flag) = args.unknown.first() {
         eprintln!(
-            "FigCraft: unknown option {flag}\nUsage: figcraft [--control PORT] [--automation-read-root DIR]... [--automation-write-root DIR]... [--automation-allow-server URL]... [FILE | figcraft://join?...]..."
+            "BorniteUI: unknown option {flag}\nUsage: figcraft [--control PORT] [--automation-read-root DIR]... [--automation-write-root DIR]... [--automation-allow-server URL]... [FILE | figcraft://join?...]..."
         );
         std::process::exit(2);
     }
     let roots = match args.roots() {
         Ok(r) => r.map(Arc::new),
         Err(e) => {
-            eprintln!("FigCraft: {e}");
+            eprintln!("borniteui: {e}");
             std::process::exit(2);
         }
     };
@@ -442,7 +442,7 @@ fn main() -> eframe::Result {
     let fresh = start_shift::starts_fresh(args.fresh, start_shift::shift_held);
     // The control channel is the stable app's (agents, automation): a Nightly never opens one,
     // and never inherits the environment variable that would.
-    let port = if nightly { None } else { args.control.or_else(|| std::env::var("FIGCRAFT_CONTROL_PORT").ok().and_then(|p| p.parse().ok())) };
+    let port = if nightly { None } else { args.control.or_else(|| std::env::var("BORNITEUI_CONTROL_PORT").ok().and_then(|p| p.parse().ok())) };
     // System fonts: index them in the background, then wake the UI (an idle window draws no frames)
     // to lay text out again with them.
     let ctx_slot: Arc<Mutex<Option<egui::Context>>> = Arc::new(Mutex::new(None));
@@ -468,7 +468,7 @@ fn main() -> eframe::Result {
     let recovery = recovery::Shared::default();
     // A pen attached at start still opens the window through XWayland (#1180), where craft-tablet's
     // XInput2 reader gives it pressure. craft-tablet's native Wayland reader runs only with
-    // `FIGCRAFT_NATIVE_WAYLAND=1` until it has been tried with a pen on GNOME and KDE.
+    // `BORNITEUI_NATIVE_WAYLAND=1` until it has been tried with a pen on GNOME and KDE.
     #[cfg(target_os = "linux")]
     let xwayland = xwayland_pen::opens_through_xwayland();
     #[cfg(not(target_os = "linux"))]
@@ -558,7 +558,8 @@ fn main() -> eframe::Result {
         // The Launcher keeps the Nightly on the version it installed.
         fig.disable_updates();
     } else {
-        fig.set_startup_update_check(true);
+        // Startup update checks stay off. BorniteUI does not phone home to FigCraft's release feed.
+        fig.set_startup_update_check(false);
     }
     let own_roots = roots.clone();
     let files = file_watch::Watch::start(wake(&ctx_slot), roots.clone());
@@ -583,12 +584,12 @@ fn main() -> eframe::Result {
             control_server::serve_listener(listener, token, roots, q.clone(), slot.clone(), events.clone())
         }) {
             Ok(running) => {
-                eprintln!("FigCraft control server listening on 127.0.0.1:{}", running.port());
+                eprintln!("borniteui: control server listening on 127.0.0.1:{}", running.port());
                 control = Some(running);
             }
             Err(e) => {
                 log::error!("control server: {e}");
-                eprintln!("FigCraft control server on port {p}: {e}");
+                eprintln!("borniteui: control server on port {p}: {e}");
             }
         }
     }
@@ -619,11 +620,11 @@ fn main() -> eframe::Result {
     }
     // Who draws the window frame is decided once, before the viewport is built, by the shared
     // craft-window crate (the rest of the Craft suite uses it too). On macOS the system frame is
-    // kept with FigCraft's inset traffic lights; on Windows it is the system frame; on Linux the
+    // kept with BorniteUI's inset traffic lights; on Windows it is the system frame; on Linux the
     // decision follows the desktop: a Wayland compositor with server-side decorations (KDE, Sway,
     // Hyprland, COSMIC) or an X11 window manager keeps the native frame, while GNOME's Mutter —
     // which draws no server-side frame — leaves it to the app's own custom title bar. This replaces
-    // the old bespoke xdg-decoration probe that always drew FigCraft's custom title bar on KDE.
+    // the old bespoke xdg-decoration probe that always drew BorniteUI's custom title bar on KDE.
     let frame = desktop_frame(xwayland);
     fig.ui.title_bar = title_bar_for(&frame);
     fig.ui.captions = captions_for(&frame);
@@ -661,9 +662,9 @@ fn main() -> eframe::Result {
     let nightly_notice = Arc::new(std::sync::atomic::AtomicBool::new(false));
     if previous_unclean || health_warning {
         let message = if previous_unclean {
-            "The previous FigCraft Nightly session did not finish normally. You can report a problem from About. No diagnostics have been sent."
+            "The previous BorniteUI Nightly session did not finish normally. You can report a problem from About. No diagnostics have been sent."
         } else {
-            "FigCraft Nightly could not record its session health in its private profile. You can still edit, but detecting an abnormal exit is unavailable."
+            "BorniteUI Nightly could not record its session health in its private profile. You can still edit, but detecting an abnormal exit is unavailable."
         };
         with_app(|fig| fig.toast(message));
     }
@@ -682,7 +683,7 @@ fn main() -> eframe::Result {
         figcraft_ui_egui::channel::name(),
         options,
         Box::new(|cc| {
-            // The UI runtime FigCraft's egui UI is hosted by, before the first pass.
+            // The UI runtime BorniteUI's egui UI is hosted by, before the first pass.
             figcraft_ui_egui::framework::install(&cc.egui_ctx)?;
             if let Some(state) = &cc.wgpu_render_state {
                 graphics.opened(&state.adapter.get_info())?;
@@ -759,9 +760,9 @@ fn opens_new_file(first_run: bool, control: bool) -> bool {
 
 /// Whether this start should ask the system for a name to sign work with ([`user_name`]): the run
 /// has a settings folder, so a name taken now is kept with the preferences and never asked for
-/// again, and it was not started for an agent (`--control`, `FIGCRAFT_CONTROL_PORT`), which has to
+/// again, and it was not started for an agent (`--control`, `BORNITEUI_CONTROL_PORT`), which has to
 /// sign the same way on every machine. A machine that gives the app nowhere to keep anything
-/// (`FIGCRAFT_CONFIG_DIR` set empty) asks nothing either. The browser build, `figcraft-cli` and the
+/// (`BORNITEUI_CONFIG_DIR` set empty) asks nothing either. The browser build, `borniteui-cli` and the
 /// commands over the control channel never come through here at all.
 fn asks_for_user_name(settings: bool, control: bool) -> bool {
     settings && !control
@@ -775,7 +776,7 @@ fn asks_for_user_name(settings: bool, control: bool) -> bool {
 ///
 /// A blank stored name counts as that default too, because that is what `pref.userName` keeps:
 /// clearing Preferences ▸ Your name puts the default back, there being no empty name to hold. So,
-/// unlike WordCraft (#4368, where a name cleared in Options stays empty), a FigCraft name cleared
+/// unlike WordCraft (#4368, where a name cleared in Options stays empty), a BorniteUI name cleared
 /// on a desktop start is filled from the account again; the name to keep is one typed there.
 ///
 /// The name goes through `pref.userName`, as one typed in Preferences does, so it is cleaned the
@@ -794,8 +795,8 @@ fn use_system_user_name(session: &mut Session, ask: bool, system: impl FnOnce() 
     }
 }
 
-/// The window frame FigCraft starts with, decided by the shared craft-window crate so every Craft app
-/// agrees on who draws the frame per desktop. The override variable is `FIGCRAFT_TITLEBAR`
+/// The window frame BorniteUI starts with, decided by the shared craft-window crate so every Craft app
+/// agrees on who draws the frame per desktop. The override variable is `BORNITEUI_TITLEBAR`
 /// (`app` / `system`). macOS keeps its inset traffic lights unchanged (craft-window returns the
 /// desktop frame there); Windows keeps the system frame; on Linux the compositor/window manager
 /// decides (KDE/Sway/Hyprland/COSMIC and X11 keep the native frame, GNOME gets the custom one).
@@ -805,12 +806,12 @@ fn desktop_frame(xwayland: bool) -> craft_window::Frame {
     if xwayland && choice.overridden().is_none() { craft_window::Frame::Desktop } else { choice.into_frame() }
 }
 
-/// Map craft-window's [`craft_window::Frame`] onto FigCraft's own [`figcraft_ui_egui::TitleBar`].
+/// Map craft-window's [`craft_window::Frame`] onto BorniteUI's own [`figcraft_ui_egui::TitleBar`].
 ///
-/// `Frame::App` means the app draws its own frame — FigCraft's custom title bar. `Frame::Desktop`
-/// means the desktop draws it, but FigCraft keeps each platform's existing look there:
+/// `Frame::App` means the app draws its own frame — BorniteUI's custom title bar. `Frame::Desktop`
+/// means the desktop draws it, but BorniteUI keeps each platform's existing look there:
 /// - macOS: the inset title bar with its traffic lights (`TitleBar::Inset`), unchanged.
-/// - Windows: FigCraft's own custom title bar (`TitleBar::Custom`), unchanged — Windows never used
+/// - Windows: BorniteUI's own custom title bar (`TitleBar::Custom`), unchanged — Windows never used
 ///   the plain native frame, and craft-window returning `Desktop` on Windows must not change that.
 /// - Linux and the BSDs: the compositor's native frame (`TitleBar::Native`). This is the only
 ///   behaviour change: KDE and the other server-side-decoration compositors now keep their frame.
@@ -818,15 +819,15 @@ fn title_bar_for(frame: &craft_window::Frame) -> figcraft_ui_egui::TitleBar {
     use figcraft_ui_egui::TitleBar;
     match frame {
         craft_window::Frame::Desktop if cfg!(target_os = "macos") => TitleBar::Inset,
-        // Windows kept FigCraft's own title bar before this change; keep it.
+        // Windows kept BorniteUI's own title bar before this change; keep it.
         craft_window::Frame::Desktop if cfg!(target_os = "windows") => TitleBar::Custom,
         craft_window::Frame::Desktop => TitleBar::Native,
-        // The app draws the frame (GNOME's Wayland session, or a `FIGCRAFT_TITLEBAR=app` override).
+        // The app draws the frame (GNOME's Wayland session, or a `BORNITEUI_TITLEBAR=app` override).
         craft_window::Frame::App(_) => TitleBar::Custom,
     }
 }
 
-/// The window buttons FigCraft's own title bar draws: on Linux and the BSDs, where the app draws the frame only on a
+/// The window buttons BorniteUI's own title bar draws: on Linux and the BSDs, where the app draws the frame only on a
 /// desktop that leaves it to the app (GNOME), GNOME's round buttons in the desktop's `button-layout` (#2277);
 /// elsewhere the Windows buttons, all three at the right.
 fn captions_for(frame: &craft_window::Frame) -> craft_window::policy::Captions {
@@ -846,12 +847,12 @@ fn window_chrome(viewport: egui::ViewportBuilder, title_bar: figcraft_ui_egui::T
     }
 }
 
-/// Minimal native macOS menu bar: the FigCraft app menu (About, Services, Hide, guarded Quit)
+/// Minimal native macOS menu bar: the BorniteUI app menu (About, Services, Hide, guarded Quit)
 /// and AppKit's Window menu (Minimize, Zoom, Bring All to Front, plus OS-injected Move & Resize
 /// window tiling).
 #[cfg(target_os = "macos")]
 fn macos_menu_layout() -> craft_menu::Layout {
-    // The build channel's name, so the Nightly's menus say "FigCraft Nightly".
+    // The build channel's name, so the Nightly's menus say "BorniteUI Nightly".
     let name = figcraft_ui_egui::channel::name();
     let mut bar = craft_menu::MenuBar::default();
     bar.menus.push(craft_menu::Menu::new(
@@ -879,9 +880,9 @@ fn install_macos_menu(ctx: &egui::Context) -> Option<craft_menu::NativeMenu> {
 mod title_bar_tests {
     use figcraft_ui_egui::TitleBar;
 
-    /// craft-window's app frame (GNOME's Wayland session, or a `FIGCRAFT_TITLEBAR=app` override)
-    /// becomes FigCraft's custom title bar on every platform, and `window_chrome` then drops the
-    /// decorations so FigCraft draws its own.
+    /// craft-window's app frame (GNOME's Wayland session, or a `BORNITEUI_TITLEBAR=app` override)
+    /// becomes BorniteUI's custom title bar on every platform, and `window_chrome` then drops the
+    /// decorations so BorniteUI draws its own.
     #[test]
     fn the_app_frame_maps_to_the_custom_title_bar() {
         let layout = craft_window::Layout::default();
@@ -891,8 +892,8 @@ mod title_bar_tests {
         assert_eq!(viewport.decorations, Some(false));
     }
 
-    /// The app frame's window-button layout reaches FigCraft's bar: GNOME's round buttons in the desktop's order on
-    /// Linux (#2277), the Windows buttons on Windows; a desktop-drawn frame needs none of FigCraft's.
+    /// The app frame's window-button layout reaches BorniteUI's bar: GNOME's round buttons in the desktop's order on
+    /// Linux (#2277), the Windows buttons on Windows; a desktop-drawn frame needs none of BorniteUI's.
     #[test]
     fn the_app_frame_keeps_the_desktop_button_layout() {
         use craft_window::policy::CaptionFamily;
@@ -907,7 +908,7 @@ mod title_bar_tests {
     }
 
     /// craft-window's desktop frame keeps each platform's existing look: macOS its inset traffic
-    /// lights, Windows FigCraft's own custom title bar (unchanged), and Linux/BSD the compositor's
+    /// lights, Windows BorniteUI's own custom title bar (unchanged), and Linux/BSD the compositor's
     /// native frame. The Linux case is the only behaviour change: KDE and the other
     /// server-side-decoration compositors now keep their native frame.
     #[test]
@@ -1009,7 +1010,7 @@ mod macos_menu_tests {
             app_menu.children.iter().any(|n| matches!(n, Node::Item(it) if Builtin::of(&it.command) == Some(Builtin::Quit))),
             "App menu keeps craft-menu's guarded Quit item"
         );
-        assert!(app_menu.children.iter().any(|n| matches!(n, Node::Item(it) if it.command.id == "help.about")), "App menu keeps About FigCraft");
+        assert!(app_menu.children.iter().any(|n| matches!(n, Node::Item(it) if it.command.id == "help.about")), "App menu keeps About BorniteUI");
 
         let window_menu = layout.bar.menu(MenuRole::Window).expect("macOS menu bar registers a Window menu for OS tiling");
         for kind in [Standard::Minimize, Standard::Zoom, Standard::BringAllToFront] {
@@ -1123,7 +1124,7 @@ mod system_name_tests {
     fn a_cleared_name_is_the_default_and_is_taken_from_the_account_again() {
         // Clearing Preferences ▸ Your name puts the default back (`pref.userName` has no empty name
         // to hold), so the next desktop start reads it as "no name chosen" and fills the account's.
-        // WordCraft (#4368) keeps a cleared name empty; FigCraft has no cleared state to honour, so
+        // WordCraft (#4368) keeps a cleared name empty; BorniteUI has no cleared state to honour, so
         // the name to keep is one typed there.
         let mut s = Session::new();
         s.execute("pref.userName", &json!({"name": "Grace Hopper"})).unwrap();

@@ -10,7 +10,7 @@ if grep -rniE 'photoshop|psd|photocraft|vectorcraft|illustrator|adobe|figma' pac
   exit 1
 fi
 
-# The Linux MIME package claims FigCraft's types only, never every zip on the system: its <magic>
+# The Linux MIME package claims BorniteUI's types only, never every zip on the system: its <magic>
 # rules are evaluated directly (string matches, nested ones as "and"), no update-mime-database.
 python3 -I - <<'PYEOF'
 import io
@@ -18,7 +18,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 NS = {"m": "http://www.freedesktop.org/standards/shared-mime-info"}
-TYPES = ET.parse("packaging/linux/ai.storyteller.figcraft.mime.xml").getroot().findall("m:mime-type", NS)
+TYPES = ET.parse("packaging/linux/studio.norite.borniteui.mime.xml").getroot().findall("m:mime-type", NS)
 ZIP_SIGNATURE = b"PK\x03\x04"
 
 def value_of(match):
@@ -66,7 +66,7 @@ parents = {mime.get("type"): {sub.get("type") for sub in mime.findall("m:sub-cla
            for mime in TYPES}
 for name in ("application/x-fig-design", "application/x-jam-board", "application/x-sketch"):
     assert "application/zip" in parents[name], f"{name} is not a sub-class of application/zip"
-print("FigCraft MIME package ok")
+print("BorniteUI MIME package ok")
 PYEOF
 
 # The Nightly's app-side synthetic suites: the icon containers and provenance, the macOS metadata
@@ -88,12 +88,12 @@ done
 python3 - <<'PYEOF'
 import yaml
 manifests = []
-for name in ("ai.storyteller.figcraft.yml", "ai.storyteller.figcraft.bundle.yml"):
+for name in ("studio.norite.borniteui.yml", "studio.norite.borniteui.bundle.yml"):
     with open("packaging/linux/flatpak/" + name) as source:
         manifest = yaml.safe_load(source)
-    assert manifest["id"] == "ai.storyteller.figcraft" and manifest["command"] == "figcraft", name
+    assert manifest["id"] == "studio.norite.borniteui" and manifest["command"] == "borniteui", name
     manifests.append(manifest)
 for key in ("runtime", "runtime-version", "sdk", "finish-args"):
     assert manifests[0][key] == manifests[1][key], f"Flatpak manifests disagree on {key}"
-print("FigCraft package identity ok")
+print("BorniteUI package identity ok")
 PYEOF

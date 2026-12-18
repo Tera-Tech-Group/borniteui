@@ -1,5 +1,5 @@
 //! Washi tape on boards: a see-through strip with zigzag short ends and a pattern on it, drawn
-//! for FigCraft from straight lines and circles.
+//! for BorniteUI from straight lines and circles.
 
 use figcraft_geom::kurbo::Circle;
 use figcraft_geom::{BezPath, Point, Shape};

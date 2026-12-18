@@ -52,7 +52,7 @@ pub(crate) fn team_link(addr: SocketAddr, file: &str) -> Result<String, String> 
     }
 }
 
-/// The team link's entry in the file's links (as `figcraft-server links list` shows them).
+/// The team link's entry in the file's links (as `borniteui-server links list` shows them).
 fn team_entry(dir: &std::path::Path, file: &str) -> (Access, String) {
     let links: serde_json::Value = serde_json::from_slice(&std::fs::read(dir.join("files").join(file).join("links.json")).unwrap()).unwrap();
     let l = links.as_array().unwrap().iter().find(|l| l["team"].is_string()).expect("a team link");

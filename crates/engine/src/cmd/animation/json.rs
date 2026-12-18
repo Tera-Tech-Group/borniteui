@@ -1,6 +1,6 @@
 //! `motion.export {format: "json"}`: a page's Motion timeline as versioned JSON for developers.
 //!
-//! The file is FigCraft's own format, documented in `docs/mcp.md` (Motion as JSON): the timeline
+//! The file is BorniteUI's own format, documented in `docs/mcp.md` (Motion as JSON): the timeline
 //! settings, then every animated layer by id and name with its keyframe tracks and clips, hidden
 //! ones included with `visible: false`. Values and easings are written out explicitly
 //! rather than through the document's serde, so the format only changes with its `version`.

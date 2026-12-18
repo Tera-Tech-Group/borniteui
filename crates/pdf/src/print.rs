@@ -13,7 +13,7 @@
 //!   `K = 1 − max(R, G, B)`, `C = (1 − R − K) / (1 − K)` (likewise M and Y), so the same file
 //!   always converts the same way; images and rasterised effects are converted pixel by pixel.
 //!   The colours are DeviceCMYK. With the output intent option the file names the CMYK profile
-//!   FigCraft generates for this conversion ([`figcraft_color::cmyk::icc_profile`]) as its
+//!   BorniteUI generates for this conversion ([`figcraft_color::cmyk::icc_profile`]) as its
 //!   output intent, so a viewer or a printer's software knows which colours the CMYK values
 //!   stand for; the profile describes the arithmetic, not a press, so print shops should still
 //!   proof against their own. Soft masks stay greyscale/RGB (they're never

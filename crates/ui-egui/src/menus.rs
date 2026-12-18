@@ -290,7 +290,7 @@ pub fn invoke(app: &mut FigApp, id: &str) {
             let native_cut_only = id == "edit.cut" && !app.control_synthetic && !partial && !ids.is_empty() && plain.is_none() && svg.is_none();
             let ran = app.run(id, json!({}));
             if native_cut_only && ran.is_some() {
-                app.toast(tr("Cut to FigCraft’s clipboard. This selection could not be exported as SVG."));
+                app.toast(tr("Cut to BorniteUI’s clipboard. This selection could not be exported as SVG."));
             }
             // A partial copy put temporary layers on the engine clipboard; mirror their SVG.
             let refused = partial && ran.is_none();

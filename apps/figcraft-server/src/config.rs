@@ -130,7 +130,7 @@ impl Config {
     }
 
     /// Take each setting from its environment variable where that is set and not empty:
-    /// `FIGCRAFT_SERVER_` and the key in capitals (`max_file_mb` is `FIGCRAFT_SERVER_MAX_FILE_MB`).
+    /// `BORNITEUI_SERVER_` and the key in capitals (`max_file_mb` is `BORNITEUI_SERVER_MAX_FILE_MB`).
     /// `var` reads one (`std::env::var` in the server, a table in tests). The variables override the
     /// config file; flags override them.
     pub fn apply_env(&mut self, var: impl Fn(&str) -> Option<String>) -> Result<(), String> {
@@ -139,7 +139,7 @@ impl Config {
                 // Every key and no `..`: a key left out of the list below doesn't compile here.
                 let Config { $($key),+ } = self;
                 $(
-                    let name = concat!("FIGCRAFT_SERVER_", stringify!($key)).to_ascii_uppercase();
+                    let name = concat!("BORNITEUI_SERVER_", stringify!($key)).to_ascii_uppercase();
                     if let Some(value) = var(&name).filter(|v| !v.trim().is_empty()) {
                         EnvValue::set($key, value.trim()).map_err(|what| format!("`{name}` must be {what}, not `{value}`"))?;
                     }

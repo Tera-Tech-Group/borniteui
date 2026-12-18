@@ -627,21 +627,21 @@ pub fn specs() -> Vec<CommandSpec> {
         spec!(
             "text.standIn",
             "Set font stand-in",
-            "{family (a family that isn't installed), use: [installed families, best first]}  text in `family` draws in the first of `use` that is installed, ahead of the built-in stand-ins (SF Pro: Inter) and the default face, for the rest of the session (FIGCRAFT_FONT_STAND_INS sets them at start-up); replaces what was set for it. Only what draws changes: the family stays listed as missing (text.missingFonts names the stand-in under shownIn) and the layers keep its name; auto-sizing text in it fits the new face in every open document and in what their undo and redo go back to. A setting of the session, not an undo step. Refused when `family` is installed, when none of `use` is, or for empty names → {family, use, drawsWith, from, notInstalled: [those of use that aren't installed], refitted: [ids]}",
+            "{family (a family that isn't installed), use: [installed families, best first]}  text in `family` draws in the first of `use` that is installed, ahead of the built-in stand-ins (SF Pro: Inter) and the default face, for the rest of the session (BORNITEUI_FONT_STAND_INS sets them at start-up); replaces what was set for it. Only what draws changes: the family stays listed as missing (text.missingFonts names the stand-in under shownIn) and the layers keep its name; auto-sizing text in it fits the new face in every open document and in what their undo and redo go back to. A setting of the session, not an undo step. Refused when `family` is installed, when none of `use` is, or for empty names → {family, use, drawsWith, from, notInstalled: [those of use that aren't installed], refitted: [ids]}",
             true,
             set_stand_in
         ),
         spec!(
             "text.standIns",
             "List font stand-ins",
-            "{}  the stand-ins set for missing families with text.standIn or FIGCRAFT_FONT_STAND_INS → {standIns: [{family, use, drawsWith (the first of use installed, or null: the built-in stand-in or default face draws), from: environment|command}], notes: [why entries of FIGCRAFT_FONT_STAND_INS were ignored]}",
+            "{}  the stand-ins set for missing families with text.standIn or BORNITEUI_FONT_STAND_INS → {standIns: [{family, use, drawsWith (the first of use installed, or null: the built-in stand-in or default face draws), from: environment|command}], notes: [why entries of BORNITEUI_FONT_STAND_INS were ignored]}",
             false,
             stand_ins
         ),
         spec!(
             "text.clearStandIn",
             "Clear font stand-in",
-            "{family? | all? (true: every one)}  drops the stand-ins set for `family` (or all of them, those from FIGCRAFT_FONT_STAND_INS too): its text draws in the built-in stand-in or the default face again, and auto-sizing text in it fits that face in every open document and in what their undo and redo go back to; not an undo step. Refused when nothing is set for `family` → {cleared: [families], refitted: [ids]}",
+            "{family? | all? (true: every one)}  drops the stand-ins set for `family` (or all of them, those from BORNITEUI_FONT_STAND_INS too): its text draws in the built-in stand-in or the default face again, and auto-sizing text in it fits that face in every open document and in what their undo and redo go back to; not an undo step. Refused when nothing is set for `family` → {cleared: [families], refitted: [ids]}",
             true,
             clear_stand_in
         ),

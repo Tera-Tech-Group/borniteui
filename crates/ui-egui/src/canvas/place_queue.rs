@@ -345,7 +345,7 @@ pub(crate) fn decoded(size: [usize; 2], rgba: &[u8], image: [u32; 2]) -> Option<
     (fits && shaped).then(|| egui::ColorImage::from_rgba_unmultiplied(size, rgba))
 }
 
-/// JPEG `bytes` without their EXIF segments: the orientation in them is one FigCraft doesn't
+/// JPEG `bytes` without their EXIF segments: the orientation in them is one BorniteUI doesn't
 /// apply ([`figcraft_format::keeps_stored_orientation`]), but another decoder may. Any other
 /// image as it is.
 pub(crate) fn as_stored(bytes: &[u8]) -> Vec<u8> {

@@ -73,7 +73,7 @@ fn board_objects(s: &Session) -> Vec<BoardObject> {
             let text = kids.iter().find_map(|k| k.kind.text()).map(|t| format!("{} at {}", t.characters, t.style.font_size)).unwrap_or_default();
             let (fill, line) = match &mut item {
                 figcraft_doc::BoardItem::Shape { fit, .. } => {
-                    // How a shape last fitted its text is FigCraft's own record, not the file's.
+                    // How a shape last fitted its text is BorniteUI's own record, not the file's.
                     *fit = Default::default();
                     let outline = kids.iter().find(|k| matches!(k.kind, figcraft_doc::NodeKind::Vector { .. })).unwrap();
                     let stroke =

@@ -1,5 +1,5 @@
 //! Programmatic gestures never replace the user's system clipboard: keys and clicks injected
-//! through the control channel (`ui.input`, `ui.menu.invoke`, …) may copy inside FigCraft but the
+//! through the control channel (`ui.input`, `ui.menu.invoke`, …) may copy inside BorniteUI but the
 //! OS clipboard is the user's. The app's text, image and design clipboard setters drop writes
 //! while the frame's input is synthetic.
 

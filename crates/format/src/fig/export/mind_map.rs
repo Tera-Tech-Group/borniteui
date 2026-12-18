@@ -3,8 +3,8 @@
 //! the first names its parent and its place among its siblings (`diagramParentIndex`). The tree is
 //! kept on the nodes, so a branch isn't written as a layer of its own: the reader draws one from
 //! each parent to its child. A labelled branch is written as its connector carrying its label,
-//! marked for FigCraft as the branch ([`CONNECTOR_STASH`](crate::fig::map::CONNECTOR_STASH)), so
-//! the reader takes it for the branch. Each node is marked as one for FigCraft
+//! marked for BorniteUI as the branch ([`CONNECTOR_STASH`](crate::fig::map::CONNECTOR_STASH)), so
+//! the reader takes it for the branch. Each node is marked as one for BorniteUI
 //! ([`MIND_NODE_STASH`]): a first node with nothing under it reopens as a mind map node, a fold is
 //! kept with the layers under it hidden by hand, and an org chart's first node says so. A branch
 //! hidden by hand is written as its connector too, so it keeps its visibility. A map the reader couldn't rebuild (a node holding
@@ -28,9 +28,9 @@ pub(super) struct MindTree {
     /// The branches the nodes' parent links stand for: not written as layers.
     pub(super) lines: BTreeSet<NodeId>,
     /// The branches of the maps written as trees that are written as connectors (labelled, or
-    /// hidden by hand): only these are marked for FigCraft as their node's branch.
+    /// hidden by hand): only these are marked for BorniteUI as their node's branch.
     pub(super) branches: BTreeSet<NodeId>,
-    /// Every node of the maps written as trees: each is marked as a FigCraft mind map node.
+    /// Every node of the maps written as trees: each is marked as a BorniteUI mind map node.
     marked: BTreeSet<NodeId>,
     /// The first nodes of the maps written as trees that grow down as org charts.
     down: BTreeSet<NodeId>,
@@ -237,12 +237,12 @@ impl<'d> Exporter<'d> {
             ));
         }
         if !tree.marked.is_empty() {
-            self.warn("mind map branches were written as their nodes' parent links: their colour, ends, dashes and weight, and the nodes' text sizes, line heights, letter spacing and variable font axis values, reopen as FigCraft's own");
+            self.warn("mind map branches were written as their nodes' parent links: their colour, ends, dashes and weight, and the nodes' text sizes, line heights, letter spacing and variable font axis values, reopen as BorniteUI's own");
         }
         self.mind = tree;
     }
 
-    /// Mind map node `n`'s link to its parent, and its mark as a FigCraft mind map node (with its
+    /// Mind map node `n`'s link to its parent, and its mark as a BorniteUI mind map node (with its
     /// fold and the layers under it hidden by hand, `kept_hidden`), in `f`. It is written as its
     /// frame holding its text.
     pub(super) fn mind_node_record(&mut self, n: &Node, folded: bool, kept_hidden: &BTreeSet<NodeId>, f: &mut Fields) {

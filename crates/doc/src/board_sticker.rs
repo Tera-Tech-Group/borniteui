@@ -1,4 +1,4 @@
-//! Stickers on boards: small pictures drawn for FigCraft as filled vector outlines, larger than a
+//! Stickers on boards: small pictures drawn for BorniteUI as filled vector outlines, larger than a
 //! stamp, each on a white die-cut backing. Like a stamp, a sticker sticks to the object it lands on
 //! ([`crate::BoardItem::Sticker`]).
 
@@ -74,7 +74,7 @@ impl Sticker {
         }
     }
 
-    /// Its parts, bottom first: the white backing, then the picture, drawn for FigCraft from
+    /// Its parts, bottom first: the white backing, then the picture, drawn for BorniteUI from
     /// circles, arcs and simple outlines.
     pub fn parts(self) -> &'static [StickerPart] {
         match self {

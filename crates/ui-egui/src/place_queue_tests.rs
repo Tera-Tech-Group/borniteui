@@ -310,7 +310,7 @@ fn a_decoders_thumbnail_is_taken_at_every_size_it_rounds_to() {
     }
 }
 
-/// A JPEG handed to another decoder loses the EXIF orientation FigCraft doesn't apply, and only it.
+/// A JPEG handed to another decoder loses the EXIF orientation BorniteUI doesn't apply, and only it.
 #[test]
 fn a_jpeg_for_another_decoder_keeps_its_stored_orientation() {
     let image = image::RgbImage::from_pixel(40, 20, image::Rgb([200, 40, 40]));

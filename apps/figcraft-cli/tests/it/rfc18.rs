@@ -21,7 +21,7 @@ where
 }
 
 fn workdir(name: &str) -> std::path::PathBuf {
-    let dir = std::env::temp_dir().join(format!("figcraft-cli-rfc18-{}-{name}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("borniteui-cli-rfc18-{}-{name}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir
@@ -52,19 +52,19 @@ const SUBCOMMANDS: [&[&str]; 10] = [
 fn every_subcommand_takes_help_and_the_version() {
     let top = invoke(["--version"]);
     assert_eq!((top.code, top.err.as_str()), (0, ""));
-    let version = top.out.strip_prefix("figcraft-cli ").unwrap().trim_end().to_string();
+    let version = top.out.strip_prefix("borniteui-cli ").unwrap().trim_end().to_string();
     for sub in SUBCOMMANDS {
         for flag in ["--help", "-h"] {
             let got = invoke(sub.iter().copied().chain([flag]));
             assert_eq!((got.code, got.err.as_str()), (0, ""), "{sub:?} {flag}");
-            assert!(got.out.contains(&format!("Usage: figcraft-cli {}", sub.join(" "))), "{sub:?}: {}", got.out);
+            assert!(got.out.contains(&format!("Usage: borniteui-cli {}", sub.join(" "))), "{sub:?}: {}", got.out);
         }
         for flag in ["--version", "-V"] {
             let got = invoke(sub.iter().copied().chain([flag]));
             assert_eq!((got.code, got.err.as_str()), (0, ""), "{sub:?} {flag}");
             assert_eq!(
                 got.out,
-                format!("{} {version}\n", ["figcraft-cli"].iter().chain(sub.iter()).copied().collect::<Vec<_>>().join("-")),
+                format!("{} {version}\n", ["borniteui-cli"].iter().chain(sub.iter()).copied().collect::<Vec<_>>().join("-")),
                 "{sub:?}"
             );
         }
@@ -76,7 +76,7 @@ fn every_subcommand_takes_help_and_the_version() {
 fn no_arguments_and_unknown_flags_are_usage_errors() {
     let got = invoke(Vec::<OsString>::new());
     assert_eq!((got.code, got.out.as_str()), (2, ""));
-    assert!(got.err.contains("Usage: figcraft-cli"), "{}", got.err);
+    assert!(got.err.contains("Usage: borniteui-cli"), "{}", got.err);
     for sub in SUBCOMMANDS {
         let args: Vec<&str> = sub.iter().copied().chain(["--fromat"]).collect();
         assert!(usage_error(&args).contains("--fromat"), "{sub:?}");
@@ -159,8 +159,8 @@ fn an_output_that_would_replace_an_input_is_refused_without_in_place() {
 }
 
 fn binary() -> Command {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_figcraft-cli"));
-    command.env_remove("FIGCRAFT_NO_SYSTEM_FONTS").env_remove("FIGCRAFT_SERVER_KEY");
+    let mut command = Command::new(env!("CARGO_BIN_EXE_borniteui-cli"));
+    command.env_remove("BORNITEUI_NO_SYSTEM_FONTS").env_remove("BORNITEUI_SERVER_KEY");
     command
 }
 
@@ -169,17 +169,17 @@ fn the_variables_are_declared_on_their_flags() {
     // The font variable takes the usual boolean spellings, and an empty one is unset.
     for (value, code) in [("1", 0), ("true", 0), ("0", 0), ("", 0), ("maybe", 2)] {
         let output =
-            binary().args(["commands", "--filter", "layer.add"]).env("FIGCRAFT_NO_SYSTEM_FONTS", value).stdin(Stdio::null()).output().unwrap();
+            binary().args(["commands", "--filter", "layer.add"]).env("BORNITEUI_NO_SYSTEM_FONTS", value).stdin(Stdio::null()).output().unwrap();
         assert_eq!(output.status.code(), Some(code), "{value:?}: {}", String::from_utf8_lossy(&output.stderr));
     }
     // The server key's value is never printed in help; an unreachable server reports itself, not the key.
     let secret = "do-not-print-this-key-0123456789";
-    let help = binary().args(["plugin", "publish", "--help"]).env("FIGCRAFT_SERVER_KEY", secret).output().unwrap();
+    let help = binary().args(["plugin", "publish", "--help"]).env("BORNITEUI_SERVER_KEY", secret).output().unwrap();
     let help = String::from_utf8_lossy(&help.stdout).into_owned();
-    assert!(help.contains("FIGCRAFT_SERVER_KEY") && !help.contains(secret), "{help}");
+    assert!(help.contains("BORNITEUI_SERVER_KEY") && !help.contains(secret), "{help}");
     let dir = workdir("key");
     let failed =
-        binary().args(["plugin", "publish"]).arg(&dir).args(["--server", "ws://127.0.0.1:9/"]).env("FIGCRAFT_SERVER_KEY", secret).output().unwrap();
+        binary().args(["plugin", "publish"]).arg(&dir).args(["--server", "ws://127.0.0.1:9/"]).env("BORNITEUI_SERVER_KEY", secret).output().unwrap();
     assert_eq!(failed.status.code(), Some(1));
     assert!(!String::from_utf8_lossy(&failed.stderr).contains(secret), "{}", String::from_utf8_lossy(&failed.stderr));
     std::fs::remove_dir_all(dir).unwrap();
@@ -217,7 +217,7 @@ fn a_server_key_flag_and_an_unreachable_app_fail_with_exit_1_and_a_message() {
     assert!(!got.err.contains("secret-key") && got.out.is_empty(), "{} {}", got.err, got.out);
     let got = invoke(["mcp", "--attach", "127.0.0.1:1"]);
     assert_eq!(got.code, 1, "{}", got.err);
-    assert!(got.err.contains("can't reach the FigCraft app at 127.0.0.1:1"), "{}", got.err);
+    assert!(got.err.contains("can't reach the BorniteUI app at 127.0.0.1:1"), "{}", got.err);
     let _ = std::fs::remove_dir_all(dir);
 }
 

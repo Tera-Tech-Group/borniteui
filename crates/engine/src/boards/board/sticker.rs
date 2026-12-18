@@ -1,4 +1,4 @@
-//! Stickers: small pictures drawn for FigCraft ([`Sticker`]), placed as a frame holding their parts
+//! Stickers: small pictures drawn for BorniteUI ([`Sticker`]), placed as a frame holding their parts
 //! (vectors that scale with it), larger than a stamp, resized and turned like any layer; and the
 //! stickers of the file's enabled libraries ([`sticker_libraries`]), placed as instances of their
 //! components. Like a stamp, a sticker sticks to the object it lands on and moves with it

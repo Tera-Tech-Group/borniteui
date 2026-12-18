@@ -4,7 +4,7 @@
 //! which winit 0.30 doesn't, and GNOME's Mutter and KWin (since Plasma 6.3) don't turn the pen into
 //! pointer input for such a client: the pen moves the compositor's cursor but the window gets no
 //! motion or presses. XWayland binds the protocol and hands the pen to X11 windows as a pointer, so
-//! with a pen attached as the app starts, the window opens there. `FIGCRAFT_NATIVE_WAYLAND=1` keeps
+//! with a pen attached as the app starts, the window opens there. `BORNITEUI_NATIVE_WAYLAND=1` keeps
 //! native Wayland.
 //!
 //! Adapted from TextureCraft's `apps/texturecraft/src/xwayland_pen.rs` (storytold/texturecraft, itself
@@ -25,7 +25,7 @@ use x11rb_protocol::protocol::xproto::Setup;
 use x11rb_protocol::xauth::{Family, get_auth};
 
 /// Set (and not `0`) to keep native Wayland with a pen attached
-const NATIVE_WAYLAND_VARIABLE: &str = "FIGCRAFT_NATIVE_WAYLAND";
+const NATIVE_WAYLAND_VARIABLE: &str = "BORNITEUI_NATIVE_WAYLAND";
 
 /// `BTN_TOOL_PEN` (linux/input-event-codes.h): the key a tablet's stylus, a pen display's or a
 /// pen-enabled touchscreen's pen reports

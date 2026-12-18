@@ -1,4 +1,4 @@
-//! FigCraft colour and paint.
+//! BorniteUI colour and paint.
 //!
 //! [`Color`] is non-premultiplied sRGB in `0..=1` floats (what a design panel shows as hex + opacity).
 //! [`Paint`] is one entry of a node's fill or stroke list: solid, the four gradient kinds, an
@@ -533,7 +533,7 @@ impl ImageFilters {
         }
     }
 
-    /// Figma and FigCraft use opposite tint directions. Applying this twice restores the settings.
+    /// Figma and BorniteUI use opposite tint directions. Applying this twice restores the settings.
     pub fn with_inverted_tint(self) -> Self {
         Self { tint: 0.0 - self.tint, ..self }
     }
@@ -646,7 +646,7 @@ pub struct VideoPlayback {
     /// Starts over at its end (else it stops on its last frame).
     #[serde(default = "yes", rename = "loop")]
     pub looping: bool,
-    /// Kept as set, but FigCraft plays videos without sound either way.
+    /// Kept as set, but BorniteUI plays videos without sound either way.
     #[serde(default = "yes")]
     pub muted: bool,
     /// Where the presenter's own copy has the video, after an action played, paused or skipped it.

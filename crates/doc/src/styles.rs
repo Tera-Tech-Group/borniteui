@@ -90,7 +90,7 @@ pub enum VariableType {
     Number,
     String,
     Boolean,
-    /// An animation curve, for an interaction's easing (FigCraft's own: other formats have none).
+    /// An animation curve, for an interaction's easing (BorniteUI's own: other formats have none).
     Easing,
 }
 

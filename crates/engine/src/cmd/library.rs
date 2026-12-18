@@ -48,14 +48,14 @@ pub fn specs() -> Vec<CommandSpec> {
         spec!(
             "library.list",
             "List libraries",
-            "{assets? (also list each library's components, styles, variable collections and variables, and what this file can publish), documents? (also each library's guideline documents, the Markdown document layers it was published with: [{name, markdown}]; from the version this file already has when its server can't be asked)}  → enabled libraries (version, updates, errors), then the built-in ones (`builtin`: shipped with FigCraft, usable in every file without adding them; the first use enables one), and this file's published library",
+            "{assets? (also list each library's components, styles, variable collections and variables, and what this file can publish), documents? (also each library's guideline documents, the Markdown document layers it was published with: [{name, markdown}]; from the version this file already has when its server can't be asked)}  → enabled libraries (version, updates, errors), then the built-in ones (`builtin`: shipped with BorniteUI, usable in every file without adding them; the first use enables one), and this file's published library",
             false,
             list
         ),
         spec!(
             "library.publishToServer",
             "Publish library to server",
-            "{server? (an edit link of this file on a figcraft-server; omit while this file is in a live session on a server, or give the server's address with its key to keep the file there first), key?, description?, include?, exclude? (as library.publish)}  publishes the library as the next version of the one kept on the server under this file (per-asset versions as library.publish); files that enabled it with a link of the file see the update → {id, version, components, styles, collections, variables, file?, edit?, view? (links when the file was kept there now)}",
+            "{server? (an edit link of this file on a borniteui-server; omit while this file is in a live session on a server, or give the server's address with its key to keep the file there first), key?, description?, include?, exclude? (as library.publish)}  publishes the library as the next version of the one kept on the server under this file (per-asset versions as library.publish); files that enabled it with a link of the file see the update → {id, version, components, styles, collections, variables, file?, edit?, view? (links when the file was kept there now)}",
             false,
             publish_to_server
         ),

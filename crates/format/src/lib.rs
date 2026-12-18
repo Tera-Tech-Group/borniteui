@@ -197,7 +197,7 @@ pub fn image_hash(bytes: &[u8]) -> String {
     d.iter().map(|b| format!("{b:02x}")).collect()
 }
 
-/// Whether decoding image `bytes` keeps their pixels as stored. FigCraft draws a JPEG, PNG or
+/// Whether decoding image `bytes` keeps their pixels as stored. BorniteUI draws a JPEG, PNG or
 /// TIFF as stored, whatever its EXIF orientation says; a HEIF or AVIF image's rotation, mirror and
 /// crop are part of the picture (the container's `irot`, `imir` and `clap`, which its EXIF only
 /// mirrors), so it decodes as a viewer shows it. Every decode of a document's images and
@@ -1012,7 +1012,7 @@ fn read_image_index_dims(text: &str) -> BTreeMap<String, (u32, u32)> {
     impl<'de> serde::de::Visitor<'de> for MapVisitor {
         type Value = BTreeMap<String, (u32, u32)>;
         fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-            f.write_str("a FigCraft document object")
+            f.write_str("a BorniteUI document object")
         }
         fn visit_map<A: serde::de::MapAccess<'de>>(self, mut m: A) -> Result<Self::Value, A::Error> {
             let mut dims = BTreeMap::new();

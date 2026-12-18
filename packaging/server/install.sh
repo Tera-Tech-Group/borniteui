@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install or upgrade figcraft-server on a Debian or Ubuntu machine, behind Caddy (TLS), as a
+# Install or upgrade borniteui-server on a Debian or Ubuntu machine, behind Caddy (TLS), as a
 # server open to the public. See docs/server.md ("Running a public server").
 #
 #   sudo ./install.sh --host figcraft.example.com --email you@example.com
@@ -8,7 +8,7 @@
 # the source tree around this script (a copy of the repository); else it is the latest release for
 # this machine (checked against SHA256SUMS.txt); else it is built from a fresh clone of the latest
 # release tag. Builds run as an unprivileged user, with a temporary swap file under 2 GB of memory.
-# It makes the `figcraft` user, its data directory and /etc/figcraft-server/server.toml (only when
+# It makes the `borniteui` user, its data directory and /etc/borniteui-server/server.toml (only when
 # missing: your edits are kept), installs the systemd units and its own Caddy site, opens SSH, 80
 # and 443 in ufw and starts it all. Safe to run again: it upgrades and restarts only on change.
 #
@@ -27,17 +27,17 @@
 #   -h, --help         this text
 set -euo pipefail
 
-REPO="storytold/figcraft"
-CONFIG_DIR=/etc/figcraft-server
+REPO="Tera-Tech-Group/borniteui"
+CONFIG_DIR=/etc/borniteui-server
 CONFIG="$CONFIG_DIR/server.toml"
-DATA=/var/lib/figcraft-server
-BIN=/usr/local/bin/figcraft-server
+DATA=/var/lib/borniteui-server
+BIN=/usr/local/bin/borniteui-server
 BUILD=/var/cache/figcraft-build
 BUILDER=figcraft-build
 # Root's own work (downloads, its clone, the swap file, the built binary once copied out): never
 # a place the build user can touch.
 WORK=/var/cache/figcraft-install
-SERVICE=figcraft-server
+SERVICE=borniteui-server
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # The source tree this script sits in (packaging/server/ of a copy or checkout), if any.
 LOCAL_SRC=""
@@ -60,19 +60,19 @@ say() { printf '==> %s\n' "$*"; }
 warn() { printf 'install.sh: warning: %s\n' "$*" >&2; }
 die() { printf 'install.sh: %s\n' "$*" >&2; exit 1; }
 
-MARK="# figcraft-server (install.sh)"
+MARK="# borniteui-server (install.sh)"
 
 caddy_main() { # caddy_main FILE EMAIL: the main Caddyfile to install, on stdout
   local file="$1" email="$2"
-  if [[ -f "$file" ]] && grep -qE '^[[:space:]]*import[[:space:]]+figcraft-server\.caddy[[:space:]]*$' "$file"; then
+  if [[ -f "$file" ]] && grep -qE '^[[:space:]]*import[[:space:]]+borniteui-server\.caddy[[:space:]]*$' "$file"; then
     cat "$file" # it imports our site already: kept exactly as it is
   elif [[ ! -f "$file" ]] || ! grep -qvE '^[[:space:]]*(#|$|:80|\{|\}|root|file_server)' "$file"; then
     # Missing, or only the example site the package ships: ours, with the certificate email.
-    printf '%s\n{\n\temail %s\n}\n\nimport figcraft-server.caddy\n' "$MARK" "$email"
+    printf '%s\n{\n\temail %s\n}\n\nimport borniteui-server.caddy\n' "$MARK" "$email"
   else
     # Someone else's sites: kept, with one line added that imports ours.
     cat "$file"
-    printf '\nimport figcraft-server.caddy\n'
+    printf '\nimport borniteui-server.caddy\n'
   fi
 }
 
@@ -164,7 +164,7 @@ from_release() { # download and check the release archive; sets NEW_BIN and FILE
     version="$(curl --proto '=https' -fsSL "https://api.github.com/repos/$REPO/releases/latest" | sed -n 's/.*"tag_name": *"v\([^"]*\)".*/\1/p' | head -n 1)" || return 1
     [[ -n "$version" ]] || return 1
   fi
-  name="figcraft-server-$version-linux-$ARCH"
+  name="borniteui-server-$version-linux-$ARCH"
   dir="$WORK/release"
   rm -rf "$dir"
   mkdir -p "$dir"
@@ -173,7 +173,7 @@ from_release() { # download and check the release archive; sets NEW_BIN and FILE
   curl --proto '=https' -fsSL -o "$dir/SHA256SUMS.txt" "https://github.com/$REPO/releases/download/v$version/SHA256SUMS.txt" || return 1
   (cd "$dir" && grep " $name.tar.gz\$" SHA256SUMS.txt | sha256sum -c --quiet -) || die "the download doesn't match SHA256SUMS.txt"
   tar -C "$dir" -xzf "$dir/$name.tar.gz"
-  NEW_BIN="$dir/$name/figcraft-server"
+  NEW_BIN="$dir/$name/borniteui-server"
   FILES="$dir/$name"
 }
 
@@ -244,31 +244,31 @@ from_source() { # build the source tree around this script, else a fresh clone; 
   SWAP=""
   # Copied out with the build user's rights into a file root made: a link the build user planted
   # can't make root read (or install) anything else.
-  NEW_BIN="$WORK/figcraft-server.built"
+  NEW_BIN="$WORK/borniteui-server.built"
   rm -f "$NEW_BIN"
-  as_builder cat "$BUILD/target/release/figcraft-server" >"$NEW_BIN" || die "the build left no binary"
+  as_builder cat "$BUILD/target/release/borniteui-server" >"$NEW_BIN" || die "the build left no binary"
   chmod 755 "$NEW_BIN"
   FILES="$src/packaging/server"
 }
 
-if [[ -x "$HERE/figcraft-server" ]] && [[ "$FROM_SOURCE" = false ]]; then
-  NEW_BIN="$HERE/figcraft-server" # run from an unpacked release archive
+if [[ -x "$HERE/borniteui-server" ]] && [[ "$FROM_SOURCE" = false ]]; then
+  NEW_BIN="$HERE/borniteui-server" # run from an unpacked release archive
 elif [[ -n "$LOCAL_SRC" ]] && [[ -z "$VERSION" ]]; then
   from_source # the source copied to (or checked out on) this machine, as it is
 elif [[ "$FROM_SOURCE" = true ]] || ! from_release; then
   [[ "$FROM_SOURCE" = true ]] || say "No release archive for linux-$ARCH: building from source instead"
   from_source
 fi
-[[ -x "$NEW_BIN" ]] || die "no figcraft-server binary to install"
+[[ -x "$NEW_BIN" ]] || die "no borniteui-server binary to install"
 # The units and the Caddyfile beside this script when it has them (a checkout or an archive).
-[[ -f "$HERE/figcraft-backup.timer" ]] && FILES="$HERE"
-for f in figcraft-server.service Caddyfile figcraft-backup.service figcraft-backup.timer; do
+[[ -f "$HERE/borniteui-backup.timer" ]] && FILES="$HERE"
+for f in borniteui-server.service Caddyfile borniteui-backup.service borniteui-backup.timer; do
   [[ -f "$FILES/$f" ]] || die "$FILES/$f is missing"
 done
 
 # The server's own account runs the binary, from here on too (root never runs what was built).
-id -u figcraft >/dev/null 2>&1 || useradd --system --home-dir "$DATA" --shell /usr/sbin/nologin figcraft
-as_server() { runuser -u figcraft -- "$@"; }
+id -u borniteui >/dev/null 2>&1 || useradd --system --home-dir "$DATA" --shell /usr/sbin/nologin borniteui
+as_server() { runuser -u borniteui -- "$@"; }
 
 CHANGED=false
 if ! cmp -s "$NEW_BIN" "$BIN"; then
@@ -279,12 +279,12 @@ if ! cmp -s "$NEW_BIN" "$BIN"; then
 fi
 
 # --- Data and settings ----------------------------------------------------------------------
-install -d -o figcraft -g figcraft -m 700 "$DATA"
+install -d -o borniteui -g borniteui -m 700 "$DATA"
 install -d -m 755 "$CONFIG_DIR"
 if [[ ! -f "$CONFIG" ]]; then
   say "Writing $CONFIG"
   {
-    printf '# figcraft-server settings (docs/server.md, "Configuration"). install.sh never overwrites this file.\n'
+    printf '# borniteui-server settings (docs/server.md, "Configuration"). install.sh never overwrites this file.\n'
     printf 'listen = "127.0.0.1:47900"\n'
     printf 'data = "%s"\n' "$DATA"
     printf 'public_url = "wss://%s/"\n' "$HOST"
@@ -329,7 +329,7 @@ else
   fi
 fi
 as_server "$BIN" --config "$CONFIG" check >/dev/null ||
-  die "$CONFIG isn't right for this figcraft-server (see above; a release older than open hosting needs --from-source)"
+  die "$CONFIG isn't right for this borniteui-server (see above; a release older than open hosting needs --from-source)"
 
 install_file() { # install_file SOURCE TARGET MODE: true when it changed
   local source="$1" target="$2" mode="$3"
@@ -339,32 +339,32 @@ install_file() { # install_file SOURCE TARGET MODE: true when it changed
 
 # --- systemd --------------------------------------------------------------------------------
 UNITS=false
-install_file "$FILES/figcraft-server.service" /etc/systemd/system/figcraft-server.service 644 && UNITS=true
-install_file "$FILES/figcraft-backup.service" /etc/systemd/system/figcraft-backup.service 644 && UNITS=true
-install_file "$FILES/figcraft-backup.timer" /etc/systemd/system/figcraft-backup.timer 644 && UNITS=true
+install_file "$FILES/borniteui-server.service" /etc/systemd/system/borniteui-server.service 644 && UNITS=true
+install_file "$FILES/borniteui-backup.service" /etc/systemd/system/borniteui-backup.service 644 && UNITS=true
+install_file "$FILES/borniteui-backup.timer" /etc/systemd/system/borniteui-backup.timer 644 && UNITS=true
 if [[ "$UNITS" = true ]]; then
   systemctl daemon-reload
   CHANGED=true
 fi
 systemctl enable --quiet "$SERVICE"
 if [[ "$CHANGED" = true ]] || ! systemctl is-active --quiet "$SERVICE"; then
-  say "Starting figcraft-server"
+  say "Starting borniteui-server"
   systemctl restart "$SERVICE"
 fi
 if [[ "$BACKUPS" = true ]]; then
-  systemctl enable --now --quiet figcraft-backup.timer
+  systemctl enable --now --quiet borniteui-backup.timer
 fi
 
 # --- Caddy ----------------------------------------------------------------------------------
 # Our site lives in a file of its own; the main Caddyfile only imports it (caddy_main). A
 # Caddyfile with other sites is never replaced: it only gains the import line, once.
 CADDYFILE=/etc/caddy/Caddyfile
-SITE_FILE=/etc/caddy/figcraft-server.caddy
+SITE_FILE=/etc/caddy/borniteui-server.caddy
 SITE="$(mktemp)"
 MAIN="$(mktemp)"
 {
   printf '%s: written by packaging/server/install.sh (run it again to update).\n' "$MARK"
-  sed -e '/^#/d' -e "s/figcraft\.example\.com/$HOST/" "$FILES/Caddyfile" | sed -e '/./,$!d'
+  sed -e '/^#/d' -e "s/borniteui\.example\.com/$HOST/" "$FILES/Caddyfile" | sed -e '/./,$!d'
 } >"$SITE"
 caddy_main "$CADDYFILE" "$EMAIL" >"$MAIN"
 CADDY_CHANGED=false
@@ -418,13 +418,13 @@ for _ in $(seq 1 50); do
   curl -fs http://127.0.0.1:47900/healthz >/dev/null && break
   sleep 0.2
 done
-curl -fs http://127.0.0.1:47900/healthz >/dev/null || die "figcraft-server isn't answering: journalctl -u $SERVICE"
-ADMIN="sudo -u figcraft figcraft-server --config $CONFIG"
+curl -fs http://127.0.0.1:47900/healthz >/dev/null || die "borniteui-server isn't answering: journalctl -u $SERVICE"
+ADMIN="sudo -u borniteui borniteui-server --config $CONFIG"
 cat <<EOF
 
-figcraft-server is running behind Caddy.
+borniteui-server is running behind Caddy.
 
-  Publish:   in FigCraft, Share > Publish to server..., address wss://$HOST/
+  Publish:   in BorniteUI, Share > Publish to server..., address wss://$HOST/
              $(if [[ "$OPEN" = true ]]; then echo "(open to the public: no key needed; each file gets an owner token)"; else echo "(with the key: $ADMIN key)"; fi)
   Check:     curl https://$HOST/healthz      (once DNS points here and Caddy has its certificate)
   Logs:      journalctl -u $SERVICE -f
@@ -435,7 +435,7 @@ figcraft-server is running behind Caddy.
              $ADMIN block-ip ADDRESS      (unblock-ip, blocked)
   Server key: $ADMIN key
   Settings:  $CONFIG (then: systemctl restart $SERVICE)
-  Backups:   systemctl enable --now figcraft-backup.timer   (nightly, to /var/backups/figcraft-server;
+  Backups:   systemctl enable --now borniteui-backup.timer   (nightly, to /var/backups/borniteui-server;
              the archives hold every file and the server key: keep them as private as the server)
   Upgrade:   run this script again
 

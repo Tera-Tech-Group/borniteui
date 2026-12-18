@@ -1,4 +1,4 @@
-//! Windows: embed the icon and version info in figcraft.exe and size its main thread's stack
+//! Windows: embed the icon and version info in borniteui.exe and size its main thread's stack
 //! (no-op elsewhere). Also bakes the build channel and the version the app reports.
 //!
 //! The channel comes from `FIGCRAFT_BUILD_CHANNEL`: unset, empty or `stable` is the stable build;
@@ -13,8 +13,8 @@ fn main() {
     println!("cargo::rerun-if-changed=build.rs");
     println!("cargo::rustc-check-cfg=cfg(windows_slim_errors)");
     println!("cargo::rustc-check-cfg=cfg(figcraft_nightly_v1)");
-    println!("cargo::rerun-if-changed=../../assets/app-icon/figcraft.ico");
-    println!("cargo::rerun-if-changed=../../assets/app-icon/figcraft-nightly.ico");
+    println!("cargo::rerun-if-changed=../../assets/app-icon/borniteui.ico");
+    println!("cargo::rerun-if-changed=../../assets/app-icon/borniteui-nightly.ico");
     println!("cargo::rerun-if-env-changed=FIGCRAFT_BUILD_CHANNEL");
     println!("cargo::rerun-if-env-changed=FIGCRAFT_VERSION");
     println!("cargo::rerun-if-env-changed=FIGCRAFT_OVERRIDE_VERSION");
@@ -55,10 +55,10 @@ fn main() {
         if std::path::Path::new(ico).exists() {
             res.set_icon(ico);
         }
-        res.set("ProductName", if nightly { "FigCraft Nightly" } else { "FigCraft" })
-            .set("FileDescription", if nightly { "FigCraft Nightly interface design and prototyping" } else { "FigCraft" })
-            .set("CompanyName", "ArtCraft")
-            .set("OriginalFilename", "figcraft.exe")
+        res.set("ProductName", if nightly { "BorniteUI Nightly" } else { "BorniteUI" })
+            .set("FileDescription", if nightly { "BorniteUI Nightly interface design and prototyping" } else { "BorniteUI" })
+            .set("CompanyName", "Norite")
+            .set("OriginalFilename", "borniteui.exe")
             .set("InternalName", "figcraft");
         if nightly {
             // The Launcher verifies the PE ProductVersion against the exact feed identity, not FileVersion.

@@ -1,4 +1,4 @@
-//! The FigCraft document model.
+//! The BorniteUI document model.
 //!
 //! A [`Document`] holds pages; each page is the root of a tree of [`Node`]s (frames, groups, shapes,
 //! text, components, instances…). Nodes are stored by id in a map of `Arc`s, so cloning a document
@@ -1081,7 +1081,7 @@ impl Document {
     }
 
     /// Drop the Figma identity (see [`Node::drop_figma_identity`]) from `root` and every layer under
-    /// it. For copies FigCraft makes of layers.
+    /// it. For copies BorniteUI makes of layers.
     pub fn drop_figma_identity_in(&mut self, root: NodeId) {
         for i in self.subtree(root) {
             if self.node(i).is_some_and(Node::has_figma_identity)

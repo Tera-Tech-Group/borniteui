@@ -6,7 +6,7 @@ use figcraft_doc::proto::{Action, Easing, Interaction, Transition, Trigger};
 use figcraft_doc::{Document, NodeKind};
 
 fn bin() -> Command {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_figcraft-cli"));
+    let mut command = Command::new(env!("CARGO_BIN_EXE_borniteui-cli"));
     command.env("CRAFT_FLAGS", "-AI-MCP");
     command
 }
@@ -31,7 +31,7 @@ fn prototype() -> Document {
 
 #[test]
 fn same_files_pass_and_a_lost_interaction_fails_with_both_counts() {
-    let d = std::env::temp_dir().join(format!("figcraft-cli-test-{}-diff", std::process::id()));
+    let d = std::env::temp_dir().join(format!("borniteui-cli-test-{}-diff", std::process::id()));
     std::fs::create_dir_all(&d).unwrap();
     let mut doc = prototype();
     let (a, b) = (d.join("a.figcraft"), d.join("b.figcraft"));

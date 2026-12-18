@@ -1,4 +1,4 @@
-//! FigCraft's tools for a command-line agent (Claude Code, Codex, OpenCode).
+//! BorniteUI's tools for a command-line agent (Claude Code, Codex, OpenCode).
 //!
 //! Those programs run their own loop and reach tools over MCP. This serves the same tool set the
 //! in-app loop uses ([`figcraft_mcp::Server`] over the [`Remote`](crate::bridge::Remote) bridge) on
@@ -38,7 +38,7 @@ pub struct Gate {
     pub cancel: Arc<AtomicBool>,
     /// Set when a call changed the document, so the turn can end with a look at the canvas.
     pub edited: Arc<AtomicBool>,
-    /// The skills `load_skill` answers from (a tool this endpoint adds to FigCraft's own).
+    /// The skills `load_skill` answers from (a tool this endpoint adds to BorniteUI's own).
     pub skills: crate::skills::SkillBook,
     /// Developer Mode (shared with the panel): only the read-only tools are listed and run
     /// ([`crate::readonly`]).
@@ -74,7 +74,7 @@ impl Drop for Endpoint {
 /// One JSON-RPC message on its way to the server thread, and where its answer goes.
 type Job = (Value, Sender<Option<Value>>);
 
-/// Start serving FigCraft's tools on a free loopback port.
+/// Start serving BorniteUI's tools on a free loopback port.
 pub fn start(remote: Remote, gate: Gate) -> std::io::Result<Endpoint> {
     let listener = TcpListener::bind(("127.0.0.1", 0))?;
     let port = listener.local_addr()?.port();
@@ -144,7 +144,7 @@ fn handle_gated(server: &mut figcraft_mcp::Server, own: &mut Remote, gate: &Gate
     let refuse = |text: String| Some(json!({"jsonrpc": "2.0", "id": id, "result": {"content": [{"type": "text", "text": text}], "isError": true}}));
 
     (gate.sink)(ChatEvent::ToolStart { id: call_id.clone(), name: name.clone(), args: args.clone() });
-    // A call that arrives after Stop runs nothing, FigCraft's own tools included.
+    // A call that arrives after Stop runs nothing, BorniteUI's own tools included.
     if gate.cancel.load(Ordering::Relaxed) {
         (gate.sink)(ChatEvent::ToolEnd { id: call_id, name: name.clone(), ok: false, title: name, text: "Stopped by the user".into() });
         return refuse("Not run: the user stopped the agent".into());

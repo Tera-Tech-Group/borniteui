@@ -16,7 +16,7 @@ use crate::{FigApp, Services};
 /// What the system clipboard holds when a paste chord is pressed (#716).
 #[derive(Clone, Copy, Debug)]
 enum Held {
-    /// FigCraft's own copy (its SVG text).
+    /// BorniteUI's own copy (its SVG text).
     Ours,
     /// Text copied in another app.
     Text,
@@ -139,7 +139,7 @@ impl Win {
         self.frame(vec![Event::ModifiersChanged(Modifiers::NONE)]);
     }
 
-    /// A red rectangle A copied in FigCraft, and a grey rectangle B selected; then `held` on the
+    /// A red rectangle A copied in BorniteUI, and a grey rectangle B selected; then `held` on the
     /// system clipboard. Returns (A, B).
     fn copy_a_select_b(&mut self, held: Held) -> (NodeId, NodeId) {
         let s = &mut self.app.session;
@@ -211,9 +211,9 @@ fn cmd_v_pastes_an_image_copied_elsewhere() {
 #[test]
 fn a_copied_image_file_pastes_its_contents_even_when_the_clipboard_offers_a_filename_and_icon() {
     let mut w = Win::new();
-    let file = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/app-icon/figcraft-48.png");
+    let file = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/app-icon/borniteui-48.png");
     *w.clip.borrow_mut() =
-        Clip { file: Some(file.clone()), text: Some("figcraft-48.png".into()), image: Some((2, 2, vec![255; 16])), ..Clip::default() };
+        Clip { file: Some(file.clone()), text: Some("borniteui-48.png".into()), image: Some((2, 2, vec![255; 16])), ..Clip::default() };
     w.cmd_v();
     let doc = w.app.session.doc().unwrap();
     assert_eq!(w.named("Pasted image"), 1);
@@ -268,7 +268,7 @@ fn pasting_an_image_keeps_the_other_fills_variables() {
     assert!(!node.bound.is_empty(), "the colour fill under the image keeps its variable");
 }
 
-/// An image layer copied in FigCraft pastes as a layer, a selected shape or not.
+/// An image layer copied in BorniteUI pastes as a layer, a selected shape or not.
 #[test]
 fn an_image_layer_copied_in_figcraft_pastes_as_a_layer() {
     let mut w = Win::new();
@@ -288,7 +288,7 @@ fn an_image_layer_copied_in_figcraft_pastes_as_a_layer() {
     assert!(doc.contains(source));
     assert_eq!(doc.node(oval).unwrap().fills, fills);
     assert_ne!(w.app.session.selection(), vec![oval]);
-    assert_eq!(w.clip.borrow().svg_reads, 0, "FigCraft's copy stays in the layer clipboard");
+    assert_eq!(w.clip.borrow().svg_reads, 0, "BorniteUI's copy stays in the layer clipboard");
 }
 
 #[test]

@@ -1,6 +1,6 @@
-# figcraft-server
+# borniteui-server
 
-`figcraft-server` keeps FigCraft files for a team and serves their live sessions. A file published
+`borniteui-server` keeps BorniteUI files for a team and serves their live sessions. A file published
 to it stays there when everyone has left; people open it with a **share link** that lets them
 **edit** it or only **view** it. Edits are kept as a snapshot plus a log of what changed, so a
 restart (or a crash) loses nothing that was confirmed, and apps reconnect where they were. It is
@@ -20,10 +20,10 @@ The protocol and the design behind it are in [`collab-protocol.md`](collab-proto
 
 ```sh
 cargo build --release -p figcraft-server
-target/release/figcraft-server --listen 0.0.0.0:47900 --data /srv/figcraft
+target/release/borniteui-server --listen 0.0.0.0:47900 --data /srv/borniteui
 ```
 
-Releases also ship it ready-built for Linux (`figcraft-server-<version>-linux-x86_64.tar.gz` and
+Releases also ship it ready-built for Linux (`borniteui-server-<version>-linux-x86_64.tar.gz` and
 `-linux-aarch64`). To run it for others on a rented server, see
 [Deploy on a Linux server](#deploy-on-a-linux-server).
 
@@ -39,7 +39,7 @@ Releases also ship it ready-built for Linux (`figcraft-server-<version>-linux-x8
   file everyone left is let go: `idle` after its minute, `room` to make room for another,
   `too_large` at once).
 - `GET /healthz` on the same port answers `200 ok` (on any path ending in `/healthz`), for uptime
-  checks; nothing else listens. `figcraft-server healthcheck` asks the server on the `listen`
+  checks; nothing else listens. `borniteui-server healthcheck` asks the server on the `listen`
   address for it and exits 0 when it answers, for a container's health check where there is no
   `curl`.
 - Stop it like any service (Ctrl+C, `systemctl stop`, `docker stop`, `kill`): on SIGTERM, SIGINT
@@ -52,7 +52,7 @@ Releases also ship it ready-built for Linux (`figcraft-server-<version>-linux-x8
 ## Publishing a file
 
 ```sh
-figcraft-server --data /srv/figcraft key
+borniteui-server --data /srv/borniteui key
 ```
 
 prints the address to publish to, `ws://<host>:47900/?key=<server key>`. In the desktop app,
@@ -80,7 +80,7 @@ and the date the server deletes the file unless someone opens it.
 
 **Share ▸ Online ▸ Start sharing** in the app (`collab.share`) is the short way to do all of the
 above on a server open to the public: it publishes the open file to the server in **Preferences ▸
-Server for online sharing** (the FigCraft server unless you put yours there; Reset goes back; empty
+Server for online sharing** (the BorniteUI server unless you put yours there; Reset goes back; empty
 turns online sharing off), then shows a **join code** such as `K7M-2QX-9TD` in place of the links.
 Someone else types it under **Share ▸ Join with a code** (or on the home screen, or
 `collab.join {code}`) with the same server in their Preferences, and is in the file. The popover
@@ -94,7 +94,7 @@ unaffected, and **Stop sharing** then **Start sharing** gives new codes with a n
 already in the file when the time passes stay until they leave or their connection drops.
 
 The file is its owner's: the app keeps the file's first links and its owner token for itself and
-makes two more links ("Shared (edit)", "Shared (view)" in `figcraft-server links list`) for
+makes two more links ("Shared (edit)", "Shared (view)" in `borniteui-server links list`) for
 everyone else, with their codes. **Stop sharing** revokes those two: their codes and links stop
 working at once, whoever joined with them is disconnected ("Sharing was stopped…"; they keep the
 copy they have), and the owner stays in the file, which stays on the server, open only to them.
@@ -162,7 +162,7 @@ screen lists them under **Online**:
   can't be reached the copy opens as an unsaved document, as before.
 
 The owner token is a password for that one file: it is kept only in the preferences file of your
-user account (`state.json` in FigCraft's settings folder), is never logged, and never appears in
+user account (`state.json` in BorniteUI's settings folder), is never logged, and never appears in
 what commands return (`collab.files` says `hasOwnerToken: true`). Whoever can read that file can
 manage your online files; a list of at most 200 files is kept (the one opened longest ago makes
 room). The files are the ones published **from this computer**: another computer of yours doesn't
@@ -195,11 +195,11 @@ someone in, so keep it off on a server open to anyone.
   only published, or shared with links that have no code, aren't listed. The list names each file,
   when it last changed and how many people are in it, most recently changed first (at most 500).
 - **In the app.** Home ▸ Online asks the server in **Preferences ▸ Server for online sharing** for
-  its list each time it opens (not the public server FigCraft ships with, which keeps none) and
+  its list each time it opens (not the public server BorniteUI ships with, which keeps none) and
   shows it below your own online files, under **Shared by your team on …**. Clicking a row joins
   the file. Scripts and agents read it from `collab.files {refresh: true}` (`team`).
 - **Links without a secret.** A file of the list is named by the server and the file:
-  `figcraft://join?server=wss://figcraft.example.com/&file=<id>&team=1`. The row's menu copies it
+  `borniteui://join?server=wss://figcraft.example.com/&file=<id>&team=1`. The row's menu copies it
   (**Copy link**), and it can go into a ticket or a chat: it joins only while the file is shared,
   and only for someone who reaches the server. Opening it asks the server for the file's **team
   link** (labelled `Team (edit)`, made the first time someone asks, then the same for everyone)
@@ -225,7 +225,7 @@ keep: **File ▸ Publish to server…** with the server's plain address (`wss://
 no `?key=`) puts the open file there, and from any computer or browser that reaches the server,
 **Home ▸ Online** lists it under **Shared by your team on …**; a click opens it, and every edit is
 kept on the server as it is made. In a browser build whose page names the server
-(`<meta name="figcraft-server">`), the Publish dialog already has its address, and with
+(`<meta name="borniteui-server">`), the Publish dialog already has its address, and with
 `<meta name="figcraft-workspace" content="on">` beside it there is no Publish step at all: the
 page opens on **Home ▸ Online**, and every file made or opened there goes to the server by itself
 (see [packaging/web/README.md](../packaging/web/README.md#live-sessions)).
@@ -238,7 +238,7 @@ page opens on **Home ▸ Online**, and every file made or opened there goes to t
   token**, as on a public server: their app lists it under **Your online files**, where they
   rename or remove it and share it with a code; Stop sharing doesn't take it off the team list.
   The others open and edit it from the list; the operator renames or removes any file
-  (`figcraft-server files`). Files published with the key stay off the list until they are shared,
+  (`borniteui-server files`). Files published with the key stay off the list until they are shared,
   as before.
 - **What apps are told.** The server says it takes files without the key and keeps them unopened
   for ever, so the Publish dialog reads "no key needed" for its plain address (in its words for a
@@ -284,7 +284,7 @@ get the same code from `collab.embedCode {target: "file" | "frame" | "prototype"
 
 A prototype iframe sends its immediate parent a `message` when the first frame appears and each
 time the shown frame changes, including changes made inside the player. The data is an object
-such as `{ type: "figcraft:prototype-frame-change", frameId: "12" }`. The frame ID is a decimal
+such as `{ type: "borniteui:prototype-frame-change", frameId: "12" }`. The frame ID is a decimal
 string so JavaScript can represent every layer ID exactly.
 
 Listen before loading the iframe. Check both `event.source === iframe.contentWindow` and
@@ -293,9 +293,9 @@ send a command with `iframe.contentWindow.postMessage({ type }, new URL(iframe.s
 
 | Command type | Effect |
 | --- | --- |
-| `figcraft:prototype-next` | Show the next top-level frame on this page, if there is one. |
-| `figcraft:prototype-back` | Close the top overlay, or return to the last visited frame if history is available. |
-| `figcraft:prototype-restart` | Clear playback history and return to the prototype's starting frame. |
+| `borniteui:prototype-next` | Show the next top-level frame on this page, if there is one. |
+| `borniteui:prototype-back` | Close the top overlay, or return to the last visited frame if history is available. |
+| `borniteui:prototype-restart` | Clear playback history and return to the prototype's starting frame. |
 
 Commands take only the `type` field. A command that leaves the same frame on screen produces no
 frame-change event. The iframe checks the sender window and the HTTP(S) origin supplied by the
@@ -312,8 +312,8 @@ A [join code](#sharing-with-a-join-code) is the short way in. Share links look l
 app's invite links and join the same way (the same **Join with a code** field takes them, as do
 **File ▸ Join live session…**, opening the link, and `collab.join {link}`):
 
-- `figcraft://join?host=<host:port>&file=<id>&token=<token>` for a plain `ws://` server;
-- `figcraft://join?server=wss://figcraft.example.com/&file=<id>&token=<token>` for a server behind
+- `borniteui://join?host=<host:port>&file=<id>&token=<token>` for a plain `ws://` server;
+- `borniteui://join?server=wss://figcraft.example.com/&file=<id>&token=<token>` for a server behind
   a TLS reverse proxy or under a path;
 - `ws://<host:port>/?file=<id>&token=<token>` or `wss://…` (the same link as a WebSocket URL).
 
@@ -362,7 +362,7 @@ which other files use without anyone copying the library file around.
   and apps from before these notices keep finding updates by asking). While the server can't be
   reached, the last version fetched stays in use. The file keeps the link, token included:
   sharing that file shares read access to the library. When the library file is on the server's
-  team list, its team-list link (`figcraft://join?…&team=1`, from **Your online files**) can be
+  team list, its team-list link (`borniteui://join?…&team=1`, from **Your online files**) can be
   added instead: the app asks the server for the file's link each time, so the file keeps no
   token, and the library is reached only while the file stays shared (#2434).
 - **Only libraries you chose are checked by themselves.** The app asks only about team libraries
@@ -414,22 +414,22 @@ port as everything else; no other service is involved.
   are no publisher accounts, so give it only to people you trust to put code on your team's
   machines. A plugin's author is shown as the publisher typed it in the manifest; nothing verifies
   it.
-- **Publishing.** `figcraft-cli plugin publish FOLDER --server ws://host:47900/` with the key in
-  `FIGCRAFT_SERVER_KEY` (or `?key=` in the address), or `plugin.directory.publish` from the app's
+- **Publishing.** `borniteui-cli plugin publish FOLDER --server ws://host:47900/` with the key in
+  `BORNITEUI_SERVER_KEY` (or `?key=` in the address), or `plugin.directory.publish` from the app's
   scripts and MCP. Each version must be newer than the last (`1.0.0` → `1.0.1`); the server keeps
   every version until it is unpublished, and lists the latest.
 - **What the server checks** before keeping a bundle: its size (`max_plugin_mb`), that it decodes
   (an uncompressed format: nothing expands), that its manifest parses and asks for a plugin API this
-  server's FigCraft runs, a version of one to four numbers newer than the one kept, that the module
-  is WebAssembly that compiles and imports only what FigCraft's sandbox provides (it is never run on
+  server's BorniteUI runs, a version of one to four numbers newer than the one kept, that the module
+  is WebAssembly that compiles and imports only what BorniteUI's sandbox provides (it is never run on
   the server), and that asset names are plain file names. Then the caps: `max_plugins` versions in
   all and `max_plugins_mb` of bundles.
 - **Downloads** carry the bundle's SHA-256, which the app checks before reading it, and which the
   server checks again when it reads the bundle back from disk (a damaged one is never sent, and is
   logged). Downloads share a budget of about 32 MiB a second, so many at once are turned away with
   "busy" rather than queued in memory.
-- **Moderation** is the operator's: `figcraft-server plugins` lists every plugin and its versions,
-  `figcraft-server plugins remove ID [--version V]` takes a version, or the whole plugin, down (it
+- **Moderation** is the operator's: `borniteui-server plugins` lists every plugin and its versions,
+  `borniteui-server plugins remove ID [--version V]` takes a version, or the whole plugin, down (it
   works on a running server too). Installed copies keep working; users can't tell the server to
   remove anything without the key.
 - **Ratings.** Anyone who installed a plugin can rate it 1–5 stars; listings carry each plugin's
@@ -437,8 +437,8 @@ port as everything else; no other service is involved.
   one rating per id (a later one replaces it) and stores only the id's SHA-256, in
   `plugins/ratings.json`, at most 50,000 ratings in all. Ratings count in the per-address budget of
   requests that change the server's files. A rating outside 1–5 or for a plugin the directory
-  doesn't hold is refused. `figcraft-server plugins` shows each plugin's average and count, and
-  `figcraft-server plugins clear-ratings ID` forgets a plugin's ratings (moderation; it works on a
+  doesn't hold is refused. `borniteui-server plugins` shows each plugin's average and count, and
+  `borniteui-server plugins clear-ratings ID` forgets a plugin's ratings (moderation; it works on a
   running server too). Unpublishing a plugin's last version forgets its ratings as well. Since
   anyone who reaches the server can make up new ids, ratings show what people say, not a vote
   that can't be stuffed: put the server behind your network if that matters.
@@ -448,21 +448,21 @@ port as everything else; no other service is involved.
 
 | Command | What it does |
 |---|---|
-| `figcraft-server key [--rotate]` | The address to publish to, with the key; `--rotate` makes a new key (the server must be stopped) |
-| `figcraft-server check` | Check the settings (after editing the `--config` file) |
-| `figcraft-server healthcheck` | Exit 0 if the server on the `listen` address answers `/healthz`, 1 if not |
-| `figcraft-server files [list] [--sort size\|age\|idle]` | The files: id, name, people in it now, size, created, days unused, expiry, reports, and who published it (`key`, or the address of a file published without it); biggest, oldest or longest unused first |
-| `figcraft-server files add PATH [--name TEXT]` | Publish a `.figcraft` file as the operator (named after the file unless `--name` is given) and print its id with a new edit and view link: no key travels and no app is needed, so a script on the server's machine can put designs into its own server |
-| `figcraft-server files remove FILE` | Remove a file and its links for good (whoever is in it is disconnected) |
-| `figcraft-server links list FILE` | A file's links: id, access, created, expiry (`never` when it has none), label |
-| `figcraft-server links create FILE --access edit\|comment\|view [--label TEXT] [--expires DAY\|TIME]` | A new link, printed once; with `--expires` it stops opening after that day (`2027-01-31`, UTC) or at that time (`2027-01-31T18:00:00Z`), and joining with it then says it expired |
-| `figcraft-server links revoke FILE LINK` | Revoke a link: it no longer joins, and whoever joined with it is disconnected |
-| `figcraft-server plugins [list]` | The plugin directory: every plugin, its versions, author, access, size, rating (average and count) and SHA-256 |
-| `figcraft-server plugins remove ID [--version V]` | Unpublish a version of a plugin, or every version |
-| `figcraft-server plugins clear-ratings ID` | Forget every rating of a plugin |
-| `figcraft-server reports` | What people in files reported to you: when, which file, the link and address they came with, why |
-| `figcraft-server block-ip IP` | Refuse an address (an IPv6 address: its /64) and drop its connections; kept in `blocked.json` |
-| `figcraft-server unblock-ip IP` / `blocked` | Accept it again / list the blocked addresses |
+| `borniteui-server key [--rotate]` | The address to publish to, with the key; `--rotate` makes a new key (the server must be stopped) |
+| `borniteui-server check` | Check the settings (after editing the `--config` file) |
+| `borniteui-server healthcheck` | Exit 0 if the server on the `listen` address answers `/healthz`, 1 if not |
+| `borniteui-server files [list] [--sort size\|age\|idle]` | The files: id, name, people in it now, size, created, days unused, expiry, reports, and who published it (`key`, or the address of a file published without it); biggest, oldest or longest unused first |
+| `borniteui-server files add PATH [--name TEXT]` | Publish a `.figcraft` file as the operator (named after the file unless `--name` is given) and print its id with a new edit and view link: no key travels and no app is needed, so a script on the server's machine can put designs into its own server |
+| `borniteui-server files remove FILE` | Remove a file and its links for good (whoever is in it is disconnected) |
+| `borniteui-server links list FILE` | A file's links: id, access, created, expiry (`never` when it has none), label |
+| `borniteui-server links create FILE --access edit\|comment\|view [--label TEXT] [--expires DAY\|TIME]` | A new link, printed once; with `--expires` it stops opening after that day (`2027-01-31`, UTC) or at that time (`2027-01-31T18:00:00Z`), and joining with it then says it expired |
+| `borniteui-server links revoke FILE LINK` | Revoke a link: it no longer joins, and whoever joined with it is disconnected |
+| `borniteui-server plugins [list]` | The plugin directory: every plugin, its versions, author, access, size, rating (average and count) and SHA-256 |
+| `borniteui-server plugins remove ID [--version V]` | Unpublish a version of a plugin, or every version |
+| `borniteui-server plugins clear-ratings ID` | Forget every rating of a plugin |
+| `borniteui-server reports` | What people in files reported to you: when, which file, the link and address they came with, why |
+| `borniteui-server block-ip IP` | Refuse an address (an IPv6 address: its /64) and drop its connections; kept in `blocked.json` |
+| `borniteui-server unblock-ip IP` / `blocked` | Accept it again / list the blocked addresses |
 
 Each takes `--data` (or `--config`). When a server is running on the directory, the command asks
 it over the same port with the server key (so a revoked link's users are disconnected at once);
@@ -507,11 +507,11 @@ are errors):
 | `team_publish` | false | Everyone who reaches the server publishes without the key, straight to the team list, and those files never expire ([a workspace for the team](#a-workspace-for-the-team)); needs `team_files = "edit"`, refused with `open_publish` |
 | `web_url` | (none) | Where your browser build is served (`https://figcraft.example.com/app/`): the team list's browser links and [embed codes](#embedding-a-file-in-another-page) point there |
 
-Each key can also come from the environment, as `FIGCRAFT_SERVER_` and the key in capitals
-(`public_url` is `FIGCRAFT_SERVER_PUBLIC_URL`, `max_file_mb` is `FIGCRAFT_SERVER_MAX_FILE_MB`):
+Each key can also come from the environment, as `BORNITEUI_SERVER_` and the key in capitals
+(`public_url` is `BORNITEUI_SERVER_PUBLIC_URL`, `max_file_mb` is `BORNITEUI_SERVER_MAX_FILE_MB`):
 convenient on a container platform, where the image's settings file stays as it is. The variables
 override the config file, flags override them, a variable that is empty counts as unset, and a value
-that doesn't fit its key (`FIGCRAFT_SERVER_MAX_FILES=many`) stops the server with an error naming the
+that doesn't fit its key (`BORNITEUI_SERVER_MAX_FILES=many`) stops the server with an error naming the
 variable.
 
 With `listen` on every interface (`0.0.0.0`) and no `public_url`, links name this machine's
@@ -576,7 +576,7 @@ file is used, and when the server stops).
 [`packaging/server/figcraft-backup.timer`](../packaging/server/figcraft-backup.timer) (installed by
 `install.sh`; `sudo systemctl enable --now figcraft-backup.timer`) does the following every night:
 it checks there is twice the data directory's size free, stops the server for the seconds the copy
-takes, keeps `/var/backups/figcraft-server/figcraft-YYYY-MM-DD.tar.gz` (readable by root only) for
+takes, keeps `/var/backups/borniteui-server/figcraft-YYYY-MM-DD.tar.gz` (readable by root only) for
 7 days and starts it again. Copy that folder off the machine too. The archives hold every file,
 the addresses files came from, the reports and the **server key**: keep them, and any copy, as
 private as the server itself.
@@ -605,19 +605,19 @@ gives people `wss://` links (and browsers the `wss://` they need on an `https://
   through), and a read timeout above the server's 45-second idle limit (apps ping every 15
   seconds).
 - **Under a path**: the server answers on any path, so the proxy can forward a prefix such as
-  `/figcraft/` unchanged; set `public_url = "wss://example.com/figcraft/"`.
+  `/borniteui/` unchanged; set `public_url = "wss://example.com/borniteui/"`.
 - Tokens never travel in the WebSocket request (the client sends them inside its first message),
   so the proxy's access logs don't record them.
 
-The desktop app, `figcraft-cli` (and so agents through MCP) and the browser build all open
+The desktop app, `borniteui-cli` (and so agents through MCP) and the browser build all open
 `wss://` links. The desktop app and the CLI check the certificate against a list of public root
 authorities built into them and the authorities the operating system trusts (its certificate
 store), so a
 certificate from a public authority such as Let's Encrypt just works, and so does one from a
 private authority once it is added to the computer's trusted certificates. Without that (or for a
 self-signed certificate, such as Caddy's `tls internal`), set the environment variable
-`FIGCRAFT_CA_FILE` to that authority's certificate (a PEM file) before starting the app: it is
-trusted in addition to the others. `FIGCRAFT_NO_SYSTEM_ROOTS=1` leaves the operating system's
+`BORNITEUI_CA_FILE` to that authority's certificate (a PEM file) before starting the app: it is
+trusted in addition to the others. `BORNITEUI_NO_SYSTEM_ROOTS=1` leaves the operating system's
 store out. There is no way to skip the check: a certificate that has expired, is for
 another name or comes from an unknown authority is refused, and the app says which.
 
@@ -655,12 +655,12 @@ keeps the key for everything else.
   expire.
 - **Team libraries** on a public server live only in files published with the key: a file published
   without it can't hold one (a library is a whole archive the server unpacks and checks).
-- **Moderation.** `figcraft-server files list --sort size|age|idle` shows who published what
+- **Moderation.** `borniteui-server files list --sort size|age|idle` shows who published what
   (the address) and how many reports each file has; `files remove FILE` takes a file down (whoever
   is in it is disconnected); `block-ip` refuses an address and drops its connections (kept across
   restarts in `blocked.json`; the operator's own key still gets in from anywhere); anyone in a file
   can report it (**Report this file…** in the Share popover, `collab.report`; ten an hour per
-  address), and `figcraft-server reports` lists the reports with the link and address they came
+  address), and `borniteui-server reports` lists the reports with the link and address they came
   from. Plugin directory publishing stays key-only.
 - **Your responsibility.** As the operator you answer for what is published on your server: give a
   working abuse contact (`operator_contact`) and terms (`terms_url`), read the reports, and remove
@@ -672,7 +672,7 @@ keeps the key for everything else.
 At startup a public server warns in its log when `operator_contact` is empty, when it seems to be
 behind a reverse proxy (a `wss://` `public_url`, or listening on the loopback interface) without
 `trusted_proxy` (every client would then count as the proxy's address, so one person's limits would
-stop everyone), and when `idle_days = 0`. `figcraft-server check` reads the settings without
+stop everyone), and when `idle_days = 0`. `borniteui-server check` reads the settings without
 starting.
 
 ### Threat model
@@ -699,7 +699,7 @@ rate: over any stretch of time it gets at most the largest object plus the rate 
 a link or removing a file cuts every connection that used it, library connections included. Not
 defended against: someone with many unrelated addresses (each gets its own limits; the global caps
 still hold, so they can fill the server up to them until you block them or the files expire), a
-link or owner token that leaks (revoke links with the owner token or `figcraft-server links
+link or owner token that leaks (revoke links with the owner token or `borniteui-server links
 revoke`; remove the file), and the operator reading files (no end-to-end encryption).
 
 ### Resource limits
@@ -737,7 +737,7 @@ The settings for a public server, as `install.sh` writes them:
 
 ```toml
 listen = "127.0.0.1:47900"
-data = "/var/lib/figcraft-server"
+data = "/var/lib/borniteui-server"
 public_url = "wss://figcraft.example.com/"
 trusted_proxy = "127.0.0.1"
 open_publish = true
@@ -767,18 +767,18 @@ Debian 12+ or Ubuntu 24.04+ machine (a cloud provider's smallest plan, 1 GB of m
 run it). It installs the binary of the release archive it comes in, or builds the copy of the
 source it sits in, or else downloads the latest release for the machine (checked against
 `SHA256SUMS.txt`) or builds a fresh clone (`--from-source`); a build adds a temporary 2 GB swap
-file on a machine with less than 2 GB of memory, so it isn't killed. It makes the `figcraft` user, the
-data directory and `/etc/figcraft-server/server.toml` (only when missing: your edits are kept; settings without
+file on a machine with less than 2 GB of memory, so it isn't killed. It makes the `borniteui` user, the
+data directory and `/etc/borniteui-server/server.toml` (only when missing: your edits are kept; settings without
 `max_files` get `max_files = 50000` added at the top),
-installs the systemd units and its Caddy site (`/etc/caddy/figcraft-server.caddy`, imported from
+installs the systemd units and its Caddy site (`/etc/caddy/borniteui-server.caddy`, imported from
 the main Caddyfile, whose other sites it leaves alone), opens the SSH ports `sshd` listens on, 80
 and 443 in `ufw`, and turns `ufw` on unless other services listen on the machine (then it says
 so: allow their ports and enable it yourself, or pass `--firewall-anyway`). Builds run as the
 unprivileged `figcraft-build` user on a copy of the source (root installs nothing from that copy;
 the swap file and the built binary, copied out with the build user's rights, live in the root-only
-`/var/cache/figcraft-install`), and the binary is only ever run as `figcraft` (never as root);
+`/var/cache/figcraft-install`), and the binary is only ever run as `borniteui` (never as root);
 a fresh clone builds the latest release tag. A Caddyfile with other sites is never replaced: it
-gains one `import figcraft-server.caddy` line, once (`packaging/server/install-test.sh` checks
+gains one `import borniteui-server.caddy` line, once (`packaging/server/install-test.sh` checks
 this). It checks new settings before they replace anything, starts it all and prints what to do next. Running it again
 upgrades the binary and restarts the server only when something changed.
 
@@ -789,9 +789,9 @@ upgrades the binary and restarts the server only when something changed.
 
    ```sh
    ssh root@figcraft.example.com
-   VERSION=$(curl -fsSL https://api.github.com/repos/storytold/figcraft/releases/latest | sed -n 's/.*"tag_name": *"v\([^"]*\)".*/\1/p')
-   curl -fLO "https://github.com/storytold/figcraft/releases/download/v$VERSION/figcraft-server-$VERSION-linux-$(uname -m).tar.gz"
-   tar -xzf figcraft-server-*.tar.gz && cd figcraft-server-*/
+   VERSION=$(curl -fsSL https://api.github.com/repos/Tera-Tech-Group/borniteui/releases/latest | sed -n 's/.*"tag_name": *"v\([^"]*\)".*/\1/p')
+   curl -fLO "https://github.com/Tera-Tech-Group/borniteui/releases/download/v$VERSION/borniteui-server-$VERSION-linux-$(uname -m).tar.gz"
+   tar -xzf borniteui-server-*.tar.gz && cd borniteui-server-*/
    sudo ./install.sh --host figcraft.example.com --email abuse@example.com --terms https://example.com/figcraft-terms
    ```
 
@@ -801,20 +801,20 @@ upgrades the binary and restarts the server only when something changed.
    ```sh
    git archive --format=tar.gz -o figcraft-src.tar.gz HEAD          # on your machine
    scp figcraft-src.tar.gz root@figcraft.example.com:
-   ssh root@figcraft.example.com 'mkdir -p figcraft && tar -xzf figcraft-src.tar.gz -C figcraft &&
-     figcraft/packaging/server/install.sh --host figcraft.example.com --email abuse@example.com'
+   ssh root@figcraft.example.com 'mkdir -p figcraft && tar -xzf figcraft-src.tar.gz -C borniteui &&
+     borniteui/packaging/server/install.sh --host figcraft.example.com --email abuse@example.com'
    ```
 
    Without `--host` or `--email` it asks for them. `--private` keeps publishing key-only;
    `--backups` turns the nightly backup on; `--no-firewall` leaves `ufw` alone. To upgrade, copy
    the newer source over and run it again.
 4. Check it: `curl https://figcraft.example.com/healthz` answers `ok` once Caddy has its
-   certificate (a minute after DNS is right); `journalctl -u figcraft-server -f` shows the log.
-5. In FigCraft, **Share ▸ Publish to server…** with `wss://figcraft.example.com/`. Moderate with
-   the commands it printed (`sudo -u figcraft figcraft-server --config /etc/figcraft-server/server.toml
+   certificate (a minute after DNS is right); `journalctl -u borniteui-server -f` shows the log.
+5. In BorniteUI, **Share ▸ Publish to server…** with `wss://figcraft.example.com/`. Moderate with
+   the commands it printed (`sudo -u borniteui borniteui-server --config /etc/borniteui-server/server.toml
    files list --sort size`, `reports`, `block-ip`).
 6. Point an uptime monitor at `https://figcraft.example.com/healthz`, copy
-   `/var/backups/figcraft-server` off the machine, and upgrade by running the script again.
+   `/var/backups/borniteui-server` off the machine, and upgrade by running the script again.
 
 ## Deploy on a Linux server
 
@@ -828,13 +828,13 @@ it ([above](#on-a-fresh-ubuntu-server-with-installsh)); these are the steps by h
 release's `SHA256SUMS.txt`:
 
 ```sh
-VERSION=$(curl -fsSL https://api.github.com/repos/storytold/figcraft/releases/latest | sed -n 's/.*"tag_name": *"v\([^"]*\)".*/\1/p')
-NAME="figcraft-server-$VERSION-linux-$(uname -m)"
-curl -fLO "https://github.com/storytold/figcraft/releases/download/v$VERSION/$NAME.tar.gz"
-curl -fLO "https://github.com/storytold/figcraft/releases/download/v$VERSION/SHA256SUMS.txt"
+VERSION=$(curl -fsSL https://api.github.com/repos/Tera-Tech-Group/borniteui/releases/latest | sed -n 's/.*"tag_name": *"v\([^"]*\)".*/\1/p')
+NAME="borniteui-server-$VERSION-linux-$(uname -m)"
+curl -fLO "https://github.com/Tera-Tech-Group/borniteui/releases/download/v$VERSION/$NAME.tar.gz"
+curl -fLO "https://github.com/Tera-Tech-Group/borniteui/releases/download/v$VERSION/SHA256SUMS.txt"
 sha256sum --ignore-missing -c SHA256SUMS.txt
 tar -xzf "$NAME.tar.gz" && cd "$NAME"
-sudo install -m 755 figcraft-server /usr/local/bin/
+sudo install -m 755 borniteui-server /usr/local/bin/
 ```
 
 or from source (it needs a C compiler for the TLS library; the example files are then in
@@ -843,21 +843,21 @@ or from source (it needs a C compiler for the TLS library; the example files are
 ```sh
 sudo apt install -y build-essential git curl
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y && . "$HOME/.cargo/env"
-git clone https://github.com/storytold/figcraft && cd figcraft
+git clone https://github.com/Tera-Tech-Group/borniteui && cd borniteui
 cargo build --release --locked -p figcraft-server
-sudo install -m 755 target/release/figcraft-server /usr/local/bin/
+sudo install -m 755 target/release/borniteui-server /usr/local/bin/
 cd packaging/server
 ```
 
 **2. A user of its own, its data directory and its settings:**
 
 ```sh
-sudo useradd --system --home-dir /var/lib/figcraft-server --shell /usr/sbin/nologin figcraft
-sudo install -d -o figcraft -g figcraft -m 700 /var/lib/figcraft-server
-sudo install -d -m 755 /etc/figcraft-server
-sudo tee /etc/figcraft-server/server.toml >/dev/null <<'EOF'
+sudo useradd --system --home-dir /var/lib/borniteui-server --shell /usr/sbin/nologin borniteui
+sudo install -d -o borniteui -g borniteui -m 700 /var/lib/borniteui-server
+sudo install -d -m 755 /etc/borniteui-server
+sudo tee /etc/borniteui-server/server.toml >/dev/null <<'EOF'
 listen = "127.0.0.1:47900"
-data = "/var/lib/figcraft-server"
+data = "/var/lib/borniteui-server"
 public_url = "wss://figcraft.example.com/"
 trusted_proxy = "127.0.0.1"
 EOF
@@ -865,7 +865,7 @@ EOF
 
 (Add the settings of [a public server](#running-a-public-server) to open it to everyone.)
 
-**3. Run it with systemd.** [`figcraft-server.service`](../packaging/server/figcraft-server.service)
+**3. Run it with systemd.** [`borniteui-server.service`](../packaging/server/borniteui-server.service)
 runs it as that user, restarts it if it fails, stops it gracefully, and locks it down: no new
 privileges, a read-only system with only the data directory writable, no capabilities, private
 `/tmp` and devices, a system-call filter, memory caps (60% of the machine slows it down, 75%
@@ -873,17 +873,17 @@ stops and restarts it, so only this service is hit) and network only to this mac
 remove `IPAddressAllow`/`IPAddressDeny` to listen on a network address without one).
 
 ```sh
-sudo cp figcraft-server.service /etc/systemd/system/
+sudo cp borniteui-server.service /etc/systemd/system/
 sudo systemctl daemon-reload
-sudo systemctl enable --now figcraft-server
-systemctl status figcraft-server        # logs: journalctl -u figcraft-server
+sudo systemctl enable --now borniteui-server
+systemctl status borniteui-server        # logs: journalctl -u borniteui-server
 ```
 
 On a small machine with large files (tens of MiB each), the memory allocator matters: with the
 system's (glibc) allocator, memory the server has let go of can stay with the process long after a
 file is unloaded. jemalloc hands it back within seconds and uses less while files are open. To use
 it, install it (`sudo apt install -y libjemalloc2`) and add to the unit's `[Service]` section
-(`sudo systemctl edit figcraft-server`):
+(`sudo systemctl edit borniteui-server`):
 
 ```ini
 Environment=LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libjemalloc.so.2
@@ -925,11 +925,11 @@ sudo ufw enable
 it in the app's **File ▸ Publish to server…** (see [Publishing a file](#publishing-a-file)):
 
 ```sh
-sudo -u figcraft figcraft-server --config /etc/figcraft-server/server.toml key
+sudo -u borniteui borniteui-server --config /etc/borniteui-server/server.toml key
 ```
 
 The other commands ([Managing files and links](#managing-files-and-links)) run the same way, as
-the `figcraft` user with `--config /etc/figcraft-server/server.toml`.
+the `borniteui` user with `--config /etc/borniteui-server/server.toml`.
 
 **Browser editor on the same hostname (optional).** The steps above install the collaboration
 server. To also serve the editor, copy the complete contents of the matching
@@ -939,7 +939,7 @@ in [`packaging/server/Caddyfile`](../packaging/server/Caddyfile) in place of its
 block. Keep the loopback `listen`, `public_url` and `trusted_proxy` settings from steps 2 and 4.
 The editor opens at `https://figcraft.example.com/app/`; the hostname root remains the
 `wss://figcraft.example.com/` collaboration endpoint, not an editor homepage. Configure the
-browser's `figcraft-server` meta tag as described in the
+browser's `borniteui-server` meta tag as described in the
 [web-hosting guide](../packaging/web/README.md#live-sessions), using the server address without a
 publishing key. That guide also covers browser requirements, fonts and static-file delivery.
 Set `web_url = "https://figcraft.example.com/app/"` for browser links and
@@ -958,39 +958,39 @@ account) before the first build:
 
 ```sh
 docker login dhi.io
-docker build -f packaging/server/Dockerfile -t figcraft-server .
-sudo install -d /etc/figcraft-server
-printf 'listen = "0.0.0.0:47900"\ndata = "/data"\npublic_url = "wss://figcraft.example.com/"\n' | sudo tee /etc/figcraft-server/server.toml
-docker run -d --name figcraft-server --restart unless-stopped -p 127.0.0.1:47900:47900 \
-  -v figcraft-data:/data -v /etc/figcraft-server/server.toml:/etc/figcraft-server/server.toml:ro figcraft-server
-docker exec figcraft-server /usr/local/bin/figcraft-server --config /etc/figcraft-server/server.toml key
+docker build -f packaging/server/Dockerfile -t borniteui-server .
+sudo install -d /etc/borniteui-server
+printf 'listen = "0.0.0.0:47900"\ndata = "/data"\npublic_url = "wss://figcraft.example.com/"\n' | sudo tee /etc/borniteui-server/server.toml
+docker run -d --name borniteui-server --restart unless-stopped -p 127.0.0.1:47900:47900 \
+  -v figcraft-data:/data -v /etc/borniteui-server/server.toml:/etc/borniteui-server/server.toml:ro borniteui-server
+docker exec borniteui-server /usr/local/bin/borniteui-server --config /etc/borniteui-server/server.toml key
 ```
 
-The image checks its own health (`figcraft-server healthcheck`, every 30 seconds), so
+The image checks its own health (`borniteui-server healthcheck`, every 30 seconds), so
 `docker ps` shows it `healthy` once it serves.
 
 **With Docker Compose.** [`packaging/server/docker-compose.yml`](../packaging/server/docker-compose.yml)
 builds the same image and takes its settings from a `.env` file beside it instead of a settings
-file: one variable a line, each key as `FIGCRAFT_SERVER_` and the key in capitals (see
-[Configuration](#configuration)), for example `FIGCRAFT_SERVER_TEAM_FILES=view`. Compose refuses
+file: one variable a line, each key as `BORNITEUI_SERVER_` and the key in capitals (see
+[Configuration](#configuration)), for example `BORNITEUI_SERVER_TEAM_FILES=view`. Compose refuses
 to start without the file, and upgrades read it again. It publishes the port on the loopback interface for the proxy from step 4 and trusts that
 proxy's connections from Docker's address range (`172.16.0.0/12`; set
-`FIGCRAFT_SERVER_TRUSTED_PROXY` to change it):
+`BORNITEUI_SERVER_TRUSTED_PROXY` to change it):
 
 ```sh
 cd packaging/server
-echo FIGCRAFT_SERVER_PUBLIC_URL=wss://figcraft.example.com/ > .env
+echo BORNITEUI_SERVER_PUBLIC_URL=wss://figcraft.example.com/ > .env
 docker login dhi.io
 docker compose up -d --build
-docker compose exec figcraft-server figcraft-server --config /etc/figcraft-server/server.toml key
+docker compose exec borniteui-server borniteui-server --config /etc/borniteui-server/server.toml key
 ```
 
 On a platform that puts its own proxy in front of containers and ends TLS there, give the
-server the platform's `https://` address as `wss://` in `FIGCRAFT_SERVER_PUBLIC_URL`, set
-`FIGCRAFT_SERVER_TRUSTED_PROXY` to the range the proxy connects from, and point the platform's
-health check at `/healthz` or `figcraft-server healthcheck`. The proxy must pass WebSocket
+server the platform's `https://` address as `wss://` in `BORNITEUI_SERVER_PUBLIC_URL`, set
+`BORNITEUI_SERVER_TRUSTED_PROXY` to the range the proxy connects from, and point the platform's
+health check at `/healthz` or `borniteui-server healthcheck`. The proxy must pass WebSocket
 upgrades through and allow connections that stay open (apps ping every 15 seconds). The server
-key is made on the first start and kept in the data volume; `figcraft-server key` (run in the
+key is made on the first start and kept in the data volume; `borniteui-server key` (run in the
 container as above) prints the address to publish to.
 
 **Upgrading.** Install the new binary as in step 1, then restart: the restart is graceful and apps
@@ -998,21 +998,21 @@ reconnect on their own. An app speaking another protocol version is refused with
 so: upgrade apps and server together when the release notes say the protocol changed.
 
 ```sh
-sudo systemctl restart figcraft-server
+sudo systemctl restart borniteui-server
 ```
 
 With Docker or Compose, run `docker login dhi.io` first: the rebuild pulls the base images from
 `dhi.io`, so it fails without the login, also for an installation first built on the earlier bases.
-With Docker: rebuild the image, then `docker rm -f figcraft-server` and the `docker run` above
+With Docker: rebuild the image, then `docker rm -f borniteui-server` and the `docker run` above
 again (the volume keeps the files); with Compose, `docker compose up -d --build` in
 `packaging/server` (it reads `.env` again).
 
 **Backups.** See [Backups](#backups); with systemd, for example:
 
 ```sh
-sudo systemctl stop figcraft-server
-sudo tar -C /var/lib -czf "figcraft-backup-$(date +%F).tar.gz" figcraft-server
-sudo systemctl start figcraft-server
+sudo systemctl stop borniteui-server
+sudo tar -C /var/lib -czf "figcraft-backup-$(date +%F).tar.gz" borniteui-server
+sudo systemctl start borniteui-server
 ```
 
 ## Security
@@ -1059,7 +1059,7 @@ sudo systemctl start figcraft-server
   Everything published is checked in full and never run on the server; a bundle's name on disk is
   its hash, so nothing a publisher chooses reaches the file system; downloads are hash-checked at
   both ends and share a bandwidth budget. Installing still means trusting the publisher: a plugin
-  runs in FigCraft's sandbox with the permissions its manifest asks for, which the app shows before
+  runs in BorniteUI's sandbox with the permissions its manifest asks for, which the app shows before
   it installs anything.
 - **Not end-to-end encrypted**: the server reads every file it keeps (it validates and stores them);
   so can its operator.

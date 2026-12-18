@@ -78,7 +78,7 @@ pub(super) fn fills(value: &str, doc: &mut Document, size: (f64, f64), notes: &m
             notes.push("unsupported background paint".into());
         }
     }
-    // In CSS the first background is at the front. FigCraft draws the last fill on top.
+    // In CSS the first background is at the front. BorniteUI draws the last fill on top.
     fills.reverse();
     fills
 }

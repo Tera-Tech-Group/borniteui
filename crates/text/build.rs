@@ -182,7 +182,7 @@ fn craft_fonts(
         let [family, style, file, scripts, ..] = f.as_slice() else {
             return Err(format!("malformed manifest line: {line}"));
         };
-        // FigCraft's asset policy excludes Adobe-authored visual assets on every target.
+        // BorniteUI's asset policy excludes Adobe-authored visual assets on every target.
         if matches!(*family, "Source Sans 3" | "Source Serif 4") {
             continue;
         }

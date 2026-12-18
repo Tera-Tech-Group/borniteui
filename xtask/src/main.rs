@@ -11,7 +11,7 @@
 //!   (what a merge that keeps both sides leaves)
 //! - `parity`  menu-catalog coverage → docs/parity-checklist.md
 //! - `version` print the version, or `version set X.Y.Z`
-//! - `icon`    regenerate the app icon PNGs/ICO from assets/app-icon/figcraft.svg (needs resvg)
+//! - `icon`    regenerate the app icon PNGs/ICO from assets/app-icon/borniteui.svg (needs resvg)
 //! - `wasm`    check the core crates and web app for wasm32, and build the plugin SDK and examples
 //! - `plugins` format-check, lint, test and build the plugin SDK and example plugins (`plugins/`, a
 //!   workspace of its own) for wasm32: `<target>/plugins/dist/<example>/` holds each manifest and
@@ -46,7 +46,7 @@ fn main() -> ExitCode {
         "test" => test(),
         "i18n-report" => i18n_report(),
         "layers" => layers::check(&root()),
-        "assets" => assets(),
+        "assets" => assets(args.get(1).map(String::as_str) == Some("--write")),
         "docs" => docs_check::check(&root()),
         "parity" => parity(),
         "version" => version(args.get(1).map(String::as_str), args.get(2).map(String::as_str)),
@@ -68,7 +68,7 @@ fn ci() -> bool {
         && test()
         && i18n_report()
         && layers::check(&root())
-        && assets()
+        && assets(false)
         && docs_check::check(&root())
         && wasm()
 }
@@ -165,10 +165,10 @@ fn plugins() -> bool {
     true
 }
 
-/// Engine/render timings (`figcraft-cli perf`) and UI frame timings (an ignored test driving the
+/// Engine/render timings (`borniteui-cli perf`) and UI frame timings (an ignored test driving the
 /// whole UI headless), release builds, for each comma-separated document size in layers.
 fn bench(sizes: &str) -> bool {
-    run(cargo().args(["run", "--release", "-p", "figcraft-cli", "--", "perf", "--layers", sizes]))
+    run(cargo().args(["run", "--release", "-p", "figcraft-cli", "--bin", "borniteui-cli", "--", "perf", "--layers", sizes]))
         && run(cargo().env("FIGCRAFT_BENCH_LAYERS", sizes).args([
             "test",
             "--release",
@@ -183,7 +183,11 @@ fn bench(sizes: &str) -> bool {
 }
 
 /// Every asset file must be listed in ATTRIBUTION.md.
-fn assets() -> bool {
+/// `--write` checks the same list: BorniteUI records attribution in ATTRIBUTION.md, not a generated toml.
+fn assets(write: bool) -> bool {
+    if write {
+        eprintln!("assets: attribution is maintained in ATTRIBUTION.md");
+    }
     let root = root();
     let attribution = std::fs::read_to_string(root.join("ATTRIBUTION.md")).unwrap_or_default();
     let mut missing = Vec::new();
@@ -257,7 +261,7 @@ fn parity() -> bool {
         .map(|d| d.trim().to_string())
         .unwrap_or_default();
     let mut md = format!(
-        "# Parity checklist\n\n> **Generated:** {date} by `cargo xtask parity`. Do not edit by hand.\n\nFigCraft commands registered for the incumbent's main menu and toolbar ({} commands in the engine).\n\n**{done} / {total} menu items ({pct:.1}%)**\n\n",
+        "# Parity checklist\n\n> **Generated:** {date} by `cargo xtask parity`. Do not edit by hand.\n\nBorniteUI commands registered for the incumbent's main menu and toolbar ({} commands in the engine).\n\n**{done} / {total} menu items ({pct:.1}%)**\n\n",
         figcraft_engine::all_commands().len()
     );
     if missing.is_empty() {
@@ -277,7 +281,7 @@ fn parity() -> bool {
     }
     let (yes, no, partial, unknown) = figcraft_engine::catalog::headless_counts(&rows);
     md.push_str(&format!(
-        "\n## Headless\n\n**Headless ([RFC-0052](https://github.com/storytold/craft-contrib/blob/main/rfcs/0052-headless-reach.md)): {yes} yes, {} no (window {}, os {}, engine-gap {}), {partial} partial, {unknown} unknown.**\n\nAn item is `headless: yes` when its id is in the engine registry that `figcraft-cli` and the MCP server load. The UI-layer ids that light up a menu item above don't count. Other values are the hand marks in `HEADLESS` (`crates/engine/src/catalog.rs`), or `unknown`.\n",
+        "\n## Headless\n\n**Headless ([RFC-0052](https://github.com/storytold/craft-contrib/blob/main/rfcs/0052-headless-reach.md)): {yes} yes, {} no (window {}, os {}, engine-gap {}), {partial} partial, {unknown} unknown.**\n\nAn item is `headless: yes` when its id is in the engine registry that `borniteui-cli` and the MCP server load. The UI-layer ids that light up a menu item above don't count. Other values are the hand marks in `HEADLESS` (`crates/engine/src/catalog.rs`), or `unknown`.\n",
         no.iter().sum::<usize>(),
         no[0],
         no[1],

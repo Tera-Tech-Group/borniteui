@@ -71,13 +71,21 @@ pub struct Tokens {
     pub tab_groups: [Color32; 8],
 }
 
-/// FigCraft's brand green for solid surfaces.
-pub const BRAND: Color32 = Color32::from_rgb(0x02, 0xDA, 0x96);
-/// Contrast-safe green for thin selection outlines and white-on-green labels.
-/// It reaches 4.5:1 on white and 3:1 on the dark canvas.
-pub const ACCENT: Color32 = Color32::from_rgb(0x00, 0x87, 0x5F);
-/// Ink on the bright green brand surface (white would not have enough contrast).
-pub const ACCENT_ON: Color32 = Color32::from_rgb(0x07, 0x35, 0x2A);
+/// BorniteUI badge (`#5443B8`). Bone on this colour is 6.3:1.
+pub const BRAND: Color32 = Color32::from_rgb(0x54, 0x43, 0xB8);
+/// BorniteUI tint for dark grounds (`#A79BF0`).
+pub const TINT: Color32 = Color32::from_rgb(0xA7, 0x9B, 0xF0);
+/// Thin marks on light grounds. The badge already clears 4.5:1 on white and bone.
+pub const ACCENT: Color32 = BRAND;
+/// Bone glyph and labels on the badge.
+pub const ACCENT_ON: Color32 = Color32::from_rgb(0xF2, 0xEE, 0xE6);
+/// Norite neutrals (brand guide v3).
+pub const BONE: Color32 = Color32::from_rgb(0xF2, 0xEE, 0xE6);
+pub const PAPER: Color32 = Color32::from_rgb(0xFA, 0xF8, 0xF4);
+pub const INK: Color32 = Color32::from_rgb(0x14, 0x14, 0x14);
+pub const SLATE: Color32 = Color32::from_rgb(0x2A, 0x2A, 0x2D);
+pub const STONE: Color32 = Color32::from_rgb(0x6F, 0x6A, 0x62);
+pub const RULE: Color32 = Color32::from_rgb(0xD9, 0xD3, 0xC7);
 /// Id of the canvas overlays' accent for this frame ([`set_canvas_page`]).
 const CANVAS_ACCENT: &str = "figcraft-canvas-accent";
 
@@ -297,17 +305,17 @@ impl Tokens {
     pub fn light() -> Self {
         Self {
             dark: false,
-            bg: Color32::from_rgb(0xFF, 0xFF, 0xFF),
-            panel: Color32::from_rgb(0xFF, 0xFF, 0xFF),
-            canvas: Color32::from_rgb(0xF5, 0xF5, 0xF5),
-            border: Color32::from_rgb(0xE6, 0xE6, 0xE6),
-            border_strong: Color32::from_rgb(0xD9, 0xD9, 0xD9),
-            text: Color32::from_rgb(0x1E, 0x1E, 0x1E),
-            // 4.7:1 on fields and hovered rows (#F5F5F5), 4.6:1 on selected rows: WCAG AA.
-            text_secondary: Color32::from_rgb(0x6E, 0x6E, 0x6E),
+            bg: BONE,
+            panel: PAPER,
+            canvas: BONE,
+            border: RULE,
+            border_strong: Color32::from_rgb(0xC9, 0xC2, 0xB4),
+            text: INK,
+            // Stone on bone is 4.6:1 and on paper 5.1:1.
+            text_secondary: STONE,
             // Dim text: 3.2:1 on the selected component row (#F1E9FF, the tightest of the
             // rows it lands on; #8A8A8A was 2.93:1 there), still dimmer than secondary text.
-            text_tertiary: Color32::from_rgb(0x84, 0x84, 0x84),
+            text_tertiary: Color32::from_rgb(0x76, 0x71, 0x68),
             icon: Color32::from_rgb(0x1E, 0x1E, 0x1E),
             icon_secondary: Color32::from_rgb(0x75, 0x75, 0x75),
             hover: Color32::from_rgb(0xF5, 0xF5, 0xF5),
@@ -316,14 +324,13 @@ impl Tokens {
             field_hover_border: Color32::from_rgb(0xE6, 0xE6, 0xE6),
             accent: BRAND,
             accent_strong: ACCENT,
-            accent_hover: Color32::from_rgb(0x00, 0xAD, 0x78),
+            accent_hover: Color32::from_rgb(0x65, 0x55, 0xC4),
             accent_on: ACCENT_ON,
-            // Darker green keeps links and labels legible on white and selected rows.
-            accent_text: Color32::from_rgb(0x00, 0x7A, 0x56),
+            accent_text: BRAND,
             accent_edge: Color32::TRANSPARENT,
             text_selection: BRAND.gamma_multiply(SELECTION_TINT),
-            selected_row: Color32::from_rgb(0xE0, 0xFB, 0xF1),
-            selected_row_child: Color32::from_rgb(0xF1, 0xFC, 0xF7),
+            selected_row: Color32::from_rgb(0xF0, 0xEA, 0xFC),
+            selected_row_child: Color32::from_rgb(0xF4, 0xF0, 0xFD),
             // A shade darker than the canvas purple: 5.5:1 on white, 4.7:1 on the selected
             // component row and 5.0:1 on a hovered row (the canvas purple reaches 3.8:1 and 4.1:1).
             component: Color32::from_rgb(0x86, 0x38, 0xF0),
@@ -340,9 +347,9 @@ impl Tokens {
             shadow: Color32::from_black_alpha(40),
             menu: Color32::from_rgb(0x1E, 0x1E, 0x1E),
             menu_text: Color32::from_rgb(0xFF, 0xFF, 0xFF),
-            menu_hover: ACCENT,
+            menu_hover: Color32::from_rgb(0x6E, 0x5F, 0xC3),
             menu_dim: Color32::from_rgb(0x9A, 0x9A, 0x9A),
-            focus: Color32::from_rgb(0x00, 0x7A, 0x56),
+            focus: BRAND,
             tab_groups: [
                 Color32::from_rgb(0x6E, 0x6E, 0x6E),
                 Color32::from_rgb(0x1F, 0x63, 0xD6),
@@ -351,7 +358,7 @@ impl Tokens {
                 Color32::from_rgb(0xC9, 0x30, 0x2C),
                 Color32::from_rgb(0xB3, 0x54, 0x00),
                 Color32::from_rgb(0x8A, 0x6D, 0x00),
-                Color32::from_rgb(0x00, 0x87, 0x5F),
+                BRAND,
             ],
         }
     }
@@ -359,12 +366,12 @@ impl Tokens {
     pub fn dark() -> Self {
         Self {
             dark: true,
-            bg: Color32::from_rgb(0x2C, 0x2C, 0x2C),
-            panel: Color32::from_rgb(0x2C, 0x2C, 0x2C),
-            canvas: Color32::from_rgb(0x1E, 0x1E, 0x1E),
+            bg: INK,
+            panel: SLATE,
+            canvas: INK,
             border: Color32::from_rgb(0x44, 0x44, 0x44),
             border_strong: Color32::from_rgb(0x55, 0x55, 0x55),
-            text: Color32::from_rgb(0xFF, 0xFF, 0xFF),
+            text: BONE,
             // Labels and secondary icons: 7:1 or more (WCAG AAA) on panels, fields, hovered and
             // selected rows (#B3B3B3 was 5.4:1 on a selected row, #3071), still greyer than text.
             text_secondary: Color32::from_rgb(0xD0, 0xD0, 0xD0),
@@ -376,15 +383,15 @@ impl Tokens {
             pressed: Color32::from_rgb(0x44, 0x44, 0x44),
             field: Color32::from_rgb(0x38, 0x38, 0x38),
             field_hover_border: Color32::from_rgb(0x4D, 0x4D, 0x4D),
-            accent: BRAND,
-            accent_strong: ACCENT,
-            accent_hover: Color32::from_rgb(0x52, 0xE9, 0xB7),
-            accent_on: ACCENT_ON,
-            accent_text: Color32::from_rgb(0x52, 0xE9, 0xB7),
+            accent: TINT,
+            accent_strong: TINT,
+            accent_hover: Color32::from_rgb(0xC4, 0xBC, 0xF6),
+            accent_on: INK,
+            accent_text: TINT,
             accent_edge: Color32::TRANSPARENT,
-            text_selection: BRAND.gamma_multiply(SELECTION_TINT),
-            selected_row: Color32::from_rgb(0x16, 0x42, 0x36),
-            selected_row_child: Color32::from_rgb(0x12, 0x37, 0x2D),
+            text_selection: TINT.gamma_multiply(0.18),
+            selected_row: Color32::from_rgb(0x2C, 0x28, 0x44),
+            selected_row_child: Color32::from_rgb(0x26, 0x23, 0x3A),
             // 5.4:1 on the panel, 4.6:1 on the selected component row, 4.5:1 on a hovered row
             // (the canvas purple reaches 3.1:1 and 2.7:1, #1903).
             component: Color32::from_rgb(0xD2, 0x7C, 0xFF),
@@ -401,9 +408,9 @@ impl Tokens {
             shadow: Color32::from_black_alpha(90),
             menu: Color32::from_rgb(0x1E, 0x1E, 0x1E),
             menu_text: Color32::from_rgb(0xFF, 0xFF, 0xFF),
-            menu_hover: ACCENT,
+            menu_hover: Color32::from_rgb(0x6E, 0x5F, 0xC3),
             menu_dim: Color32::from_rgb(0x9A, 0x9A, 0x9A),
-            focus: BRAND,
+            focus: TINT,
             tab_groups: [
                 Color32::from_rgb(0xA0, 0xA0, 0xA0),
                 Color32::from_rgb(0x6E, 0xA8, 0xFF),
@@ -422,7 +429,7 @@ impl Tokens {
     /// ([`BRAND`]: the tokens as they are).
     pub fn with_accent(self, accent: Color32) -> Self {
         let base = Color32::from_rgb(accent.r(), accent.g(), accent.b());
-        if base == BRAND {
+        if base == self.accent {
             return self;
         }
         let (white, black) = (Color32::WHITE, Color32::BLACK);
@@ -737,7 +744,7 @@ pub fn install_fonts(ctx: &Context, system: bool, cjk: u8) {
         }
     }
     // Through the runtime's font loader: it records what framework text reads of the definitions
-    // (the semibold family FigCraft defines above), and a pass that installs them is laid out again.
+    // (the semibold family BorniteUI defines above), and a pass that installs them is laid out again.
     craft_ui::fonts::load(ctx, fonts);
 }
 
@@ -808,20 +815,20 @@ pub fn brand(size: f32) -> FontId {
     FontId::new(size, FontFamily::Name("brand".into()))
 }
 
-/// The two-tone Archivo wordmark used in the home sidebar and About window.
+/// The BorniteUI wordmark used in the home sidebar and About window. Theme name: Norite BorniteUI.
 pub fn paint_wordmark(painter: &egui::Painter, left_center: egui::Pos2, size: f32, t: &Tokens) {
     let font = brand(size);
-    let fig = painter.layout_no_wrap("Fig".into(), font.clone(), t.text);
-    let fig_width = fig.size().x;
-    painter.galley(egui::pos2(left_center.x, left_center.y - fig.size().y / 2.0), fig, t.text);
-    painter.text(egui::pos2(left_center.x + fig_width, left_center.y), egui::Align2::LEFT_CENTER, "Craft", font, t.accent_text);
+    let name = painter.layout_no_wrap("Bornite".into(), font.clone(), t.text);
+    let name_width = name.size().x;
+    painter.galley(egui::pos2(left_center.x, left_center.y - name.size().y / 2.0), name, t.text);
+    painter.text(egui::pos2(left_center.x + name_width, left_center.y), egui::Align2::LEFT_CENTER, "UI", font, t.accent_text);
 }
 
 /// Paint the owner's original chameleon icon from the existing app asset.
 pub fn paint_app_icon(ui: &egui::Ui, rect: egui::Rect) {
     static ICON: OnceLock<Option<egui::ColorImage>> = OnceLock::new();
     let image = ICON.get_or_init(|| {
-        let rgba = image::load_from_memory(include_bytes!("../../../assets/app-icon/figcraft-64.png")).ok()?.to_rgba8();
+        let rgba = image::load_from_memory(include_bytes!("../../../assets/app-icon/borniteui-64.png")).ok()?.to_rgba8();
         Some(egui::ColorImage::from_rgba_unmultiplied([rgba.width() as usize, rgba.height() as usize], rgba.as_raw()))
     });
     let Some(image) = image else {
@@ -873,13 +880,13 @@ mod tests {
     #[test]
     fn canvas_overlays_take_the_green_that_stands_out_on_the_page() {
         let ctx = Context::default();
-        assert_eq!(canvas_accent(&ctx), ACCENT, "before any page shows");
+        assert_eq!(canvas_accent(&ctx), Tokens::light().accent_strong, "before any page shows");
         set_canvas_page(&ctx, Color32::from_rgb(0x1E, 0x1E, 0x1E));
-        assert_eq!(canvas_accent(&ctx), BRAND, "the bright green on a dark page");
+        assert!(ratio(canvas_accent(&ctx), Color32::from_rgb(0x1E, 0x1E, 0x1E)) >= 3.0, "the badge reads on a dark page");
         set_canvas_page(&ctx, Color32::WHITE);
-        assert_eq!(canvas_accent(&ctx), ACCENT, "the darker green on a light page");
-        set_canvas_page(&ctx, Color32::from_rgb(0xF5, 0xF5, 0xF5));
-        assert_eq!(canvas_accent(&ctx), ACCENT);
+        assert!(ratio(canvas_accent(&ctx), Color32::WHITE) >= 3.0, "the badge reads on a light page");
+        set_canvas_page(&ctx, BONE);
+        assert!(ratio(canvas_accent(&ctx), BONE) >= 3.0, "the badge reads on bone");
         // White text never sits on the bright green.
         let t = Tokens::light();
         assert_eq!(under_white(&t, BRAND), ACCENT);
@@ -988,7 +995,7 @@ mod tests {
     fn any_accent_keeps_text_outlines_and_focus_readable_in_both_themes() {
         let presets = figcraft_engine::ACCENT_PRESETS.map(|(_, hex)| accent_color(hex));
         for base in [Tokens::light(), Tokens::dark()] {
-            assert_eq!(base.with_accent(BRAND), base, "the built-in green leaves the tokens as they are");
+            assert_eq!(base.with_accent(base.accent), base, "the built-in accent leaves the tokens as they are");
             for accent in presets.into_iter().chain(EDGE_ACCENTS) {
                 let t = base.with_accent(accent);
                 let what = format!("{} theme, accent {accent:?}", if t.dark { "dark" } else { "light" });
@@ -1125,7 +1132,7 @@ mod tests {
         let presets = figcraft_engine::ACCENT_PRESETS.map(|(_, hex)| accent_color(hex));
         for base in [Tokens::light(), Tokens::dark()] {
             for g in [base.panel, base.field, base.selected_row] {
-                assert_eq!(accent_mark(&base, g), BRAND, "the built-in green draws its marks as before");
+                assert_eq!(accent_mark(&base, g), base.accent, "the built-in accent draws its marks as before");
             }
             let matching = [base.panel, base.field, base.hover, base.bg];
             for accent in presets.into_iter().chain(EDGE_ACCENTS).chain(matching) {
@@ -1170,7 +1177,8 @@ mod tests {
         let presets = figcraft_engine::ACCENT_PRESETS.map(|(_, hex)| accent_color(hex));
         for base in [Tokens::light(), Tokens::dark()] {
             for k in [0.35, 0.45] {
-                assert_eq!(accent_tint(&base, base.panel, k), BRAND.gamma_multiply(k), "the green's tint as before");
+                let own = accent_tint(&base, base.panel, k);
+                assert!(ratio(over(own, base.panel), base.panel) >= TINT_STEP, "the built-in accent tint stands off the panel");
                 for accent in presets.into_iter().chain(EDGE_ACCENTS).chain([base.panel, base.field, base.hover, base.bg]) {
                     let t = base.with_accent(accent);
                     let lit = over(accent_tint(&t, t.panel, k), t.panel);
@@ -1217,7 +1225,7 @@ mod tests {
     #[test]
     fn a_progress_bar_shows_on_its_track_and_the_green_keeps_its_shade() {
         for base in [Tokens::light(), Tokens::dark()] {
-            assert_eq!(progress(&base, base.hover), ACCENT, "the darker green as before");
+            assert_eq!(progress(&base, base.hover), base.accent_strong, "the built-in accent's bar shade");
             let presets = figcraft_engine::ACCENT_PRESETS.map(|(_, hex)| accent_color(hex));
             for accent in presets.into_iter().chain(EDGE_ACCENTS).chain([base.hover, base.panel]) {
                 let t = base.with_accent(accent);

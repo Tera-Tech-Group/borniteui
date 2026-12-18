@@ -16,7 +16,7 @@ section: graphics
 priority: optional
 maintainer: ${FIGCRAFT_MAINTAINER}
 vendor: Learning Machines LLC
-homepage: https://getartcraft.com/apps/figcraft
+homepage: https://norite.studio/borniteui
 license: MIT OR Apache-2.0
 description: |-
   Open-source, native interface design and prototyping tool.
@@ -85,8 +85,8 @@ contents:
     type: tree
   # Debian's zsh reads vendor-completions, not /usr/share/zsh/site-functions as Fedora's and
   # openSUSE's do (its debian/rules sets --enable-additional-fpath). A Nightly has no completions.
-  - src: /usr/share/zsh/site-functions/_figcraft-cli #stable-cli
-    dst: /usr/share/zsh/vendor-completions/_figcraft-cli #stable-cli
+  - src: /usr/share/zsh/site-functions/_borniteui-cli #stable-cli
+    dst: /usr/share/zsh/vendor-completions/_borniteui-cli #stable-cli
     type: symlink #stable-cli
     packager: deb #stable-cli
 

@@ -231,7 +231,7 @@ fn variables_export_and_import_round_trip() {
     let _ = std::fs::remove_file(&path);
 }
 
-/// Easing variables have no form outside FigCraft files: every export that leaves one out says so.
+/// Easing variables have no form outside BorniteUI files: every export that leaves one out says so.
 #[test]
 fn exports_name_the_easing_variables_they_leave_out() {
     let mut s = Session::new();

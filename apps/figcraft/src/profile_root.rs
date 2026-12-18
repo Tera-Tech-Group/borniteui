@@ -1,27 +1,27 @@
-//! FigCraft-specific nightly profile isolation spec for `craft-nightly`.
+//! BorniteUI-specific nightly profile isolation spec for `craft-nightly`.
 
 use std::ffi::OsString;
 use std::path::PathBuf;
 
 use craft_nightly::AppProfileSpec;
 
-pub const APP_ID: &str = "figcraft";
-pub const DISPLAY_NAME: &str = "FigCraft";
-pub const STABLE_DIR_NAMES: &[&str] = &["FigCraft", "figcraft"];
-pub const STABLE_PACKAGE_ID: &str = "ai.storyteller.figcraft";
-pub const NIGHTLY_PACKAGE_ID: &str = "ai.storyteller.figcraft.nightly";
-pub const FORBIDDEN_ENV_VARS: &[&str] = &["FIGCRAFT_CONFIG_DIR"];
-/// The portable marker FigCraft already uses (`craft_settings::Portable::DEFAULT`): a `portable`
+pub const APP_ID: &str = "borniteui";
+pub const DISPLAY_NAME: &str = "BorniteUI";
+pub const STABLE_DIR_NAMES: &[&str] = &["BorniteUI", "borniteui"];
+pub const STABLE_PACKAGE_ID: &str = "studio.norite.borniteui";
+pub const NIGHTLY_PACKAGE_ID: &str = "studio.norite.borniteui.nightly";
+pub const FORBIDDEN_ENV_VARS: &[&str] = &["BORNITEUI_CONFIG_DIR"];
+/// The portable marker BorniteUI already uses (`craft_settings::Portable::DEFAULT`): a `portable`
 /// file beside the executable keeps settings in `config/` beside it.
 pub const PORTABLE_MARKERS: &[&str] = &["portable"];
 pub const FOLDER_ONLY_ENTRIES: &[&str] = &["Recovery", "Plugins", "Fonts", "logs"];
-/// The FigCraft executables a portable copy holds beside its marker.
-const PORTABLE_EXES: &[&str] = &["figcraft.exe", "figcraft", "FigCraft.app"];
+/// The BorniteUI executables a portable copy holds beside its marker.
+const PORTABLE_EXES: &[&str] = &["borniteui.exe", "borniteui", "BorniteUI.app"];
 
-/// The portable FigCraft copy that profile root `root` would lie in: the folder itself or an
+/// The portable BorniteUI copy that profile root `root` would lie in: the folder itself or an
 /// ancestor, as given or as its existing part resolves, holding the `portable` marker beside a
-/// FigCraft executable. `craft-nightly` only looks beside the running Nightly, so a root pointed
-/// into a stable portable copy (its settings folder) is caught here. A marker with no FigCraft
+/// BorniteUI executable. `craft-nightly` only looks beside the running Nightly, so a root pointed
+/// into a stable portable copy (its settings folder) is caught here. A marker with no BorniteUI
 /// beside it is someone else's file and doesn't count.
 pub fn portable_copy_around(root: &std::path::Path) -> Option<PathBuf> {
     let copy =
@@ -30,9 +30,9 @@ pub fn portable_copy_around(root: &std::path::Path) -> Option<PathBuf> {
     root.ancestors().chain(resolved.iter().flat_map(|r| r.ancestors())).find(|d| copy(d)).map(std::path::Path::to_path_buf)
 }
 
-/// The Linux wrapper's record of an XDG base it overrode (`FIGCRAFT_STABLE_XDG_CONFIG_HOME`, ...).
+/// The Linux wrapper's record of an XDG base it overrode (`BORNITEUI_STABLE_XDG_CONFIG_HOME`, ...).
 #[cfg(all(unix, not(target_os = "macos")))]
-const STABLE_XDG_KEY_PREFIX: &str = "FIGCRAFT_STABLE_";
+const STABLE_XDG_KEY_PREFIX: &str = "BORNITEUI_STABLE_";
 
 pub fn spec() -> AppProfileSpec {
     spec_with(|key| std::env::var_os(key))
@@ -67,13 +67,13 @@ fn extra_forbidden_roots(env: &impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf
     #[cfg(target_os = "windows")]
     {
         let mut roots = Vec::new();
-        // The MSI's per-user folder (figcraft.wxs installs under ArtCraft).
+        // The MSI's per-user folder (borniteui.wxs installs under ArtCraft).
         if let Some(local) = non_empty_abs(env, "LOCALAPPDATA") {
-            roots.push(local.join("Programs").join("ArtCraft").join("FigCraft"));
+            roots.push(local.join("Programs").join("Norite").join("BorniteUI"));
         }
         for key in ["ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"] {
             if let Some(base) = non_empty_abs(env, key) {
-                roots.push(base.join("ArtCraft").join("FigCraft"));
+                roots.push(base.join("Norite").join("BorniteUI"));
             }
         }
         roots
@@ -81,19 +81,19 @@ fn extra_forbidden_roots(env: &impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf
 
     #[cfg(target_os = "macos")]
     {
-        let mut roots = vec![PathBuf::from("/Applications/FigCraft.app")];
+        let mut roots = vec![PathBuf::from("/Applications/BorniteUI.app")];
         if let Some(home) = non_empty_abs(env, "HOME") {
             let library = home.join("Library");
-            roots.push(library.join("Preferences/ai.storyteller.figcraft.plist"));
-            roots.push(library.join("Saved Application State/ai.storyteller.figcraft.savedState"));
-            roots.push(home.join("Applications/FigCraft.app"));
+            roots.push(library.join("Preferences/studio.norite.borniteui.plist"));
+            roots.push(library.join("Saved Application State/studio.norite.borniteui.savedState"));
+            roots.push(home.join("Applications/BorniteUI.app"));
         }
         roots
     }
 
     #[cfg(all(unix, not(target_os = "macos")))]
     {
-        let mut roots = vec![PathBuf::from("/usr/bin/figcraft"), PathBuf::from("/usr/local/bin/figcraft"), PathBuf::from("/opt/figcraft")];
+        let mut roots = vec![PathBuf::from("/usr/bin/borniteui"), PathBuf::from("/usr/local/bin/borniteui"), PathBuf::from("/opt/borniteui")];
         // The Linux wrapper (`packaging/linux/nightly-launch.sh`) points XDG_CONFIG_HOME and
         // XDG_DATA_HOME at per-channel folders and passes the bases in effect before that override
         // as STABLE_XDG_KEY_PREFIX + key, so the stable folders under them stay fenced.
@@ -180,28 +180,28 @@ mod tests {
     fn linux_extra_forbidden_roots_preserve_wrapper_stable_xdg_and_flatpak_fences() {
         let env: BTreeMap<&str, OsString> = [
             ("HOME", "/home/tester".into()),
-            ("FIGCRAFT_STABLE_XDG_CONFIG_HOME", "/stable/config".into()),
-            ("FIGCRAFT_STABLE_XDG_DATA_HOME", "/stable/data".into()),
-            ("FIGCRAFT_STABLE_XDG_CACHE_HOME", "".into()),
-            ("FIGCRAFT_STABLE_XDG_STATE_HOME", "relative/state".into()),
+            ("BORNITEUI_STABLE_XDG_CONFIG_HOME", "/stable/config".into()),
+            ("BORNITEUI_STABLE_XDG_DATA_HOME", "/stable/data".into()),
+            ("BORNITEUI_STABLE_XDG_CACHE_HOME", "".into()),
+            ("BORNITEUI_STABLE_XDG_STATE_HOME", "relative/state".into()),
         ]
         .into_iter()
         .collect();
         let spec = spec_with(|k| env.get(k).cloned());
         for expected in [
-            "/usr/bin/figcraft",
-            "/usr/local/bin/figcraft",
-            "/opt/figcraft",
-            "/stable/config/FigCraft",
-            "/stable/config/figcraft",
-            "/stable/data/FigCraft",
-            "/stable/data/figcraft",
-            "/home/tester/.var/app/ai.storyteller.figcraft",
+            "/usr/bin/borniteui",
+            "/usr/local/bin/borniteui",
+            "/opt/borniteui",
+            "/stable/config/BorniteUI",
+            "/stable/config/borniteui",
+            "/stable/data/BorniteUI",
+            "/stable/data/borniteui",
+            "/home/tester/.var/app/studio.norite.borniteui",
         ] {
             assert!(spec.extra_forbidden_roots.contains(&PathBuf::from(expected)), "missing {expected}");
         }
-        assert!(!spec.extra_forbidden_roots.contains(&PathBuf::from("relative/state/FigCraft")));
-        assert!(!spec.extra_forbidden_roots.contains(&PathBuf::from("FigCraft")));
+        assert!(!spec.extra_forbidden_roots.contains(&PathBuf::from("relative/state/BorniteUI")));
+        assert!(!spec.extra_forbidden_roots.contains(&PathBuf::from("BorniteUI")));
     }
 
     #[cfg(target_os = "macos")]
@@ -210,10 +210,10 @@ mod tests {
         let env: BTreeMap<&str, OsString> = [("HOME", "/Users/tester".into())].into_iter().collect();
         let spec = spec_with(|k| env.get(k).cloned());
         for expected in [
-            "/Applications/FigCraft.app",
-            "/Users/tester/Applications/FigCraft.app",
-            "/Users/tester/Library/Preferences/ai.storyteller.figcraft.plist",
-            "/Users/tester/Library/Saved Application State/ai.storyteller.figcraft.savedState",
+            "/Applications/BorniteUI.app",
+            "/Users/tester/Applications/BorniteUI.app",
+            "/Users/tester/Library/Preferences/studio.norite.borniteui.plist",
+            "/Users/tester/Library/Saved Application State/studio.norite.borniteui.savedState",
         ] {
             assert!(spec.extra_forbidden_roots.contains(&PathBuf::from(expected)), "missing {expected}");
         }
@@ -232,9 +232,9 @@ mod tests {
         .collect();
         let spec = spec_with(|k| env.get(k).cloned());
         for expected in [
-            r"C:\Users\tester\AppData\Local\Programs\ArtCraft\FigCraft",
-            r"C:\Program Files\ArtCraft\FigCraft",
-            r"C:\Program Files (x86)\ArtCraft\FigCraft",
+            r"C:\Users\tester\AppData\Local\Programs\Norite\BorniteUI",
+            r"C:\Program Files\Norite\BorniteUI",
+            r"C:\Program Files (x86)\Norite\BorniteUI",
         ] {
             assert!(spec.extra_forbidden_roots.contains(&PathBuf::from(expected)), "missing {expected}");
         }
@@ -270,10 +270,10 @@ mod tests {
     #[test]
     fn a_portable_copy_and_its_config_folder_are_refused_before_any_probe() {
         let tmp = TempDir::new("portable-copy");
-        let copy = tmp.0.join("FigCraft Portable");
+        let copy = tmp.0.join("BorniteUI Portable");
         std::fs::create_dir_all(copy.join("config")).unwrap();
         std::fs::write(copy.join("portable"), b"stable portable marker").unwrap();
-        std::fs::write(copy.join("figcraft.exe"), b"stable portable copy, never run").unwrap();
+        std::fs::write(copy.join("borniteui.exe"), b"stable portable copy, never run").unwrap();
         for root in [copy.join("config"), copy.join("config").join("nightly"), copy.clone()] {
             let refused = crate::launch_profile::prepare(crate::build_flavor::BuildFlavor::NightlyV1, nightly_args(&root));
             assert!(matches!(&refused, Err(ProfileError::ForbiddenRootOverlap { .. })), "{root:?}: {refused:?}");
@@ -282,13 +282,13 @@ mod tests {
         assert!(craft_nightly::current().is_none(), "a refused launch installs no profile");
     }
 
-    // A `portable` file with no FigCraft beside it is someone else's: it doesn't make a folder a copy.
+    // A `portable` file with no BorniteUI beside it is someone else's: it doesn't make a folder a copy.
     #[test]
     fn a_marker_that_no_figcraft_copy_sits_beside_is_someone_elses_file() {
         let tmp = TempDir::new("foreign-marker");
         std::fs::write(tmp.0.join("portable"), b"another program's file").unwrap();
         assert_eq!(super::portable_copy_around(&tmp.0.join("nightly")), None);
-        std::fs::write(tmp.0.join("figcraft"), b"now a FigCraft copy").unwrap();
+        std::fs::write(tmp.0.join("borniteui"), b"now a BorniteUI copy").unwrap();
         assert_eq!(super::portable_copy_around(&tmp.0.join("nightly")), Some(tmp.0.clone()));
     }
 

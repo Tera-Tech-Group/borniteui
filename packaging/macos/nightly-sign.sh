@@ -47,7 +47,7 @@ mac_nightly_require_secrets
 [[ "$(uname -s)" == Darwin ]] || mac_nightly_die 'signing needs macOS (codesign, notarytool, stapler)'
 
 BASE="${RUNNER_TEMP:-${TMPDIR:-/tmp}}"
-WORK="$(mktemp -d "${BASE%/}/figcraft-nightly-sign.XXXXXX")"
+WORK="$(mktemp -d "${BASE%/}/borniteui-nightly-sign.XXXXXX")"
 KEYCHAIN=''
 cleanup() {
   if [[ -n "$KEYCHAIN" && -e "$KEYCHAIN" ]]; then security delete-keychain "$KEYCHAIN" >/dev/null 2>&1 || rm -f -- "$KEYCHAIN"; fi
@@ -66,7 +66,7 @@ if ! { [[ "$IDENTITY" =~ ^[0-9A-F]{40}$ ]] && mac_nightly_keychain_is_ours "$KEY
 fi
 mac_nightly_identity_is_team "$(security find-identity -v -p codesigning "$KEYCHAIN" | grep -F " $IDENTITY " || true)" "$IDENTITY" "$APPLE_TEAM_ID" \
   || mac_nightly_die "the imported identity is not a Developer ID Application of team $APPLE_TEAM_ID"
-echo "==> FigCraft Nightly $VERSION for macOS ($ARCH), identity: $IDENTITY"
+echo "==> BorniteUI Nightly $VERSION for macOS ($ARCH), identity: $IDENTITY"
 
 # ---- the unsigned bundle ---------------------------------------------------------------------------
 mac_nightly_check_zip_entries "$INPUT"

@@ -1,4 +1,4 @@
-//! `figcraft-cli`: FigCraft without a window. Inspect, export, convert and render documents, run
+//! `borniteui-cli`: BorniteUI without a window. Inspect, export, convert and render documents, run
 //! command scripts, list commands, serve MCP on stdio, publish plugins to a server's plugin
 //! directory, publish code connect mappings to a design file and measure performance. `run` is the
 //! whole program, so it can be tested in-process as well as through the binary. The conventions are
@@ -6,7 +6,7 @@
 //! `error: <message>` on stderr.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
-/// Writes a line to `$io.out`. A closed pipe (`figcraft-cli commands | head`) is not worth an error:
+/// Writes a line to `$io.out`. A closed pipe (`borniteui-cli commands | head`) is not worth an error:
 /// the rest of the output is dropped.
 macro_rules! outln {
     ($io:expr) => {
@@ -152,7 +152,7 @@ fn commands(as_json: bool, filter: Option<&str>, io: &mut Io) {
 }
 
 /// Publish the plugin folder `folder` to the plugin directory at `server` (the key from the address
-/// or `FIGCRAFT_SERVER_KEY`); never prints the key.
+/// or `BORNITEUI_SERVER_KEY`); never prints the key.
 fn publish_plugin(folder: &str, server: &str, key: Option<&str>, io: &mut Io) -> CliResult<i32> {
     let address = server.split('?').next().unwrap_or_default().to_string();
     let server = match key.map(str::trim) {
@@ -175,13 +175,13 @@ fn publish_plugin(folder: &str, server: &str, key: Option<&str>, io: &mut Io) ->
     Ok(0)
 }
 
-/// How `figcraft-cli mcp` serves.
+/// How `borniteui-cli mcp` serves.
 enum McpPlan {
     /// `--attach ADDR`: the app started with `--control`, its token read from the file it wrote.
     Attach { addr: String, timeout: Option<std::time::Duration> },
-    /// No window: `--headless`, or agents may not use FigCraft (`live::allowed`).
+    /// No window: `--headless`, or agents may not use BorniteUI (`live::allowed`).
     Headless(figcraft_engine::file_access::Roots),
-    /// The open window while agents may use FigCraft (`live::allowed`), otherwise headless (#2740).
+    /// The open window while agents may use BorniteUI (`live::allowed`), otherwise headless (#2740).
     Live(live::Options),
 }
 
@@ -222,9 +222,9 @@ fn mcp(plan: McpPlan, io: &mut Io) -> CliResult<i32> {
         McpPlan::Attach { addr, timeout } => {
             errln!(
                 io,
-                "figcraft-cli: `mcp --attach` is deprecated and goes in a future release: `figcraft-cli mcp` with the automation roots finds the open FigCraft window while agents may use it"
+                "borniteui-cli: `mcp --attach` is deprecated and goes in a future release: `borniteui-cli mcp` with the automation roots finds the open BorniteUI window while agents may use it"
             );
-            let no_app = |e: std::io::Error| format!("can't reach the FigCraft app at {addr}: {e} (start it with `figcraft --control PORT`)");
+            let no_app = |e: std::io::Error| format!("can't reach the BorniteUI app at {addr}: {e} (start it with `figcraft --control PORT`)");
             let mut b = figcraft_mcp::Attached::connect(&addr).map_err(no_app)?;
             if let Some(token) = attach_token(&addr, &live::control_app()) {
                 b = b.with_token(token);
@@ -251,8 +251,8 @@ fn mcp(plan: McpPlan, io: &mut Io) -> CliResult<i32> {
 }
 
 /// The token `--attach ADDR` sends: for a loopback address the token file the app on this machine
-/// wrote for that port (or `FIGCRAFT_CONTROL_TOKEN`); for any other host only
-/// `FIGCRAFT_CONTROL_TOKEN`, since this machine's token file belongs to this machine's app.
+/// wrote for that port (or `BORNITEUI_CONTROL_TOKEN`); for any other host only
+/// `BORNITEUI_CONTROL_TOKEN`, since this machine's token file belongs to this machine's app.
 fn attach_token(addr: &str, app: &craft_control::auth::App) -> Option<String> {
     let (host, port) = addr.rsplit_once(':')?;
     let port = port.parse::<u16>().ok()?;
@@ -357,7 +357,7 @@ where
     I: IntoIterator<Item = T>,
     T: Into<OsString>,
 {
-    let argv: Vec<OsString> = std::iter::once(OsString::from("figcraft-cli")).chain(args.into_iter().map(Into::into)).collect();
+    let argv: Vec<OsString> = std::iter::once(OsString::from("borniteui-cli")).chain(args.into_iter().map(Into::into)).collect();
     let cli = match args::parse(argv) {
         Ok(cli) => cli,
         Err(e) => {
@@ -399,7 +399,7 @@ mod mcp_roots_tests {
         }
     }
 
-    // #2740: plain `mcp` serves the open window while agents may use FigCraft (the person's consent
+    // #2740: plain `mcp` serves the open window while agents may use BorniteUI (the person's consent
     // in the app, or with the AI-MCP flag the ArtCraft Launcher's switch), and a headless session
     // otherwise; every route needs both roots (rule 18), whatever the person allows.
     #[test]
@@ -414,7 +414,7 @@ mod mcp_roots_tests {
         }
         assert!(matches!(mcp_plan(&args(Some("127.0.0.1:7979"), false, &[], &[]), &never), Ok(McpPlan::Attach { .. })));
 
-        let dir = std::env::temp_dir().join(format!("figcraft-cli-mcp-plan-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("borniteui-cli-mcp-plan-{}", std::process::id()));
         for sub in ["in", "out", "more"] {
             std::fs::create_dir_all(dir.join(sub)).unwrap();
         }
@@ -435,7 +435,7 @@ mod mcp_roots_tests {
     }
 
     // #2783: every client configuration docs/mcp.md shows starts without the launcher's switch, and
-    // gives both roots whether or not agents are on in FigCraft (rule 18); a placeholder folder that
+    // gives both roots whether or not agents are on in BorniteUI (rule 18); a placeholder folder that
     // doesn't exist may fail, a missing flag may not.
     #[test]
     fn documented_client_configurations_start_without_the_launcher() {
@@ -446,28 +446,28 @@ mod mcp_roots_tests {
             .map(|rest| serde_json::Deserializer::from_str(rest).into_iter::<Vec<String>>().next().unwrap().unwrap())
             .chain(
                 docs.lines()
-                    .filter_map(|l| l.split_once("figcraft-cli mcp").filter(|_| l.starts_with("claude mcp add")))
+                    .filter_map(|l| l.split_once("borniteui-cli mcp").filter(|_| l.starts_with("claude mcp add")))
                     .map(|(_, rest)| std::iter::once("mcp").chain(rest.split_whitespace()).map(str::to_string).collect()),
             )
             .collect();
         assert!(configs.len() >= 5, "{configs:?}");
         for args in configs {
-            let argv = std::iter::once("figcraft-cli".to_string()).chain(args.iter().cloned()).map(Into::into).collect();
+            let argv = std::iter::once("borniteui-cli".to_string()).chain(args.iter().cloned()).map(Into::into).collect();
             let Ok(crate::args::Cli { command: crate::args::Command::Mcp(a), .. }) = crate::args::parse(argv) else { panic!("{args:?}") };
             assert!(!matches!(mcp_plan(&a, &|_| false), Err(CliError::Usage(_))), "{args:?}");
-            assert!(!matches!(mcp_plan(&a, &|_| true), Err(CliError::Usage(_))), "{args:?} with agents on in FigCraft");
+            assert!(!matches!(mcp_plan(&a, &|_| true), Err(CliError::Usage(_))), "{args:?} with agents on in BorniteUI");
         }
     }
 
     fn token_folder() -> Option<std::path::PathBuf> {
-        Some(std::env::temp_dir().join(format!("figcraft-cli-attach-token-{}", std::process::id())))
+        Some(std::env::temp_dir().join(format!("borniteui-cli-attach-token-{}", std::process::id())))
     }
 
     // This machine's token file goes only to this machine's app, never to another host on the same
     // port.
     #[test]
     fn attach_sends_the_local_token_only_to_loopback() {
-        let app = craft_control::auth::App { name: "FigCraft", data_dir: token_folder, env: |_| None, utc: |s| s.to_string(), default_port: 7979 };
+        let app = craft_control::auth::App { name: "BorniteUI", data_dir: token_folder, env: |_| None, utc: |s| s.to_string(), default_port: 7979 };
         let file = app.token_path(7979).unwrap();
         std::fs::create_dir_all(file.parent().unwrap()).unwrap();
         std::fs::write(&file, "local-token\n").unwrap();
@@ -487,7 +487,7 @@ mod mcp_roots_tests {
         assert!(matches!(mcp_roots(&no_roots, &[]), Err(CliError::Usage(_))));
         assert!(matches!(mcp_roots(&no_roots, std::slice::from_ref(&server)), Err(CliError::Usage(_))));
 
-        let path = std::env::temp_dir().join(format!("figcraft-cli-roots-{}", std::process::id()));
+        let path = std::env::temp_dir().join(format!("borniteui-cli-roots-{}", std::process::id()));
         std::fs::create_dir_all(&path).unwrap();
         let root = path.to_string_lossy().into_owned();
         let read_only = RootArgs { automation_read_root: vec![root.clone()], automation_write_root: Vec::new() };

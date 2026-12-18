@@ -1,6 +1,6 @@
 # The in-app agent (harness)
 
-FigCraft can run an AI agent **inside the app**: the Agent tab of the left sidebar, which edits the
+BorniteUI can run an AI agent **inside the app**: the Agent tab of the left sidebar, which edits the
 open document through the same commands and tools an external MCP client uses. This document is
 the module's contract: what it is made of, which lines it adds to the upstream tree, how to keep
 those lines rebasing cleanly, and what it deliberately does not do.
@@ -81,7 +81,7 @@ offers a few example requests, or the connection choices when nothing is connect
   icon set by name with style, stroke and size; tone, imagery, contrast, notes), makes or updates
   it: the page, moved first; through `command.batch` in one undo step the Primitives collection
   (ten-step OKLCH ramps), Theme (roles aliasing them, Light and Dark), Sizes (space, radius,
-  border, icon), ten text styles, three shadow styles and FigCraft's design review settings
+  border, icon), ten text styles, three shadow styles and BorniteUI's design review settings
   (`design.configure`: grid, radii, brand colours, AA/AAA preset); and a *Design guidelines* text
   on the page with the choices tokens can't hold. Running it again updates them instead of making
   copies. Icons are never downloaded: the agent draws them in the named set's manner or the person
@@ -110,7 +110,7 @@ offers a few example requests, or the connection choices when nothing is connect
   becomes a chip and its instructions go with the request (the bubble shows `/Name`). The model
   is told the list (names and descriptions, once per conversation and again when it changed) and
   loads one with the `load_skill` tool: the API-key loop answers it itself, and the loopback MCP
-  endpoint adds it to FigCraft's tools for Claude Code, Codex and OpenCode.
+  endpoint adds it to BorniteUI's tools for Claude Code, Codex and OpenCode.
 - **Ask agent.** The canvas's context menu, for a selection, starts with *Ask agent…* (open the tab
   with the selection attached and the composer focused) and *Agent quick actions* (tidy up, make a
   component with variants, three variations, a contrast check), which send at once. ⌘⇧M
@@ -189,7 +189,7 @@ offers a few example requests, or the connection choices when nothing is connect
   description is drawn, not sent to the agent), or pick the empty conversation's *Draw a settings
   gear icon with rounded strokes*. From the Actions palette it opens the Agent tab for the
   description (the browser version has no Agent tab and doesn't list it). The window asks the connected model on its own, outside the conversation and with
-  no tools, for SVG drawn with strokes on a 24-unit grid, and imports the answer with FigCraft's
+  no tools, for SVG drawn with strokes on a 24-unit grid, and imports the answer with BorniteUI's
   own SVG importer: a frame of vector layers named after the description, whose strokes stay
   strokes, with their weight, caps and joins, not outlined. The frame is what gets selected: to
   edit points, select a shape inside it (double-click into the frame, or pick it in the layers
@@ -244,7 +244,7 @@ offers a few example requests, or the connection choices when nothing is connect
 
 The agent is **not** a second implementation of the tool set. It implements
 [`figcraft_mcp::Backend`] over a channel to the UI thread, so every tool call becomes the same
-control request `figcraft-cli mcp --attach` sends. Window routing, screenshot admission, automation
+control request `borniteui-cli mcp --attach` sends. Window routing, screenshot admission, automation
 roots and command behaviour are therefore identical for both.
 
 ```
@@ -258,7 +258,7 @@ Remote (Backend) ── Call ──► Chat::take_bridge_calls ──► app.con
                                                               │
                                               control::handle │ (UI thread)
                                                               ▼
-                                                        FigCraft session
+                                                        BorniteUI session
 ```
 
 ## Connecting a model
@@ -267,7 +267,7 @@ The **Connections** screen (the `…` button in the header, or the empty tab) ha
 neither asks for an endpoint, a model id or token limits.
 
 **Use a subscription** runs a command-line agent the person already installed and signed in to,
-so their own plan pays for it and FigCraft never holds that login:
+so their own plan pays for it and BorniteUI never holds that login:
 
 | Card | Program | Plan |
 |---|---|---|
@@ -288,7 +288,7 @@ Code with `-p --output-format stream-json --include-partial-messages`, Codex wit
 OpenCode with `run --format json`. The program keeps the conversation and the next turn resumes it
 by the session id it reported (kept in `<slug>.context.json`). Its built-in tools are left out
 (Claude Code: `--tools "" --strict-mcp-config`; OpenCode: an agent whose only tools are
-`figcraft_*`; Codex: a read-only sandbox) and FigCraft's tools are attached over MCP:
+`figcraft_*`; Codex: a read-only sandbox) and BorniteUI's tools are attached over MCP:
 
 `mcp_http.rs` serves `figcraft_mcp::Server` on `127.0.0.1:<random port>/mcp` for the length of the
 conversation (Streamable HTTP, JSON answers only). It needs the bearer token handed to the child,
@@ -301,10 +301,10 @@ with **Default model** leaving the choice to the program.
 OpenCode takes its agent and the MCP server from `OPENCODE_CONFIG_CONTENT`. OpenCode 2's `run`
 joins a background service when one is running (the OpenCode desktop app keeps one up), and that
 service never sees the variable: the turn would fail with "Agent not found". So the turn runs as
-`run --standalone`, on a server of its own that is started with FigCraft's config. Conversations
+`run --standalone`, on a server of its own that is started with BorniteUI's config. Conversations
 still resume, because OpenCode keeps its sessions in a data folder that all its servers share.
-Before the first turn FigCraft asks `opencode run --help` whether the option exists, because an
-older OpenCode refuses an argument it doesn't know. An answer is kept per program until FigCraft
+Before the first turn BorniteUI asks `opencode run --help` whether the option exists, because an
+older OpenCode refuses an argument it doesn't know. An answer is kept per program until BorniteUI
 quits; a question that fails or is stopped is asked again on the next turn, and Stop pressed while
 it runs ends it and starts no turn.
 
@@ -328,19 +328,19 @@ environment variable is honoured by `ureq` as usual.
 
 An `https` endpoint's certificate is always verified, against the authorities live sessions trust
 ([server.md](server.md#behind-a-reverse-proxy-tls)): Mozilla's roots, the operating system's
-certificate store (unless `FIGCRAFT_NO_SYSTEM_ROOTS` is set) and the PEM file `FIGCRAFT_CA_FILE`
+certificate store (unless `BORNITEUI_NO_SYSTEM_ROOTS` is set) and the PEM file `BORNITEUI_CA_FILE`
 names. A model server behind a private or company authority works once that authority is added to
 the computer's trusted certificates or named in the variable. An unknown authority's error names
-both ways; an unreadable `FIGCRAFT_CA_FILE`, or one with no certificate the app can use, fails
+both ways; an unreadable `BORNITEUI_CA_FILE`, or one with no certificate the app can use, fails
 every request rather than trusting less. The authorities (or that error) are read once, the first
-time the agent needs them, and kept until FigCraft quits: after adding an authority to the
-computer or setting or fixing `FIGCRAFT_CA_FILE`, restart FigCraft.
+time the agent needs them, and kept until BorniteUI quits: after adding an authority to the
+computer or setting or fixing `BORNITEUI_CA_FILE`, restart BorniteUI.
 
 ## Step limit
 
 Through an API-key connection, one request may take up to 60 model steps (each step may run
 tools); a turn that reaches the limit ends with *the agent stopped after N steps without
-finishing; ask it to continue*. Set `FIGCRAFT_AGENT_MAX_STEPS` before starting the app to change
+finishing; ask it to continue*. Set `BORNITEUI_AGENT_MAX_STEPS` before starting the app to change
 it: a whole number from 1 up, capped at 10,000. Anything else (empty, `0`, not a number) keeps 60.
 The value is read when the panel starts its agent, so restart the app after changing it.
 Command-line agents (Claude Code, Codex, OpenCode) run their own loop and are not affected.
@@ -405,7 +405,7 @@ Two permission modes, toggled in the composer:
 A denial is returned to the model as a tool error, so it can continue with what it may do. Even in
 Auto, a confined app (`--automation-read-root`) confines the agent's writes.
 
-Every command runs with `agent: "FigCraft Agent"`, so the app shows the agent's avatar and outline
+Every command runs with `agent: "BorniteUI Agent"`, so the app shows the agent's avatar and outline
 while it works and signs the comments it makes.
 
 ## Developer Mode: reading without editing
@@ -447,13 +447,13 @@ Developer Mode during a turn. A turn works in the window whose panel sends it, w
 has focus, and its mode is taken from that window when it is sent and goes with it: a turn sent in Developer Mode stays read-only to its end, even if the
 person switches back to Design meanwhile. A turn sent in Design that continues after the window
 switches to Developer Mode sends its next requests with the reading tools and the mode note.
-FigCraft checks every call the agent makes, whether the
+BorniteUI checks every call the agent makes, whether the
 Agent tab is showing or not, against the mode of the window the turn works in (not the main
 window's), and runs only reads while either holds. Each call is checked again by the window it
 reaches, with that window's own mode, before anything starts, also a call that waited for a later
 frame or one that runs on a worker (a save, a video export): a separate window in Developer Mode
 refuses an edit or a save queued while it was in Design. A command-line agent gets
-the same tool list and refusals from FigCraft's endpoint. Every resumed Codex request states the
+the same tool list and refusals from BorniteUI's endpoint. Every resumed Codex request states the
 current mode because Codex gets the system prompt only when the conversation starts. Other
 command-line agents receive a reminder when the mode changes. If that turn stops or fails, the
 next request states its mode even if the person has switched back. The program controls its own

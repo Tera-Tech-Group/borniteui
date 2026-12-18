@@ -133,7 +133,7 @@ pub enum CodeToken {
 }
 
 impl CodeToken {
-    /// Its colour on the panel (FigCraft's own, each at least 4.5:1 on [`CODE_PANEL`]).
+    /// Its colour on the panel (BorniteUI's own, each at least 4.5:1 on [`CODE_PANEL`]).
     pub fn color(self) -> Color {
         match self {
             CodeToken::Keyword => Color::from_rgb8_const(0x86, 0xB0, 0xFF),

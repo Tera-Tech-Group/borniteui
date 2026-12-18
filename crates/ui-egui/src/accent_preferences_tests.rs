@@ -54,7 +54,7 @@ fn the_accent_controls_fit_the_preferences_width() {
         let all = texts(&shapes);
         let at = |s: &str| all.iter().find(|(t, _, _)| t == s).unwrap_or_else(|| panic!("{s} at {scale}x")).clone();
         let left = at("Accent color").1.x;
-        for s in ["Green", "Blue", "Purple", "Orange", "Accent color (hex)", figcraft_engine::DEFAULT_ACCENT] {
+        for s in ["Bornite", "Green", "Blue", "Purple", "Orange", "Accent color (hex)", figcraft_engine::DEFAULT_ACCENT] {
             let (_, p, size) = at(s);
             assert!(p.x >= left - 0.5 && p.x + size.x <= left + 360.5, "{s} at {scale}x runs out of the dialog: {p:?} {size:?}");
         }
@@ -87,7 +87,7 @@ fn the_accent_is_picked_typed_refused_and_reset_in_preferences() {
     // the bottom of the window, is gone).
     h.skip(crate::clock::TOAST_SECS + 1.0);
     let shapes = h.frames(3);
-    h.click(text_center(&shapes, "Green"));
+    h.click(text_center(&shapes, "Bornite"));
     h.frames(3);
     assert!(accent(&h).is_empty(), "the default is not saved");
     assert_eq!(crate::theme::Tokens::get(&h.ctx).accent, crate::theme::BRAND);

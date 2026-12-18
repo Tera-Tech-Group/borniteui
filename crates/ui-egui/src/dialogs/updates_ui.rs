@@ -146,7 +146,7 @@ pub(crate) fn show(app: &mut FigApp, ui: &mut egui::Ui) {
                 Some(DialogResult::Ok(CheckChoice::Update)) => {
                     updater.request_install(clean);
                 }
-                Some(DialogResult::Ok(CheckChoice::Download)) => ctx.open_url(egui::OpenUrl::new_tab(crate::UPDATE_APP.releases_url())),
+                Some(DialogResult::Ok(CheckChoice::Download)) => ctx.open_url(egui::OpenUrl::new_tab(crate::RELEASES_PAGE)),
                 // Closing the dialog dismisses the outcome it showed.
                 Some(_) => updater.dismiss_status(),
                 None => {}
@@ -170,7 +170,7 @@ pub(crate) fn show(app: &mut FigApp, ui: &mut egui::Ui) {
                 dialog.set_installing(installing);
                 dialog.set_message(message);
             }
-            // The outcome of the last update is a modeless notice: Escape closes it wherever the focus is, after FigCraft's
+            // The outcome of the last update is a modeless notice: Escape closes it wherever the focus is, after BorniteUI's
             // own readers of the window's Escape. A modal result reads its Escape when the host runs.
             if dialogs.is_open::<UpdateCheckDialog>() && ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape)) {
                 dialogs.cancel::<UpdateCheckDialog>(&ctx);

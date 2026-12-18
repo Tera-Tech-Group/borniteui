@@ -69,7 +69,7 @@ impl<'d> Exporter<'d> {
             // The format's variable width is the same on both sides of the path: a stroke wider on
             // one side is written as the area it paints, with the stroke itself kept as plugin data
             // (which the import puts back).
-            self.warn("strokes wider on one side of their path were written as filled outlines (the stroke itself is kept for FigCraft)");
+            self.warn("strokes wider on one side of their path were written as filled outlines (the stroke itself is kept for BorniteUI)");
             let children = self.layer(&outline, parent, f, nested);
             f.push(("pluginData", arr(vec![o(vec![("pluginID", s(STASH.0)), ("value", s(&original)), ("key", s(STASH.1))])])));
             return children;
@@ -347,7 +347,7 @@ impl<'d> Exporter<'d> {
             self.warn("Developer Mode annotations, statuses, resources, measurements and code links were left out");
         }
         // The identity a paste records (#2022) and the library key an import leaves on an unlinked
-        // instance (#2442) are FigCraft's own bookkeeping, not plugin data.
+        // instance (#2442) are BorniteUI's own bookkeeping, not plugin data.
         let own = |k: &str| {
             matches!(k, "fig.main" | "fig.mainFile" | figcraft_doc::FIGMA_MAIN_KEY | figcraft_doc::FIGMA_MAIN_PROPS | figcraft_doc::NAMED_BY_HAND_KEY)
                 || figcraft_doc::FIGMA_IDENTITY_KEYS.contains(&k)

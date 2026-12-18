@@ -1,7 +1,7 @@
-//! Host modes: a page that runs FigCraft (as an `<iframe>`, or in its own document) opens
+//! Host modes: a page that runs BorniteUI (as an `<iframe>`, or in its own document) opens
 //! documents in it and stores what it saves instead of the browser downloading. The messages
 //! and the two transports are `craft-web-host`'s (storytold/craft-libs): the same contract as
-//! the other Craft apps' bridges. This module is FigCraft's part of it.
+//! the other Craft apps' bridges. This module is BorniteUI's part of it.
 //!
 //! - `?host=parent` (an `<iframe>`, such as a Nextcloud app) talks to the same-origin parent over
 //!   `postMessage`; `data-host="page"` on the canvas (the page's own document) uses DOM
@@ -11,7 +11,7 @@
 //!   File › Open or dropped on the window would (the app's own open queue, with its "Opening as
 //!   a new file" card). A payload over the browser's own open limit
 //!   ([`figcraft_ui_egui::browser_can_read`]'s 512 MB) is refused before its bytes are copied,
-//!   and anything malformed is ignored. FigCraft reads whole files, so it says `file: false` in
+//!   and anything malformed is ignored. BorniteUI reads whole files, so it says `file: false` in
 //!   `ready` and a host sends `bytes`.
 //! - `figcraft:save` (to the host): `{ name, saveAs, bytes }` for every file the app hands its
 //!   download service; in host mode nothing reaches the browser's downloads. `saveAs` says whether
@@ -37,7 +37,7 @@
 //! - `figcraft:dirty` whenever unsaved changes appear or go away, `figcraft:failed` when the app
 //!   couldn't start.
 //! - `figcraft:publish` (from the host): `{ name? }`. It opens File › Publish to server… for the
-//!   open file, addressed to the server the page names (`<meta name="figcraft-server">`) and named
+//!   open file, addressed to the server the page names (`<meta name="borniteui-server">`) and named
 //!   `name` (else the file's own name); the user presses Publish there. `figcraft:published` (to
 //!   the host) answers `{ file, name, edit, view }` once the server has the file, or `{ error }`
 //!   ([`crate::host_publish`]); one sent while a file is still opening waits for it.
@@ -91,7 +91,7 @@ pub struct Bridge {
     inbox: Rc<RefCell<VecDeque<FromHost>>>,
     /// Where `figcraft:publish` comes from and `figcraft:published` goes.
     channel: Rc<Channel>,
-    /// The server the page names for itself (`<meta name="figcraft-server">`): the only one a
+    /// The server the page names for itself (`<meta name="borniteui-server">`): the only one a
     /// `figcraft:publish` goes to.
     server: Option<String>,
     /// The `figcraft:publish` waiting for the user and the server.
@@ -99,7 +99,7 @@ pub struct Bridge {
 }
 
 impl Bridge {
-    /// The bridge for this page, or `None` when FigCraft isn't hosted: no `?host=parent` and no
+    /// The bridge for this page, or `None` when BorniteUI isn't hosted: no `?host=parent` and no
     /// `data-host="page"` on the canvas, an unframed `?host=parent` page (it stays the normal app
     /// with downloads), or a parent on another origin. `confirms_saves`: the host opted in to
     /// confirmed saves; `server`: the server the page names for itself.
@@ -416,7 +416,7 @@ fn queue_open(fig: &mut FigApp, name: String, bytes: Vec<u8>, opened: figcraft_u
 fn open_bytes(name: &str, data: &FileData) -> Option<FromHost> {
     let name = crate::hostmode::open_name(name);
     let FileData::Bytes(array) = data else {
-        log::warn!("host file {name} came as a File; FigCraft reads bytes only; not opened");
+        log::warn!("host file {name} came as a File; BorniteUI reads bytes only; not opened");
         return None;
     };
     if figcraft_ui_egui::browser_can_read(&name, data.size()).is_err() {

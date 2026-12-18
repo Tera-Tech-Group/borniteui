@@ -4,7 +4,7 @@ Writes the handoff slice manifest (`MANIFEST.json`, through the host's Save
 dialog) for watch dial frames: the selected frame(s), or — with no selection —
 every `S*_ACTIVE` / `S*_AOD` frame on the current page. Read-only: it exports
 no PNGs and renames nothing. The PNG slices themselves are exported from
-FigCraft by hand, following this manifest (production pipeline Step 4).
+BorniteUI by hand, following this manifest (production pipeline Step 4).
 
 ## Usage
 

@@ -566,7 +566,7 @@ pub fn show(app: &mut FigApp, ui: &mut Ui, worker: &mut Worker) {
     let same_window = std::mem::replace(&mut app.canvas.window, ctx.content_rect()) == ctx.content_rect();
     let ppp = ctx.pixels_per_point();
     let resp = ui.interact(rect, ui.scope_id().with("canvas"), Sense::click_and_drag());
-    // Tab is the focused canvas's (next layer, pick select) only while FigCraft's regions run; over
+    // Tab is the focused canvas's (next layer, pick select) only while BorniteUI's regions run; over
     // a dialog, the palette or the presenter it moves the focus.
     crate::framework::host_canvas(&ctx, resp.id, !crate::a11y::blocked(app));
     // A press on the canvas takes the keyboard from panel fields; Tab is then its own. Real presses

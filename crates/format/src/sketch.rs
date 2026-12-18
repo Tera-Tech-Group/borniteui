@@ -45,7 +45,7 @@ use std::collections::BTreeSet;
 use figcraft_doc::Document;
 use serde_json::Value;
 
-// Container parsing is shared; FigCraft document projection remains in this module.
+// Container parsing is shared; BorniteUI document projection remains in this module.
 pub(crate) use craft_sketch::Archive;
 
 use crate::FormatError;
@@ -107,7 +107,7 @@ fn import_parts(
 }
 
 /// The note about fonts the file carries (Sketch 7x and newer can embed them, as `fontReferences`
-/// with `fontData`): FigCraft doesn't use fonts from inside documents, so their text shows in
+/// with `fontData`): BorniteUI doesn't use fonts from inside documents, so their text shows in
 /// installed fonts. To do once `.figcraft` documents can carry fonts (loading them only for the
 /// session would lose them on the first save and reopen).
 fn embedded_fonts(document: &Value) -> Option<String> {
@@ -124,5 +124,5 @@ fn embedded_fonts(document: &Value) -> Option<String> {
         return None;
     }
     let list: Vec<&str> = families.iter().map(String::as_str).collect();
-    Some(format!("the file has embedded fonts FigCraft doesn't use ({}); install them to see the text as designed", list.join(", ")))
+    Some(format!("the file has embedded fonts BorniteUI doesn't use ({}); install them to see the text as designed", list.join(", ")))
 }

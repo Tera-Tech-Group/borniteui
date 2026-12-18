@@ -1,8 +1,8 @@
-//! Write FigCraft plugins in Rust.
+//! Write BorniteUI plugins in Rust.
 //!
 //! A plugin is a `cdylib` built for `wasm32-unknown-unknown`. It gets the command the user picked
-//! with its parameters and the selection, and acts on the document by calling FigCraft commands
-//! (the ids `figcraft-cli commands` lists) with JSON parameters. Everything one run does is one
+//! with its parameters and the selection, and acts on the document by calling BorniteUI commands
+//! (the ids `borniteui-cli commands` lists) with JSON parameters. Everything one run does is one
 //! undo step; when the run returns an error (or panics), the document is put back.
 //!
 //! ```ignore
@@ -18,7 +18,7 @@
 //! entry!(run);
 //! ```
 //!
-//! A plugin can also show a panel ([`show_ui`]): FigCraft draws its controls and calls the plugin
+//! A plugin can also show a panel ([`show_ui`]): BorniteUI draws its controls and calls the plugin
 //! again for each button press or changed value, with [`Input::event`] set; with API 10 an image
 //! control with a `name` is pressed like a button (a click, or Enter or Space). The module stays
 //! loaded while the panel is open, so statics keep their values between those calls. Settings
@@ -107,7 +107,7 @@ pub struct Event {
 }
 
 impl Input {
-    /// Parse the input JSON FigCraft hands to the plugin.
+    /// Parse the input JSON BorniteUI hands to the plugin.
     pub fn parse(text: &str) -> Result<Input> {
         let v: Value = serde_json::from_str(text).map_err(|e| format!("input: {e}"))?;
         Ok(Input {
@@ -163,7 +163,7 @@ fn ids(v: Option<&Value>) -> Vec<u64> {
     v.and_then(Value::as_array).map(|a| a.iter().filter_map(Value::as_u64).collect()).unwrap_or_default()
 }
 
-/// Run FigCraft command `command` with `params`: its result, or why it was refused or failed.
+/// Run BorniteUI command `command` with `params`: its result, or why it was refused or failed.
 pub fn call(command: &str, params: &Value) -> Result<Value> {
     let params = serde_json::to_string(params).map_err(|e| e.to_string())?;
     let status = host::call(command.as_bytes(), params.as_bytes());
@@ -227,7 +227,7 @@ pub fn selection() -> Vec<u64> {
     ids(serde_json::from_slice::<Value>(&reply).ok().as_ref())
 }
 
-/// A line for the run's log (returned with the result, and in FigCraft's log).
+/// A line for the run's log (returned with the result, and in BorniteUI's log).
 pub fn log(line: &str) {
     host::log(line.as_bytes());
 }
@@ -356,7 +356,7 @@ pub fn delete_setting(key: &str) {
     host::setting_delete(key.as_bytes());
 }
 
-/// Offer a file to save: a suggested file `name`, its MIME type and the bytes. FigCraft asks the
+/// Offer a file to save: a suggested file `name`, its MIME type and the bytes. BorniteUI asks the
 /// user where it goes (a download in the browser) once the run succeeds; the plugin never learns
 /// a path. Needs `"api": 4` and `permissions.saveFile` in the manifest. A refusal (no permission,
 /// a bad name, too much data, a second file in one run) is an error.
@@ -365,7 +365,7 @@ pub fn save_file(name: &str, mime: &str, data: &[u8]) -> Result<()> {
 }
 
 /// Read `url` with `method` (`GET` or `HEAD`): `{status, url, contentType, location?, body |
-/// bodyBase64}` (`body` when it's text). FigCraft makes the request; redirects aren't followed
+/// bodyBase64}` (`body` when it's text). BorniteUI makes the request; redirects aren't followed
 /// (`location` says where to). Needs `"api": 9` and the address's host and method in
 /// `permissions.network`. A refusal (another host or method, not HTTPS, too many requests in one
 /// run, a confined session) or a failure (unreachable, over 4 MB) is an error.
@@ -407,7 +407,7 @@ macro_rules! entry {
     };
 }
 
-/// The host functions FigCraft provides (module `figcraft`).
+/// The host functions BorniteUI provides (module `figcraft`).
 #[cfg(target_arch = "wasm32")]
 #[allow(unsafe_code)]
 mod host {
@@ -501,7 +501,7 @@ mod host {
         0
     }
     pub fn reply() -> Vec<u8> {
-        b"not running inside FigCraft".to_vec()
+        b"not running inside BorniteUI".to_vec()
     }
     pub fn log(_s: &[u8]) {}
     pub fn notify(_s: &[u8]) {}

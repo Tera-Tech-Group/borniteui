@@ -1,15 +1,15 @@
-# figcraft-cli
+# borniteui-cli
 
-FigCraft without a window: inspect, export, convert and render documents, run command scripts, list
+BorniteUI without a window: inspect, export, convert and render documents, run command scripts, list
 commands, serve MCP, publish plugins and code connect mappings, and measure performance. Build it with
-`cargo build --release -p figcraft-cli` (binary `target/release/figcraft-cli`).
+`cargo build --release -p figcraft-cli` (binary `target/release/borniteui-cli`).
 
 Follows [RFC-0018](https://github.com/storytold/craft-contrib/blob/main/rfcs/0018-cli-conventions.md),
-the command-line conventions the Craft apps share. `figcraft-cli --help` is the source of truth for
+the command-line conventions the Craft apps share. `borniteui-cli --help` is the source of truth for
 the flags; this page explains what they do.
 
-`figcraft-cli --help` (or `-h`, `help`, `help <subcommand>`) prints help on stdout and exits with
-0. So does `--help` or `-h` after a subcommand (`figcraft-cli mcp --help`), even after a mistake on
+`borniteui-cli --help` (or `-h`, `help`, `help <subcommand>`) prints help on stdout and exits with
+0. So does `--help` or `-h` after a subcommand (`borniteui-cli mcp --help`), even after a mistake on
 the same line. `--version` (or `-V`, also after a subcommand) prints the version. Bad arguments are usage errors, caught
 before any work starts: an option the subcommand doesn't take, an option given twice (only the
 automation roots and `convert --library` repeat), a missing or bad value (`--scale 0`, `--format bmp`, `--attach nope`)
@@ -18,12 +18,12 @@ Failures exit with 1. The CLI never panics on input.
 
 A value that starts with `-` is written with `=`, for example `--filter=--json`, so an option never
 takes the next option as its value. Put options before `--` to pass a filename beginning with a
-dash, for example `figcraft-cli info --json -- --drawing.figcraft`. Every argument after `--` is
+dash, for example `borniteui-cli info --json -- --drawing.figcraft`. Every argument after `--` is
 literal, including a filename named `--no-system-fonts`.
 
 Exit codes: 0 for success, 1 for a failure, 2 for a usage error, and 128 plus the signal number
 when a signal ends the process. Output goes to stdout and diagnostics to stderr; a closed stdout
-(`figcraft-cli commands | head -1`) ends the run quietly instead of with a panic.
+(`borniteui-cli commands | head -1`) ends the run quietly instead of with a panic.
 
 Writing over the input is refused: `convert` and `run` with an output that is the input file
 (`--out` the same file as `--in`), and `export -o` or `render -o` naming the file they read, exit
@@ -32,7 +32,7 @@ mean it. `--in-place` with a different output file is a usage error too. `connec
 saves into the design file by design, as described below.
 
 Environment variables are declared on their flags, so `--help` shows them: `--no-system-fonts`
-reads `FIGCRAFT_NO_SYSTEM_FONTS` and `plugin publish --key` reads `FIGCRAFT_SERVER_KEY` (its value
+reads `BORNITEUI_NO_SYSTEM_FONTS` and `plugin publish --key` reads `BORNITEUI_SERVER_KEY` (its value
 is never shown in help or in errors). A blank variable counts as unset. The flag wins over the
 variable. No destructive flag has an environment fallback.
 
@@ -58,14 +58,14 @@ The directory contains completions for five shells:
 
 | Shell | File |
 |---|---|
-| Bash | `figcraft-cli.bash` |
-| Elvish | `figcraft-cli.elv` |
-| Fish | `figcraft-cli.fish` |
-| PowerShell | `_figcraft-cli.ps1` |
-| Zsh | `_figcraft-cli` |
+| Bash | `borniteui-cli.bash` |
+| Elvish | `borniteui-cli.elv` |
+| Fish | `borniteui-cli.fish` |
+| PowerShell | `_borniteui-cli.ps1` |
+| Zsh | `_borniteui-cli` |
 
-It also contains `figcraft-cli.1` and one man page per subcommand, including nested commands such
-as `figcraft-cli-plugin-publish.1`. For example, `man target/cli-docs/figcraft-cli-export.1` shows
+It also contains `borniteui-cli.1` and one man page per subcommand, including nested commands such
+as `borniteui-cli-plugin-publish.1`. For example, `man target/cli-docs/borniteui-cli-export.1` shows
 the export subcommand's options. Generating these files doesn't install them: the Linux packages (tar, deb, rpm) put the man pages
 in `/usr/share/man/man1` and the Bash, Zsh and Fish completions in the shells' system directories
 (the deb also links the Zsh one into Debian's `vendor-completions`), and the FreeBSD package
@@ -74,20 +74,20 @@ puts them under `/usr/local` (`man/man1`, `share/bash-completion`, `share/zsh/si
 
 ## Fonts
 
-Text lays out and renders with the same fonts as the desktop app: the fonts built into FigCraft
+Text lays out and renders with the same fonts as the desktop app: the fonts built into BorniteUI
 plus the installed system fonts. The system fonts are indexed once per run, the first time text is
 laid out (about 60 ms warm on a Windows machine with ~900 font files; a run without text skips it).
-Every subcommand takes `--no-system-fonts` (or set `FIGCRAFT_NO_SYSTEM_FONTS=1`, which the desktop
+Every subcommand takes `--no-system-fonts` (or set `BORNITEUI_NO_SYSTEM_FONTS=1`, which the desktop
 app honours too) to use only the built-in fonts, for renders that come out the same on every
 machine, e.g. in CI.
 
 Text set in a family that isn't installed draws in a stand-in: a close installed family for
 well-known UI and code families (SF Pro in Inter, Menlo in a monospaced font), else the default
-face. `FIGCRAFT_FONT_STAND_INS` names stand-ins of your own, checked before the built-in ones. It
+face. `BORNITEUI_FONT_STAND_INS` names stand-ins of your own, checked before the built-in ones. It
 is read once, when fonts are first indexed, by the CLI, the MCP server and the desktop app alike:
 
 ```sh
-FIGCRAFT_FONT_STAND_INS="SF Pro=Pretendard,Inter;Menlo=JetBrains Mono" figcraft-cli render design.fig -o out.png
+BORNITEUI_FONT_STAND_INS="SF Pro=Pretendard,Inter;Menlo=JetBrains Mono" borniteui-cli render design.fig -o out.png
 ```
 
 Each `;`-separated entry is a missing family, `=`, then the installed families to draw it with, best
@@ -121,8 +121,8 @@ On macOS, fonts activated through Adobe Fonts are read where Creative Cloud keep
 (`~/Library/Application Support/Adobe/CoreSync/plugins/livetype`), so they're available while
 they're active there. Files without an extension are read when they start like a font file.
 
-The collaboration server is a binary of its own, `figcraft-server` (`cargo build --release -p
-figcraft-server`): it keeps files with share links and serves their live sessions, and its
+The collaboration server is a binary of its own, `borniteui-server` (`cargo build --release -p
+borniteui-server`): it keeps files with share links and serves their live sessions, and its
 `key`, `files`, `links`, `reports`, `block-ip` and `check` subcommands manage them (a server can
 be open to the public: [server.md](server.md#running-a-public-server)). See [server.md](server.md).
 
@@ -146,7 +146,7 @@ so are `.sketch` files saved by Sketch 48 or newer;
 `info` lists what wasn't imported as `note:` lines.
 
 ```text
-$ figcraft-cli info app.figcraft
+$ borniteui-cli info app.figcraft
 app.figcraft — App (412 nodes, 6 styles, 12 variables, 3 images)
 page 1 "Screens": 380 nodes, 4 top-level
   2 FRAME "Home" 393.0×852.0
@@ -162,8 +162,8 @@ and comments. Prints the counts that differ (`interactions: 120 → 98 (-22)`), 
 exits 1 when a count differs, so a CI job can check a round trip:
 
 ```text
-$ figcraft-cli convert design.fig roundtrip.fig
-$ figcraft-cli diff design.fig roundtrip.fig
+$ borniteui-cli convert design.fig roundtrip.fig
+$ borniteui-cli diff design.fig roundtrip.fig
 ```
 
 `--json` prints both files' counts and loader notes, `same`, and `changed: {kind: {a, b}}`. Counts
@@ -187,7 +187,7 @@ are identical.
 - `--node` takes a layer id (`12` or `0:12`) or a layer name.
 - `--format fig` (or an `<out>` ending in `.fig`) writes the whole file as `.fig`, experimental:
   written from public format notes, including variables with their modes and bindings and shared
-  styles with their layer links. Checked by opening it again in FigCraft and, on the example
+  styles with their layer links. Checked by opening it again in BorniteUI and, on the example
   documents and small test files, in other software; other apps may not open every file. What was
   left out (comments, Developer Mode data, some bindings and settings…) is printed as `note:` lines;
   `docs/file-format-parity.md` lists what was checked and what is unchecked.
@@ -213,9 +213,9 @@ are identical.
   stickers, washi tape and link cards are written as their plain layers, with a `note:`
   line each naming the object, so `--strict` refuses them. A sticky or shape holding other layers
   of its own (an image or shape put inside it) keeps them as a plain frame, with a `note:` line too. A design file is refused (export it as `.fig`). Checked by
-  opening the file again in FigCraft; not yet checked in FigJam.
+  opening the file again in BorniteUI; not yet checked in FigJam.
 - `--format xml` (or an `<out>` ending in `.xml`) writes an Android Vector Drawable, e.g.
-  `figcraft-cli export app.figcraft --node Icon -o ic_icon.xml`. What the format can't draw is
+  `borniteui-cli export app.figcraft --node Icon -o ic_icon.xml`. What the format can't draw is
   printed as `note:` lines; `--vd-compat` picks how it's handled: `bestEffort` (default:
   approximated), `exact` (left out) or `ignore` (no notes: overlapping layer opacity is dropped,
   even-odd fills keep `fillType="evenOdd"`, diamond gradients are left out). See
@@ -228,7 +228,7 @@ are identical.
   and tokens are written back from the original. What Penpot cannot represent is printed as
   `note:` lines.
 - `--format mp4` (or an `<out>` ending in `.mp4`) writes the page's Motion timeline as an H.264
-  video, e.g. `figcraft-cli export promo.figcraft --page Intro -o intro.mp4 --scale 2`: one frame
+  video, e.g. `borniteui-cli export promo.figcraft --page Intro -o intro.mp4 --scale 2`: one frame
   per frame of the timeline at its frame rate, for its duration, drawn as a PNG export draws the
   page's top-level layers (or `--node`) over an area that holds every frame, on white. `--node`
   plays its own page's timeline (with `--page`, it must be on that page). A page with
@@ -271,7 +271,7 @@ are identical.
   outside the bleed; the page boxes are set (MediaBox the sheet, BleedBox, TrimBox the frame).
   `--cmyk` writes CMYK colour, images included, converted from sRGB with the naive formula
   `K = 1 − max(R, G, B)`, `C = (1 − R − K) / (1 − K)` (M and Y alike), as DeviceCMYK.
-  `--output-intent` (implies `--cmyk`) also names FigCraft's own ICC profile of that conversion as
+  `--output-intent` (implies `--cmyk`) also names BorniteUI's own ICC profile of that conversion as
   the file's output intent, so viewers and print software know which colours the CMYK stands for;
   it describes the conversion, not a press, so still proof against your printer's profile.
 
@@ -280,22 +280,22 @@ case-sensitive exact match on the chosen page, then an exact match elsewhere in 
 If neither exists, it uses the first case-insensitive substring match on the chosen page.
 
 ```sh
-figcraft-cli export app.figcraft -o exports/ --scale 2
-figcraft-cli export app.figcraft -o hero.svg --node "Hero"
-figcraft-cli export app.figcraft -o screens.pdf --page "Screens"
-figcraft-cli export app.figcraft -o poster.pdf --node "Poster" --bleed 3mm --crop-marks --cmyk
-figcraft-cli export app.figcraft -o handoff.fig
-figcraft-cli export retro.figcraft -o retro.jam
+borniteui-cli export app.figcraft -o exports/ --scale 2
+borniteui-cli export app.figcraft -o hero.svg --node "Hero"
+borniteui-cli export app.figcraft -o screens.pdf --page "Screens"
+borniteui-cli export app.figcraft -o poster.pdf --node "Poster" --bleed 3mm --crop-marks --cmyk
+borniteui-cli export app.figcraft -o handoff.fig
+borniteui-cli export retro.figcraft -o retro.jam
 ```
 
 ### `convert <in> <out> [--in-place] [--strict] [--library <path>]…`
 
-By extension. Inputs: `.figcraft`, `.json` (FigCraft or REST API file JSON), `.fig` (best effort), `.sketch` (Sketch 48 or newer, best effort),
+By extension. Inputs: `.figcraft`, `.json` (BorniteUI or REST API file JSON), `.fig` (best effort), `.sketch` (Sketch 48 or newer, best effort),
 `.xd` (Adobe XD, best effort), `.penpot` (Penpot 2.x archive, best effort), `.svg` (an editable frame: groups,
 shapes, text, gradients, masks and effects; `info` lists what it left out as `note:` lines), `.png/.jpg/.webp/.gif/.tif/.bmp`
 (an image layer), camera raw files (`.rw2`, `.cr2`, `.cr3`, `.nef`, `.arw`, `.raf`, `.orf`, `.dng` and the other
 containers craft-raw reads: an image layer of the picture developed with the camera's as-shot white balance and a
-neutral tone curve; the document keeps that picture, not the raw file). Outputs: `.figcraft`, `.json` (FigCraft JSON, pretty-printed), `.svg`,
+neutral tone curve; the document keeps that picture, not the raw file). Outputs: `.figcraft`, `.json` (BorniteUI JSON, pretty-printed), `.svg`,
 `.png/.jpg/.webp` (the current page rendered at 1x with its background), `.pdf` (the current page's
 frames, one page each), `.fig` (the whole file, experimental, as `export --format fig`), `.jam`
 (a board, experimental, as `export --format jam`), `.penpot`
@@ -318,7 +318,7 @@ is written, whatever the output format. An `<out>` that is one of the `--library
 error, even with `--in-place`: a library other files link to is never replaced by a conversion.
 
 ```sh
-figcraft-cli convert screen.json screen.figcraft --library kit.figcraft --library icons.figcraft
+borniteui-cli convert screen.json screen.figcraft --library kit.figcraft --library icons.figcraft
 ```
 
 ### `render <file> -o <out.png> [--scale N] [--page NAME]`
@@ -336,7 +336,7 @@ Runs commands in a headless session (a new document, or `--in`), printing one JS
 
 The script groups document edits into **one undo step**, like running the same commands through
 `command.batch` (the MCP tool `batch`, the control channel, and plugins). A step key
-other than `command`, `params` and `as`, or a parameter the command's doc (`figcraft-cli commands`)
+other than `command`, `params` and `as`, or a parameter the command's doc (`borniteui-cli commands`)
 doesn't list, fails the script with an error naming it (`ids` and `id` are always taken). A step named
 with `"as"` can be used by later steps: `{"$ref": "name"}` in a step's params is the `id` in that
 step's result (`{"$step": n}` does the same by zero-based position), and `"field"` takes another key
@@ -358,7 +358,7 @@ result that would leave out or change content, as for `export`: the result lines
 file is not written, and the command exits 1.
 
 To keep going past a failed command, make a step a `command.batch` with `"onError": "continue"`
-([MCP server](mcp.md) has the rules). If a later top-level step fails, FigCraft rolls back that
+([MCP server](mcp.md) has the rules). If a later top-level step fails, BorniteUI rolls back that
 batch's document edits along with the script's other document edits.
 
 If a top-level step fails during execution, the CLI prints one JSON line with `"ok": false`, the
@@ -390,8 +390,8 @@ them and `file.newFromTemplate` opens one as the document the following steps (a
 
 ```sh
 echo '[{"command": "file.newFromTemplate", "params": {"template": "dashboard"}}]' > start.json
-figcraft-cli run start.json --out dashboard.figcraft
-figcraft-cli export dashboard.figcraft -o dashboard.png
+borniteui-cli run start.json --out dashboard.figcraft
+borniteui-cli export dashboard.figcraft -o dashboard.png
 ```
 
 A step can export too. This writes the first page's Motion timeline as JSON for developers (the
@@ -399,7 +399,7 @@ format is under Motion as JSON in [MCP server](mcp.md)):
 
 ```sh
 echo '[{"command": "motion.export", "params": {"format": "json", "path": "motion.json"}}]' > export-motion.json
-figcraft-cli run export-motion.json --in app.figcraft
+borniteui-cli run export-motion.json --in app.figcraft
 ```
 
 ### Confining a run: `--automation-read-root DIR` / `--automation-write-root DIR`
@@ -413,10 +413,10 @@ reads and writes as the user who started it.
 
 ```sh
 # Renders in/doc.figcraft to out/ok.png and can touch nothing else.
-figcraft-cli render in/doc.figcraft -o out/ok.png \
+borniteui-cli render in/doc.figcraft -o out/ok.png \
   --automation-read-root in --automation-write-root out
 
-figcraft-cli render in/doc.figcraft -o ./escaped.png \
+borniteui-cli render in/doc.figcraft -o ./escaped.png \
   --automation-read-root in --automation-write-root out
 # error: automation path rejected: . is outside the folders that may be written: …/out
 ```
@@ -432,17 +432,17 @@ machines.
 ### `mcp [--headless | --attach PORT | --when-closed launch|headless|error] [--automation-read-root DIR]… [--automation-write-root DIR]… [--automation-allow-server URL]…`
 
 Serve MCP on stdio, in one of two setups ([mcp.md › Set up](mcp.md#set-up)). In the open window:
-turn on agents for FigCraft (Preferences › AI agents… › Let AI agents use this window; with the
+turn on agents for BorniteUI (Preferences › AI agents… › Let AI agents use this window; with the
 Craft suite's `AI-MCP` flag, the ArtCraft Launcher's *Settings › AI agents* switch instead) and
-register `figcraft-cli mcp --automation-read-root DIR --automation-write-root DIR`, with roots that
-hold FigCraft's agent folders (a call reaches the window only while they do), which finds the window
-through the `agent-connection.json` it publishes in its settings folder; while FigCraft is closed it follows the saved *When FigCraft is
+register `borniteui-cli mcp --automation-read-root DIR --automation-write-root DIR`, with roots that
+hold BorniteUI's agent folders (a call reaches the window only while they do), which finds the window
+through the `agent-connection.json` it publishes in its settings folder; while BorniteUI is closed it follows the saved *When BorniteUI is
 closed* setting (start it by default), which `--when-closed` overrides. Without a window:
-`figcraft-cli mcp --headless --automation-read-root DIR --automation-write-root DIR`, a session
+`borniteui-cli mcp --headless --automation-read-root DIR --automation-write-root DIR`, a session
 confined to those folders; `mcp` without `--headless` runs this way too when agents are off as it
 starts (it picks its route once, at start). Every route but `--attach` refuses to start without both
 roots. `--attach` (deprecated, still works for now) drives a running app
-started with `figcraft --control PORT`, reading that port's token file. The automation roots (each repeatable; existing
+started with `borniteui --control PORT`, reading that port's token file. The automation roots (each repeatable; existing
 folders) confine the files the agent's calls read (inside a read or write root) and write (inside a
 write root); everything else is refused ([mcp.md › Confining file access](mcp.md#confining-file-access)).
 Headless MCP requires both
@@ -458,8 +458,8 @@ the flag). That flag only permits those commands, to the named server. Other net
 the flag, all network commands remain disabled as well. See [Confining file access](mcp.md#confining-file-access).
 The one-shot `run` has no network link.
 
-The desktop app's own command line is `figcraft [--control PORT] [--fresh] [files…]
-[figcraft://join?…]`: files and an invite link open in front of the windows and tabs from last
+The desktop app's own command line is `borniteui [--control PORT] [--fresh] [files…]
+[borniteui://join?…]`: files and an invite link open in front of the windows and tabs from last
 time, which open again by themselves (unless Preferences ▸ Start on the Home screen); `--fresh`
 starts without them once (`session.restore` still brings them back in that run). Holding Shift
 while the app starts does the same as `--fresh`: the Home screen opens, with Restore last session
@@ -469,9 +469,9 @@ held and starts as usual.
 ### `plugin publish <folder> --server ws://host:port/[?key=KEY] [--key KEY]`
 
 Publishes a plugin folder (`figcraft-plugin.json`, the module its `main` names, an optional `assets/`
-folder) to a `figcraft-server`'s plugin directory as a new version, and prints its name, version,
+folder) to a `borniteui-server`'s plugin directory as a new version, and prints its name, version,
 size and SHA-256. The server's key comes from the address, from `--key` or, better, from the
-`FIGCRAFT_SERVER_KEY` environment variable (it then stays out of the shell history and process
+`BORNITEUI_SERVER_KEY` environment variable (it then stays out of the shell history and process
 lists); it is never printed. The bundle is checked before it is sent and again by the server. See
 [plugins.md](plugins.md#plugin-directories).
 
@@ -487,7 +487,7 @@ is linked, nothing is saved and the exit code is 1. `--dry-run` reports what wou
 without saving. Run it from the repository, for example in CI after the mappings change:
 
 ```sh
-figcraft-cli connect publish ../design/ui.figcraft --mappings figcraft.connect.json
+borniteui-cli connect publish ../design/ui.figcraft --mappings figcraft.connect.json
 ```
 
 It takes the automation roots like the other file subcommands. See

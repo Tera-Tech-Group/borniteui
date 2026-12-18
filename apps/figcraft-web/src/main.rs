@@ -1,4 +1,4 @@
-//! FigCraft in the browser.
+//! BorniteUI in the browser.
 //!
 //! Runs the same [`figcraft_ui_egui::FigApp`] as the desktop app through eframe's web runner
 //! (wgpu: WebGPU where available, WebGL2 otherwise). Build with `trunk build --release` from this
@@ -18,11 +18,11 @@
 //!   computer…", Chromium's Local Font Access) the computer's, each read when text uses it
 //!   (`local_fonts.rs`);
 //! - live sessions: it joins sessions a desktop app hosts (File ▸ Join live session…) and files on
-//!   a `figcraft-server`, and publishes files to a server (Share ▸ Online, Share ▸ Publish to
+//!   a `borniteui-server`, and publishes files to a server (Share ▸ Online, Share ▸ Publish to
 //!   server…), but can't host a session. A page served over `https://` reaches only `wss://`
 //!   servers and the same computer (browsers block `ws://` from secure pages); serve it over
 //!   `http://` on a trusted network to reach plain `ws://` hosts on other machines.
-//! - host mode: `?host=parent` (a same-origin page embedding FigCraft in an `<iframe>`) or
+//! - host mode: `?host=parent` (a same-origin page embedding BorniteUI in an `<iframe>`) or
 //!   `data-host="page"` on the canvas (the page's own document) hands the page the app's files
 //!   instead of downloading them and reports unsaved changes (`host`); with `?save=managed` (or
 //!   `data-save="managed"`) a document save waits for the page's confirmation (`host_saves`); the
@@ -31,7 +31,7 @@
 //! URL query flags: `?webgl` forces the WebGL2 backend instead of WebGPU; `?control` installs
 //! `window.figcraft`, the page's control channel (`api.rs`), which is off without it; `?host=parent`
 //! (inside an `<iframe>`) talks to a same-origin parent page instead: it sends the document to open
-//! and stores what FigCraft saves. `&author=` names the user for comments and board notes in either
+//! and stores what BorniteUI saves. `&author=` names the user for comments and board notes in either
 //! host mode, and `&save=managed` makes document saves wait for the host's `saved`.
 //!
 //! Workspace mode: a page that names its server and says `<meta name="figcraft-workspace"

@@ -47,17 +47,17 @@ pub fn start() {
             log::error!("missing <canvas id=\"{CANVAS_ID}\">");
             return;
         };
-        // Host modes (`craft-web-host`): `?host=parent`, a same-origin page framing FigCraft, opens
+        // Host modes (`craft-web-host`): `?host=parent`, a same-origin page framing BorniteUI, opens
         // documents in it and stores what it saves (`host`); unframed there is no parent, so that URL
         // on its own stays the normal app with downloads. `data-host="page"` on the canvas opts a
-        // page in instead: it runs FigCraft in its own document and talks over DOM `CustomEvent`s on
+        // page in instead: it runs BorniteUI in its own document and talks over DOM `CustomEvent`s on
         // the canvas. `?save=managed` (or `data-save="managed"` on the canvas) opts the host in to
         // confirmed saves: a document save waits for its `saved` (`host_saves`).
         let confirms_saves = crate::query::confirms_saves(&query(), canvas.get_attribute("data-save").as_deref());
         let control_attribute = canvas.has_attribute("data-control");
         // The server the page names for itself: the default for sharing, and the only one a host's
         // `figcraft:publish` goes to.
-        let page_server = page_meta("figcraft-server").as_deref().and_then(crate::query::page_server);
+        let page_server = page_meta("borniteui-server").as_deref().and_then(crate::query::page_server);
         // `<web>embed`: the one page other sites may frame is only ever an embed (no host, no
         // workspace, no editor), whatever its query or fragment says.
         let embed_page = crate::query::embed_page(&web_sys::window().and_then(|w| w.location().pathname().ok()).unwrap_or_default());
@@ -84,7 +84,7 @@ pub fn start() {
                 canvas,
                 options,
                 Box::new(move |cc| {
-                    // The UI runtime FigCraft's egui UI is hosted by; the page owns the canvas, so it has no window system.
+                    // The UI runtime BorniteUI's egui UI is hosted by; the page owns the canvas, so it has no window system.
                     figcraft_ui_egui::framework::install_headless(&cc.egui_ctx);
                     if let Some(rs) = &cc.wgpu_render_state {
                         log::info!("figcraft-web: wgpu backend {:?}", rs.adapter.get_info().backend);
@@ -214,7 +214,7 @@ pub fn start() {
         if let Some(el) = document.get_element_by_id(LOADING_ID) {
             match result {
                 Ok(()) => el.remove(),
-                Err(e) => el.set_inner_html(&format!("<p>FigCraft failed to start: {e:?}</p><p>A browser with WebGPU or WebGL2 is required.</p>")),
+                Err(e) => el.set_inner_html(&format!("<p>BorniteUI failed to start: {e:?}</p><p>A browser with WebGPU or WebGL2 is required.</p>")),
             }
         }
     });

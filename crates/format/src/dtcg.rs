@@ -15,8 +15,8 @@ use figcraft_doc::color::{Color, ColorProfile};
 use figcraft_doc::{Collection, Mode, Variable, VariableType, VariableValue, Variables};
 use serde_json::{Map, Value, json};
 
-/// The `$extensions` key FigCraft keeps modes and the types DTCG lacks under.
-pub const EXTENSION: &str = "ai.storyteller.figcraft";
+/// The `$extensions` key BorniteUI keeps modes and the types DTCG lacks under.
+pub const EXTENSION: &str = "studio.norite.borniteui";
 /// How deep groups are read.
 const MAX_DEPTH: usize = 32;
 /// How many warnings a read lists one by one.
@@ -408,7 +408,7 @@ fn token<'a>(coll: usize, name: String, obj: &'a Map<String, Value>, inherited: 
     }
 }
 
-/// FigCraft's `$extensions` entry on a token or group.
+/// BorniteUI's `$extensions` entry on a token or group.
 fn extension(obj: &Map<String, Value>) -> Option<&Map<String, Value>> {
     obj.get("$extensions")?.get(EXTENSION)?.as_object()
 }

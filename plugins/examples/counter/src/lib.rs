@@ -198,7 +198,7 @@ mod tests {
         let v = view(&c(3), "Score");
         assert_eq!((v["children"][0]["children"][1]["text"].clone(), v["children"][2]["children"][1]["text"].clone()), (json!("Score"), json!("3")));
         let empty = &view(&c(3), " ")["children"][0]["children"][1];
-        assert_eq!((empty["text"].clone(), empty["placeholder"].clone()), (json!(""), json!(PLACEHOLDER)), "FigCraft shows the placeholder");
+        assert_eq!((empty["text"].clone(), empty["placeholder"].clone()), (json!(""), json!(PLACEHOLDER)), "BorniteUI shows the placeholder");
         let long = view(&c(3), &"x\n".repeat(40))["children"][0]["children"][1]["text"].clone();
         assert_eq!(long.as_str().map(|s| (s.chars().count(), s.contains('\n'))), Some((LABEL_CHARS as usize, false)), "a label fits its field");
         assert_eq!(menu(&c(0))[2]["checked"], false);

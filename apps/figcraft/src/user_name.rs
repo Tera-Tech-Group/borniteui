@@ -20,9 +20,9 @@
 //!   that doesn't answer must not hold up the start, so like the Windows call it is asked on its
 //!   own thread with a timeout ([`LOOKUP_TIMEOUT`]), and its `id` process is stopped and waited
 //!   for when that deadline passes instead of being left running for the next start to repeat.
-//! - Runs the app keeps no preferences for (no settings folder: `FIGCRAFT_CONFIG_DIR` set empty),
-//!   runs started for an agent (`--control`, `FIGCRAFT_CONTROL_PORT`) and the browser build,
-//!   `figcraft-cli` and the MCP server, which never call this, keep the default: what they sign or
+//! - Runs the app keeps no preferences for (no settings folder: `BORNITEUI_CONFIG_DIR` set empty),
+//!   runs started for an agent (`--control`, `BORNITEUI_CONTROL_PORT`) and the browser build,
+//!   `borniteui-cli` and the MCP server, which never call this, keep the default: what they sign or
 //!   save must stay the same on every machine (the desktop start passes that decision as `ask`).
 //!
 //! Every source is untrusted: the name still goes through `pref.userName`, as one typed in
@@ -49,7 +49,7 @@ const LOOKUP_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(2);
 #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
 const MAX_PASSWD_BYTES: u64 = 4 << 20;
 
-/// The name of the account running FigCraft: its full name where the system has one, else its
+/// The name of the account running BorniteUI: its full name where the system has one, else its
 /// logon name; `None` without either.
 pub fn system() -> Option<String> {
     let login = logon_name(|var| std::env::var_os(var));

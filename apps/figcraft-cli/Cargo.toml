@@ -4,14 +4,14 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish = false
-description = "FigCraft command line: info, export, convert, render, scripted commands, MCP server, perf"
+description = "BorniteUI command line: info, export, convert, render, scripted commands, MCP server, perf"
 
 [lib]
 name = "figcraft_cli"
 path = "src/lib.rs"
 
 [[bin]]
-name = "figcraft-cli"
+name = "borniteui-cli"
 path = "src/main.rs"
 
 [lints]

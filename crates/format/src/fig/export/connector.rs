@@ -5,7 +5,7 @@
 //! weight and dashes; a path reshaped by hand as `connectorControlPoints`; and its label as the
 //! record's text, so the label's own layer isn't written. What the format has no word for (a
 //! reversed triangle cap, the side an end placed by hand leaves by) is kept as plugin data that
-//! FigCraft's import reads back.
+//! BorniteUI's import reads back.
 
 use figcraft_doc::geom::{Affine, Point};
 use figcraft_doc::{BoardItem, Connector, ConnectorPath, End, Node, NodeKind, RouteEnd, Routing, Side, StrokeCap};
@@ -84,7 +84,7 @@ impl<'d> Exporter<'d> {
         let ends = route_end(doc, &c.from).zip(route_end(doc, &c.to));
         f.extend([("type", e("CONNECTOR")), ("name", Kv::Str(n.name.clone()))]);
         let mut own = Fields::new();
-        // A reversed triangle is written as the format's triangle and kept for FigCraft below, so
+        // A reversed triangle is written as the format's triangle and kept for BorniteUI below, so
         // it isn't lost (and needs no warning).
         let reversed = [n.stroke.cap_start, n.stroke.cap_end].map(|cap| cap == StrokeCap::ReversedTriangle);
         if reversed.contains(&true) {
@@ -178,7 +178,7 @@ impl<'d> Exporter<'d> {
     }
 }
 
-/// What connector `c` has that the format can't say, as plugin data for FigCraft
+/// What connector `c` has that the format can't say, as plugin data for BorniteUI
 /// ([`CONNECTOR_STASH`]): which caps (start, end) are reversed triangles (`reversed`), and the side
 /// an end placed on its layer by hand leaves by (the format's magnet is the side's middle, so such
 /// an end is written without one). The branch a mind map's tree takes for its node is marked

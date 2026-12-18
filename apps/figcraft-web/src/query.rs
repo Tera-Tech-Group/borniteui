@@ -64,8 +64,8 @@ pub fn file_name(path: &str) -> String {
     if name.is_empty() { crate::hostmode::DEFAULT_OPEN_NAME.to_string() } else { name.chars().take(255).collect() }
 }
 
-/// The server a page names for itself in `<meta name="figcraft-server" content="wss://…/">` (a
-/// host serving the browser build beside its own `figcraft-server`): the page's default for online
+/// The server a page names for itself in `<meta name="borniteui-server" content="wss://…/">` (a
+/// host serving the browser build beside its own `borniteui-server`): the page's default for online
 /// sharing, join codes and the team list. Only a `ws://` or `wss://` address without a query (no
 /// key can ride in it), at most 512 characters; anything else is ignored.
 pub fn page_server(content: &str) -> Option<String> {
@@ -83,7 +83,7 @@ pub fn page_server(content: &str) -> Option<String> {
 
 /// Whether the page's control channel, `window.figcraft`, is asked for (it is installed only then):
 /// `search` (`location.search`, with or without its `?`) has a `control` entry (`?control`, or
-/// `?control=…` with any value), or the canvas has `data-control` (a page running FigCraft in its
+/// `?control=…` with any value), or the canvas has `data-control` (a page running BorniteUI in its
 /// own document cannot always choose its URL).
 pub fn control(search: &str, data_control: bool) -> bool {
     data_control || search.strip_prefix('?').unwrap_or(search).split('&').any(|entry| entry.split('=').next() == Some("control"))
@@ -91,7 +91,7 @@ pub fn control(search: &str, data_control: bool) -> bool {
 
 /// Whether the host confirms saves ([`crate::host_saves`]): `search` (`location.search`, with or
 /// without its `?`) has exactly `save=managed`, or the canvas has `data-save="managed"` (a page
-/// running FigCraft in its own document). Without either, a file counts as saved once it is
+/// running BorniteUI in its own document). Without either, a file counts as saved once it is
 /// handed to the host, as before.
 pub fn confirms_saves(search: &str, data_save: Option<&str>) -> bool {
     search.strip_prefix('?').unwrap_or(search).split('&').any(|entry| entry == "save=managed") || data_save == Some("managed")

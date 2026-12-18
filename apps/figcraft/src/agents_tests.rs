@@ -49,7 +49,7 @@ fn queued(queue: &Queue) -> ControlRequest {
     }
 }
 
-// The agents channel's requests reach FigCraft's control queue confined to the agent folders the
+// The agents channel's requests reach BorniteUI's control queue confined to the agent folders the
 // link holds when each arrives, and the window's answer goes back. Once the link stops (the
 // forwarding is dropped), a request still waiting for the window never runs.
 #[test]
@@ -86,7 +86,7 @@ fn agent_requests_reach_the_window_confined_to_the_agent_folders() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-// Rule 18: a request that carries the roots `figcraft-cli mcp` was given runs only while the folders
+// Rule 18: a request that carries the roots `borniteui-cli mcp` was given runs only while the folders
 // the forwarder confines it to lie inside them, checked with the very roots it then runs under; it
 // reaches the window with its own parameters.
 #[test]

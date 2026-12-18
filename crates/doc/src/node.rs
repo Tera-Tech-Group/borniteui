@@ -890,7 +890,7 @@ mod guides_key {
 /// `fig.file`); `fig.main` (an instance's pointer at its main) is not among them.
 pub const FIGMA_IDENTITY_KEYS: [&str; 3] = ["fig.guid", "fig.key", "fig.file"];
 
-/// The plugin-data key marking a layer whose name was given by hand (a rename): FigCraft's own
+/// The plugin-data key marking a layer whose name was given by hand (a rename): BorniteUI's own
 /// bookkeeping, so renaming layers from their content keeps that name.
 pub const NAMED_BY_HAND_KEY: &str = "figcraft.named";
 
@@ -930,7 +930,7 @@ impl Node {
         self.docs_url.as_deref().map_or("", String::as_str)
     }
 
-    /// Drop the Figma identity of a pasted main from this layer: a copy FigCraft makes is not that
+    /// Drop the Figma identity of a pasted main from this layer: a copy BorniteUI makes is not that
     /// main, and a second layer holding the identity would take later pastes. Keeps `fig.main`.
     pub fn drop_figma_identity(&mut self) {
         if self.plugin_data.contains_key("fig.main")

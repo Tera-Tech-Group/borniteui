@@ -1,7 +1,7 @@
 //! The agent while the window is in Developer Mode: it reads the design, gives code and compares
 //! versions, and never changes the file.
 //!
-//! The model is handed a tool set with nothing in it that edits ([`tool_definitions`]): FigCraft's
+//! The model is handed a tool set with nothing in it that edits ([`tool_definitions`]): BorniteUI's
 //! reading tools, [`READ_TOOL`] (a `run_command` limited to [`READ_COMMANDS`]) and [`OFFER_TOOL`],
 //! which lists assets for the person to export with one click instead of writing them. A call to
 //! anything else is refused ([`refusal`]), so a model that remembers an editing tool from earlier in
@@ -17,7 +17,7 @@ pub const READ_TOOL: &str = "read_command";
 /// Offers the person an export of assets, written only when they click Export.
 pub const OFFER_TOOL: &str = "offer_export";
 
-/// FigCraft's tools that only read the file (beside [`READ_TOOL`], [`OFFER_TOOL`] and the skills).
+/// BorniteUI's tools that only read the file (beside [`READ_TOOL`], [`OFFER_TOOL`] and the skills).
 const READ_TOOLS: &[&str] = &["inspect_document", "get_node", "design_documents", "design_context", "component_mappings", "screenshot"];
 
 /// The commands [`READ_TOOL`] runs: inspection, code, the handoff comparisons and the asset list.
@@ -122,7 +122,7 @@ fn read_definition() -> Value {
     json!({
         "name": READ_TOOL,
         "title": "Read with a command",
-        "description": "Run one of FigCraft's reading commands with JSON params: code for a layer (inspect.code {id, language}), a component's code (inspect.componentCode), its properties, the assets to hand over (inspect.assets), what changed (dev.compare {id, version?}, version.compare {from, to?}), the saved versions (version.list), comments, variables and styles. Returns the command's result. Nothing here changes the file.",
+        "description": "Run one of BorniteUI's reading commands with JSON params: code for a layer (inspect.code {id, language}), a component's code (inspect.componentCode), its properties, the assets to hand over (inspect.assets), what changed (dev.compare {id, version?}, version.compare {from, to?}), the saved versions (version.list), comments, variables and styles. Returns the command's result. Nothing here changes the file.",
         "inputSchema": {
             "type": "object",
             "properties": {

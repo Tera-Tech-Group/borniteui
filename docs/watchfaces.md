@@ -1,6 +1,6 @@
 # Watch faces
 
-A task-oriented flow for round smartwatch faces in FigCraft: start from the
+A task-oriented flow for round smartwatch faces in BorniteUI: start from the
 466×466 starter, name layers for the handoff, check the dial geometry, export
 slices with a manifest, and ship the AOD twin with the active frame.
 
@@ -95,7 +95,7 @@ the handoff bridge (read-only; it exports no PNGs itself):
    `S*_ACTIVE`/`S*_AOD` frames.
 2. Run **Dial slices → Export slice manifest…** and save the offered
    `MANIFEST.json`.
-3. Export each listed layer from FigCraft as a tight-cropped 1× RGBA PNG
+3. Export each listed layer from BorniteUI as a tight-cropped 1× RGBA PNG
    (`contentsOnly`), except the entries baked into the frame background (see
    below), named as the manifest's `file` field says
    (`A100_001_<layer>.png`, sequence continuing across frames). If bulk import
@@ -186,7 +186,7 @@ exported at 1×, which is the top-left of the painted bounds including
 effects): on the upright crop the axle lies on the hand's axis one
 hand-length from the tip edge, horizontally at the axle's distance from the
 crop's left edge. Do not derive either coordinate from the PNG size or the
-hand's length alone. Horizontally, at 1× FigCraft rounds the starter's
+hand's length alone. Horizontally, at 1× BorniteUI rounds the starter's
 2.5 px-wide second-hand crop up to a 3 px PNG while keeping the crop origin
 fixed, so the axle is 1.25 px from the left edge — halving the PNG width
 would give 1.5 px. Vertically the same applies: a shadow that extends the

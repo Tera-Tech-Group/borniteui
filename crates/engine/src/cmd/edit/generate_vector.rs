@@ -1,5 +1,5 @@
 //! Generate an icon or vector from a description (`vector.generate`): the model connected in the
-//! Agent tab draws it as SVG, and FigCraft's own SVG importer turns that into a frame of editable
+//! Agent tab draws it as SVG, and BorniteUI's own SVG importer turns that into a frame of editable
 //! vector layers. Strokes stay strokes, with their weight, caps and joins; nothing is outlined.
 //!
 //! Without `svg` the command checks that a model can be asked and hands the description to the

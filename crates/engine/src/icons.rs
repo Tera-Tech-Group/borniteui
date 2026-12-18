@@ -6,7 +6,7 @@
 //! are saved as `<icons folder>/<library>/<variant>/<name>.svg`, with the library's licence
 //! beside them. As with fonts, nothing is downloaded until the user allows it in the app's own
 //! window ([`allow_downloads`], which is not a command). After that, agents can download too.
-// shortcut: FigCraft's own folder and list. A suite-wide icon store belongs in craft-libs once a
+// shortcut: BorniteUI's own folder and list. A suite-wide icon store belongs in craft-libs once a
 // second app (deckcraft#1484) wants one.
 
 use std::collections::{BTreeMap, HashMap};
@@ -131,8 +131,8 @@ pub fn use_dir(dir: PathBuf) {
     let _ = DIR.set(dir);
 }
 
-/// The icons folder: `FigCraft/Icons` in the platform's folder for app data (beside the suite's
-/// font store). FigCraft's own folder: it is read and written outside any automation roots
+/// The icons folder: `BorniteUI/Icons` in the platform's folder for app data (beside the suite's
+/// font store). BorniteUI's own folder: it is read and written outside any automation roots
 /// ([`fa::app_owned`]), with names no command chooses.
 pub fn dir() -> Option<PathBuf> {
     if let Some(dir) = DIR.get() {
@@ -143,7 +143,7 @@ pub fn dir() -> Option<PathBuf> {
         return Some(std::env::temp_dir().join(format!("figcraft-icons-tests-{}", std::process::id())));
     }
     let store = craft_font_catalog::font_store_dir(&craft_font_catalog::FontEnv::from_process())?;
-    Some(store.with_file_name("FigCraft").join("Icons"))
+    Some(store.with_file_name("BorniteUI").join("Icons"))
 }
 
 pub fn library(id: &str) -> Option<&'static Library> {
@@ -418,7 +418,7 @@ pub fn specs() -> Vec<CommandSpec> {
         spec!(
             "icons.download",
             "Download icon library",
-            "{library}  downloads an icon library (a pinned, checksum-verified npm archive) on a thread of its own and saves its icons as SVGs in FigCraft's icons folder; refused while the user has downloading icons turned off (only the user turns it on, with Download in the Icons tab). Call again or call icons.libraries to see its progress → {id, name, installed, state?: downloading|failed, done?, total?, error?}",
+            "{library}  downloads an icon library (a pinned, checksum-verified npm archive) on a thread of its own and saves its icons as SVGs in BorniteUI's icons folder; refused while the user has downloading icons turned off (only the user turns it on, with Download in the Icons tab). Call again or call icons.libraries to see its progress → {id, name, installed, state?: downloading|failed, done?, total?, error?}",
             false,
             download
         ),

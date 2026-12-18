@@ -15,7 +15,7 @@ use crate::cmd::CommandSpec;
 use crate::params::{boolean, fraction_of, get};
 use crate::{Result, Session, bad, spec};
 
-/// A loop the timer can play. Each is made by FigCraft itself from a few notes (no recordings).
+/// A loop the timer can play. Each is made by BorniteUI itself from a few notes (no recordings).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Track {

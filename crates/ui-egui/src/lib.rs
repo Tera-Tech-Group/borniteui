@@ -1,17 +1,27 @@
-//! The FigCraft egui frontend.
+//! The BorniteUI egui frontend.
 //!
 //! A thin shell over [`figcraft_engine::Session`]: panels read engine state and act by running
 //! commands; the canvas forwards pointer events to the engine's tools and draws overlays. Nothing
 //! below this crate knows about egui, so the frontend can be replaced.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
-/// FigCraft as craft-update knows it, with its 128 px icon and accent colour: the update
+/// BorniteUI as craft-update knows it, with its 128 px icon and accent colour: the update
 /// prompt shows both, and an AppImage's menu entry gets the icon.
 #[cfg(not(target_arch = "wasm32"))]
+/// Where a person reads about BorniteUI releases. Not FigCraft's GitHub releases.
+pub const RELEASES_PAGE: &str = "https://norite.studio/borniteui";
+
 pub const UPDATE_APP: craft_update::app::App = craft_update::app::App {
-    icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.figcraft.png")),
-    accent: Some([0x02, 0xda, 0x96]),
-    ..craft_update::suite::FIGCRAFT
+    id: "borniteui",
+    name: "BorniteUI",
+    tagline: "Interface design and prototyping",
+    repo: "Tera-Tech-Group/borniteui",
+    former_ids: &[],
+    former_names: &[],
+    icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/studio.norite.borniteui.png")),
+    accent: Some([0x54, 0x43, 0xB8]),
+    developer: "Norite",
+    bundle_id_override: Some("studio.norite.borniteui"),
 };
 
 pub mod a11y;
@@ -947,7 +957,7 @@ pub struct UiState {
     /// Dev Mode: annotations on the canvas and the ready-for-dev list.
     pub dev: dev_mode::DevUi,
 
-    /// What FigCraft last put on the system clipboard: when the clipboard still holds it, a paste
+    /// What BorniteUI last put on the system clipboard: when the clipboard still holds it, a paste
     /// uses our copied layers; anything else there (an image, SVG, text) came from another app.
     /// `None` also means a programmatic copy changed the engine clipboard without writing the OS
     /// clipboard, so the system text is no longer known to be ours.
@@ -1182,7 +1192,7 @@ pub(crate) struct PendingAck {
     pub(crate) reply: ControlReply,
 }
 
-/// The whole FigCraft UI.
+/// The whole BorniteUI UI.
 pub struct FigApp {
     pub session: Session,
     pub ui: UiState,
@@ -1295,7 +1305,7 @@ pub struct FigApp {
     pub(crate) updates_rt: updates_ui::Runtime,
     /// The framework dialogs (the update dialogs), run once per frame after the main window's UI.
     pub framework_dialogs: craft_ui::dialog::DialogHost,
-    /// Who FigCraft is to the framework's dialogs ([`framework::host`]).
+    /// Who BorniteUI is to the framework's dialogs ([`framework::host`]).
     pub(crate) framework_host: std::sync::Arc<craft_host::Host>,
     /// Test-only count of the one IME observation each viewport pass makes.
     #[cfg(test)]

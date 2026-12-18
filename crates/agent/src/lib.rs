@@ -1,4 +1,4 @@
-//! FigCraft's in-app agent.
+//! BorniteUI's in-app agent.
 //!
 //! Two provider dialects (OpenAI Chat Completions and Anthropic Messages), the tool-call loop on
 //! top of [`figcraft_mcp`]'s tool set, and the bridge that lets the loop run on its own thread
@@ -264,9 +264,9 @@ impl Drop for Worker {
 
 /// Whether a connection of this kind can be sent a request with no tools at all ([`complete`]):
 /// only the HTTP endpoints, which are sent no tool definitions. A command-line agent can't be
-/// vouched for: each merges the person's own configuration into what FigCraft hands it (OpenCode's
+/// vouched for: each merges the person's own configuration into what BorniteUI hands it (OpenCode's
 /// agents and MCP servers, Claude Code's hooks, Codex's shell and MCP servers), so what it may run
-/// is not FigCraft's to decide.
+/// is not BorniteUI's to decide.
 pub fn answers_without_tools(kind: ApiKind) -> bool {
     !kind.is_cli()
 }

@@ -1,5 +1,5 @@
 //! Export timings over the example files: every top-level frame of each `examples/*.figcraft`
-//! exported as PNG, JPG and WebP at 2x through [`export_file`], as Export and `figcraft-cli export`
+//! exported as PNG, JPG and WebP at 2x through [`export_file`], as Export and `borniteui-cli export`
 //! do. Run in release:
 //! `cargo test --release -p figcraft-engine --lib export_timings -- --ignored --nocapture`.
 //!

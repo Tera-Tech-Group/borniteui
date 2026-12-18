@@ -3,7 +3,7 @@
 //!
 //! Certificates are trusted the way live sessions trust them (`figcraft-collab-net`'s `tls.rs`):
 //! Mozilla's public roots (compiled in), the authorities this computer trusts (its certificate
-//! store, unless `FIGCRAFT_NO_SYSTEM_ROOTS` is set) and any in the PEM file `FIGCRAFT_CA_FILE`
+//! store, unless `BORNITEUI_NO_SYSTEM_ROOTS` is set) and any in the PEM file `BORNITEUI_CA_FILE`
 //! names, so a model server behind a private or company authority works once that authority is
 //! installed or named. Certificates are always verified.
 
@@ -19,14 +19,14 @@ use ureq::tls::{Certificate, PemItem, RootCerts, TlsConfig};
 
 /// The variable naming a PEM file of extra certificate authorities to trust (the one live
 /// sessions read too).
-pub const CA_FILE: &str = "FIGCRAFT_CA_FILE";
+pub const CA_FILE: &str = "BORNITEUI_CA_FILE";
 
 /// The variable that, set, leaves the operating system's certificate store out.
-pub const NO_SYSTEM_ROOTS: &str = "FIGCRAFT_NO_SYSTEM_ROOTS";
+pub const NO_SYSTEM_ROOTS: &str = "BORNITEUI_NO_SYSTEM_ROOTS";
 
 pub struct Http {
     agent: ureq::Agent,
-    /// Why the authorities couldn't be set up (an unreadable `FIGCRAFT_CA_FILE`): every request
+    /// Why the authorities couldn't be set up (an unreadable `BORNITEUI_CA_FILE`): every request
     /// answers with it instead of quietly trusting less than asked.
     trust_error: Option<String>,
 }

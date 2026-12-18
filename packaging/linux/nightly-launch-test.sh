@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Both nightly launchers, in each form the formats install them.
 #
-# The plain nightly tar's `figcraft` is the canonical shared template
+# The plain nightly tar's `borniteui` is the canonical shared template
 # (packaging/linux/nightly-launch.sh, rendered from craft-common-actions's
 # scripts/nightly-launcher.sh.in): it starts `figcraft-bin` beside itself on the nightly-v1 profile
 # under the Nightly package identity and answers a version query with one plain `--version`.
@@ -15,7 +15,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
-mkdir -p "$work/bin" "$work/deb/usr/lib/figcraft-nightly" "$work/app" "$work/home with space"
+mkdir -p "$work/bin" "$work/deb/usr/lib/borniteui-nightly" "$work/app" "$work/home with space"
 
 recorder() {
   cat >"$1" <<'RECORDER'
@@ -32,9 +32,9 @@ install_package_launcher() {
 
 export HOME="$work/home with space"
 unset XDG_CONFIG_HOME XDG_DATA_HOME
-identity=ai.storyteller.figcraft.nightly
+identity=studio.norite.borniteui.nightly
 tar_profile="$HOME/.local/share/$identity"
-profile="$HOME/.local/share/figcraft-nightly/profile"
+profile="$HOME/.local/share/borniteui-nightly/profile"
 
 check() {
   local launcher="$1" want="$2"
@@ -46,8 +46,8 @@ check() {
 
 # ---- the plain nightly tar: the canonical template, the GUI beside it ----
 recorder "$work/bin/figcraft-bin"
-install -m755 "$HERE/nightly-launch.sh" "$work/bin/figcraft"
-tar="$work/bin/figcraft"
+install -m755 "$HERE/nightly-launch.sh" "$work/bin/borniteui"
+tar="$work/bin/borniteui"
 check "$tar" "$(printf 'CONFIG=\nDATA=\n<--launch-profile>\n<nightly-v1>\n<--profile-root>\n<%s>\n<-->\n<design with spaces.figcraft>\n<--other-name.figcraft>\n' \
   "$tar_profile")" 'design with spaces.figcraft' '--other-name.figcraft'
 check "$tar" "$(printf 'CONFIG=\nDATA=\n<--launch-profile>\n<nightly-v1>\n<--profile-root>\n<%s>\n<-->\n' "$tar_profile")"
@@ -78,27 +78,27 @@ mv "$work/moved-aside" "$work/bin/figcraft-bin"
 # ---- the distro formats: the package launcher, their own profile folder ----
 # deb/rpm: the wrapper at /usr/bin, the GUI under /usr/lib. The absolute path cannot resolve in a
 # test, so this form is checked by its text (and by the packaging tests that stage a package).
-install_package_launcher "$work/deb/figcraft-nightly" '/usr/lib/figcraft-nightly/figcraft'
-grep -Fxq 'real_bin=/usr/lib/figcraft-nightly/figcraft' "$work/deb/figcraft-nightly" \
+install_package_launcher "$work/deb/borniteui-nightly" '/usr/lib/borniteui-nightly/borniteui'
+grep -Fxq 'real_bin=/usr/lib/borniteui-nightly/borniteui' "$work/deb/borniteui-nightly" \
   || { echo "the package wrapper does not start the packaged GUI" >&2; exit 1; }
 # AppImage: the nightly entry runs the launcher, which starts the GUI in the AppDir's usr/bin.
 mkdir -p "$work/app/usr/bin"
-recorder "$work/app/usr/bin/figcraft"
-install_package_launcher "$work/app/figcraft-nightly" "\"$work/app/usr/bin/figcraft\""
-# A distro tree: bin/figcraft-nightly beside bin/figcraft-bin.
+recorder "$work/app/usr/bin/borniteui"
+install_package_launcher "$work/app/borniteui-nightly" "\"$work/app/usr/bin/borniteui\""
+# A distro tree: bin/borniteui-nightly beside bin/figcraft-bin.
 mkdir -p "$work/tree/bin"
 recorder "$work/tree/bin/figcraft-bin"
 # shellcheck disable=SC2016 # $(dirname "$0") stays literal in the launcher: it resolves at run time
-install_package_launcher "$work/tree/bin/figcraft-nightly" '"$(dirname "$0")/figcraft-bin"'
+install_package_launcher "$work/tree/bin/borniteui-nightly" '"$(dirname "$0")/figcraft-bin"'
 
-for launcher in "$work/tree/bin/figcraft-nightly" "$work/app/figcraft-nightly"; do
+for launcher in "$work/tree/bin/borniteui-nightly" "$work/app/borniteui-nightly"; do
   # A plain launch starts the nightly profile and passes the files after the delimiter.
   check "$launcher" "$(printf 'CONFIG=%s\nDATA=%s\n<--launch-profile>\n<nightly-v1>\n<--profile-root>\n<%s>\n<-->\n<design with spaces.figcraft>\n<--other-name.figcraft>\n' \
-    "$HOME/.config/figcraft-nightly" "$HOME/.local/share/figcraft-nightly" "$profile")" \
+    "$HOME/.config/borniteui-nightly" "$HOME/.local/share/borniteui-nightly" "$profile")" \
     'design with spaces.figcraft' '--other-name.figcraft'
   # A delimiter the caller already wrote is not doubled.
   check "$launcher" "$(printf 'CONFIG=%s\nDATA=%s\n<--launch-profile>\n<nightly-v1>\n<--profile-root>\n<%s>\n<-->\n<%s>\n' \
-    "$HOME/.config/figcraft-nightly" "$HOME/.local/share/figcraft-nightly" "$profile" 'a.figcraft')" \
+    "$HOME/.config/borniteui-nightly" "$HOME/.local/share/borniteui-nightly" "$profile" 'a.figcraft')" \
     -- 'a.figcraft'
   # The Launcher's own protocol passes through untouched, in either order, with no second pair and
   # without exporting this channel's folders over the root it named.
@@ -119,7 +119,7 @@ done
 stable_recorder="$work/bin/stable-bases"
 cat >"$stable_recorder" <<'RECORDER'
 #!/bin/sh
-printf 'STABLE_CONFIG=%s\nSTABLE_DATA=%s\n' "${FIGCRAFT_STABLE_XDG_CONFIG_HOME:-}" "${FIGCRAFT_STABLE_XDG_DATA_HOME:-}"
+printf 'STABLE_CONFIG=%s\nSTABLE_DATA=%s\n' "${BORNITEUI_STABLE_XDG_CONFIG_HOME:-}" "${BORNITEUI_STABLE_XDG_DATA_HOME:-}"
 RECORDER
 chmod 755 "$stable_recorder"
 install_package_launcher "$work/bin/stable-launch" "\"$stable_recorder\""

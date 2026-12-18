@@ -1,7 +1,7 @@
 //! Join codes over the network: a file shared on the local network joined by its code, and by
 //! its view-only code to look without editing and its comment code to comment without editing
 //! (engine sessions over loopback), what the browser's driver does with an online code, a server
-//! older than join codes, and the links that name a code. (A `figcraft-server` handing codes out
+//! older than join codes, and the links that name a code. (A `borniteui-server` handing codes out
 //! and resolving them is tested in its own crate, with the same link.)
 
 use std::net::{IpAddr, Ipv4Addr, SocketAddr, TcpListener};

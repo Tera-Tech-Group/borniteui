@@ -1,4 +1,4 @@
-# Hosting FigCraft for the web
+# Hosting BorniteUI for the web
 
 `figcraft-web-<version>.zip` (from the GitHub release, or `packaging/web/package.sh`) holds a
 static site in `figcraft-web-<version>/`:
@@ -41,14 +41,14 @@ computer's fonts after the browser asks for permission; each is read only when t
 ## Live sessions
 
 The web build can join a live session hosted by the desktop app (File ▸ Join live session…, then
-paste the invite link), join files on a `figcraft-server`, and publish files to one (Share ▸ Online with
+paste the invite link), join files on a `borniteui-server`, and publish files to one (Share ▸ Online with
 the server in Preferences, or Share ▸ Publish to server…); it can't host a session itself. Desktop-hosted sessions use plain `ws://`, which
 browsers block from a page served over `https://` except to the same computer. To join sessions on
 other machines, serve the site over `http://` on a trusted network (or use the desktop app);
 `wss://` comes with the standalone server.
 
-A site served beside its own `figcraft-server` can name it in `index.html`:
-`<meta name="figcraft-server" content="wss://figcraft.example.com/">` (a `ws://` or `wss://`
+A site served beside its own `borniteui-server` can name it in `index.html`:
+`<meta name="borniteui-server" content="wss://figcraft.example.com/">` (a `ws://` or `wss://`
 address without a query). The page then uses it as the server for online sharing, join codes and
 the server's team list (Home ▸ Online), without anyone setting it in Preferences.
 
@@ -73,7 +73,7 @@ The intermediate `dist/web` directory holds Trunk's uncompressed development sit
 
 All URLs in `index.html` are relative (`public_url = "./"` in `apps/figcraft-web/Trunk.toml`),
 so the site works at a domain root (`https://example.com/`), under a prefix
-(`https://example.com/tools/figcraft/`) and from a CDN bucket. The asset names carry a content
+(`https://example.com/tools/borniteui/`) and from a CDN bucket. The asset names carry a content
 hash, so they can be cached forever. Only `index.html` needs revalidation.
 
 ## Required server settings
@@ -86,7 +86,7 @@ hash, so they can be cached forever. Only `index.html` needs revalidation.
   `.js` files, and `no-cache` on `index.html`.
 - **HTTPS:** WebGPU (and the clipboard) only work in a secure context, which means `https://`
   or `http://localhost`. Over plain HTTP elsewhere, the app falls back to WebGL2.
-- **No special isolation headers:** FigCraft doesn't use `SharedArrayBuffer`, so it doesn't
+- **No special isolation headers:** BorniteUI doesn't use `SharedArrayBuffer`, so it doesn't
   need `Cross-Origin-Opener-Policy` or `Cross-Origin-Embedder-Policy`. If your site already sends
   COEP `require-corp`, also send `Cross-Origin-Resource-Policy: same-origin` (or `cross-origin`
   when the files live on a CDN) on the app's files.
@@ -94,7 +94,7 @@ hash, so they can be cached forever. Only `index.html` needs revalidation.
 nginx example:
 
 ```nginx
-location /figcraft/ {
+location /borniteui/ {
     types { application/octet-stream bin; text/javascript js; text/html html; }
     gzip on;
     gzip_types text/javascript;
@@ -117,7 +117,7 @@ then a set of prototype links.
   site, over HTTP(S), is fetched; the page's cookies go with the request, as for the page itself,
   and a redirect to another site is refused.
 - `start` (optional) is the id of the frame to start at, as Cmd/Ctrl+L in the presenter gives it
-  (`figcraft://present/<id>`); without it, or when the file has no such frame (the user is told),
+  (`borniteui://present/<id>`); without it, or when the file has no such frame (the user is told),
   the prototype starts at the first flow of the page the file opens on, else its first frame.
 - The presenter is view only: no Close (Escape and Cmd/Ctrl+W do nothing), no comments, no device
   or responsive choice. Scale, hotspot hints, Inspect, restart and stepping between frames stay.
@@ -132,7 +132,7 @@ The page at `embed` beside `index.html` (`https://example.com/app/embed`, served
 `index.html`) with `#join=<view link, escaped>` joins the file behind that view link at once and
 shows its canvas with no tabs, toolbar or panels; with `#play&join=…` (or `#play=<frame>&join=…`)
 it plays the file's prototype. Any link but a view link is left at once. This is what the embed
-codes of a `figcraft-server` point at, so serve the editor at that path too, and let other sites
+codes of a `borniteui-server` point at, so serve the editor at that path too, and let other sites
 frame that path only: send `Content-Security-Policy: frame-ancestors 'self'` (and
 `X-Frame-Options: SAMEORIGIN`) for every other page. See
 [`docs/server.md`](../../docs/server.md#embedding-a-file-in-another-page) and the Caddy example in
@@ -145,8 +145,8 @@ only pans and zooms: no context menu, shortcuts or menus.
 
 ```html
 <iframe
-  src="https://example.com/figcraft/"
-  title="FigCraft interface design tool"
+  src="https://example.com/borniteui/"
+  title="BorniteUI interface design tool"
   style="width: 100%; height: 720px; border: 0;"
   allow="fullscreen; clipboard-read; clipboard-write"
   allowfullscreen>
@@ -161,10 +161,10 @@ only pans and zooms: no context menu, shortcuts or menus.
 
 ## Host mode (`?host=parent`, or the page's own document)
 
-A page can embed FigCraft so that it hands files over instead of downloading them and reports
+A page can embed BorniteUI so that it hands files over instead of downloading them and reports
 unsaved changes. Two opt-in transports carry the same messages:
 
-- **`?host=parent`** on the iframe's URL (`https://example.com/figcraft/?host=parent`): a
+- **`?host=parent`** on the iframe's URL (`https://example.com/borniteui/?host=parent`): a
   **same-origin** framing page talks to the app over `postMessage`. Opened outside an iframe, the
   URL gives the normal app with downloads; with a parent on another origin there is no host mode
   either (messages to another origin are dropped silently, so saves would be lost while the
@@ -175,25 +175,25 @@ unsaved changes. Two opt-in transports carry the same messages:
 
 | Message | Direction | Fields |
 |---|---|---|
-| `figcraft:ready` | app → page | `version`, `appVersion`: the app is running and listening; send a file now |
-| `figcraft:open` | page → app | `name`, `bytes` (an `ArrayBuffer` or `Uint8Array`): open like File › Open (a payload over the browser open limit of 512 MB is refused; anything malformed is ignored) |
-| `figcraft:save` | app → page | `name`, `saveAs`, `bytes` (a transferred `ArrayBuffer`), and `id` for a document save to a page that confirms saves (below): every file the app would otherwise download. The page stores it and reports failures itself. `saveAs` says whether the file becomes the document's file: `false` after Save of the file the page sent, by the document it opened as, under its own name; `true` for File ▸ Save as… (Ctrl/Cmd+Shift+S), even when the suggested name matches the current file, or a Save of a document file (`.figcraft`, `.json`) the page does not yet own for that tab, after which the next Save carries that name with `false`; `false` for copies and exports that don't become the document (rendered images, SVG, PDF, `.fig` copies, the variables exports) |
-| `figcraft:saved` | page → app | `id`: the page stored the `figcraft:save` that carried this `id` (only with confirmed saves) |
-| `figcraft:dirty` | app → page | `dirty`: unsaved changes appeared or went away |
-| `figcraft:failed` | app → page | `error`, and `id` for a save the page didn't confirm in time: the app couldn't start (no WebGPU or WebGL2, for example), or that save counts as not stored |
-| `figcraft:publish` | page → app | `name` (optional): publish the open file to the server the page names in `<meta name="figcraft-server">` (below) |
-| `figcraft:published` | app → page | `file`, `name`, `edit`, `view` once the server has the file (its id, its name there, and the links to edit and to view it), or `error` |
+| `borniteui:ready` | app → page | `version`, `appVersion`: the app is running and listening; send a file now |
+| `borniteui:open` | page → app | `name`, `bytes` (an `ArrayBuffer` or `Uint8Array`): open like File › Open (a payload over the browser open limit of 512 MB is refused; anything malformed is ignored) |
+| `borniteui:save` | app → page | `name`, `saveAs`, `bytes` (a transferred `ArrayBuffer`), and `id` for a document save to a page that confirms saves (below): every file the app would otherwise download. The page stores it and reports failures itself. `saveAs` says whether the file becomes the document's file: `false` after Save of the file the page sent, by the document it opened as, under its own name; `true` for File ▸ Save as… (Ctrl/Cmd+Shift+S), even when the suggested name matches the current file, or a Save of a document file (`.figcraft`, `.json`) the page does not yet own for that tab, after which the next Save carries that name with `false`; `false` for copies and exports that don't become the document (rendered images, SVG, PDF, `.fig` copies, the variables exports) |
+| `borniteui:saved` | page → app | `id`: the page stored the `borniteui:save` that carried this `id` (only with confirmed saves) |
+| `borniteui:dirty` | app → page | `dirty`: unsaved changes appeared or went away |
+| `borniteui:failed` | app → page | `error`, and `id` for a save the page didn't confirm in time: the app couldn't start (no WebGPU or WebGL2, for example), or that save counts as not stored |
+| `borniteui:publish` | page → app | `name` (optional): publish the open file to the server the page names in `<meta name="borniteui-server">` (below) |
+| `borniteui:published` | app → page | `file`, `name`, `edit`, `view` once the server has the file (its id, its name there, and the links to edit and to view it), or `error` |
 
 Files reach the page through the app's download service, the path this web build saves by: Save As
 (and a Save of a document with no file yet), the `.fig` copy, the export panel and its dialog,
 Export frames as PDF, plugin output and the variables export (Variables panel ▸ Export…). In host
-mode each arrives as `figcraft:save` instead of a download. Only the document the page's file
+mode each arrives as `borniteui:save` instead of a download. Only the document the page's file
 opened as (or the one a Save As handed over) is saved under that file's name: a new file, or another
 document opened since, saves as a Save As under its own name. Even when that name is the page's
 file's name, it goes out as `saveAs: true`, a new file, never as a Save of the page's file.
 With `control` on as well (`window.figcraft`, see `docs/control-protocol.md`), a script's
-`figcraft.execute("file.save")` with no `path` saves a document the page opened as the user's Save
-does: `figcraft:save` under the page's file name, answered with the save's `name` and `saved`
+`borniteui.execute("file.save")` with no `path` saves a document the page opened as the user's Save
+does: `borniteui:save` under the page's file name, answered with the save's `name` and `saved`
 (`pending: true` while a confirmed save waits for the page), or an error when it wasn't handed over.
 Parameters `file.save` doesn't take are refused before anything is handed over.
 
@@ -208,15 +208,15 @@ must say so itself. A page that wants the app to wait opts in with `&save=manage
 `data-save="managed"` on the canvas in same-document mode). Then:
 
 - Each Save and Save As of the document carries an `id` (`save-1`, `save-2`, …, never reused on a
-  page). The document keeps its unsaved changes (`figcraft:dirty` stays `true`) until the page
-  answers `figcraft:saved` with that `id`. Edits made while the save was on its way stay unsaved
+  page). The document keeps its unsaved changes (`borniteui:dirty` stays `true`) until the page
+  answers `borniteui:saved` with that `id`. Edits made while the save was on its way stay unsaved
   after the answer: the document is saved as of the file the page stored.
 - A Save As (`saveAs: true`) becomes the document's file only once confirmed. If it fails, Save
   still targets the previous file, or requests a new file if the document had none.
-- One save waits at a time. A newer save replaces it, and a `figcraft:saved` for any other `id` (an
-  older save, a repeat) is ignored. A `figcraft:open` forgets the save still waiting: the user is told it wasn't saved, and the document it was for keeps its unsaved changes.
+- One save waits at a time. A newer save replaces it, and a `borniteui:saved` for any other `id` (an
+  older save, a repeat) is ignored. A `borniteui:open` forgets the save still waiting: the user is told it wasn't saved, and the document it was for keeps its unsaved changes.
 - A save the page doesn't confirm within 30 seconds counts as not stored: the user is told, and the
-  page gets `figcraft:failed` with that `id`.
+  page gets `borniteui:failed` with that `id`.
 - Copies and exports (images, SVG, PDF, `.fig` copies, the variables exports) carry no `id` and
   `saveAs: false`, and count as delivered once posted, as before.
 
@@ -225,27 +225,27 @@ one, a page that can't store a file leaves it unconfirmed and the save fails at 
 
 ### Publishing to the page's server
 
-A page served beside its own `figcraft-server` (named in `<meta name="figcraft-server">`, see Live
+A page served beside its own `borniteui-server` (named in `<meta name="borniteui-server">`, see Live
 sessions) can ask for the open file to be put on that server, so the team finds it there: send
-`figcraft:open`, then `figcraft:publish` (`{ name }`, or `{}` for the file's own name); a publish
+`borniteui:open`, then `borniteui:publish` (`{ name }`, or `{}` for the file's own name); a publish
 sent while that file is still opening waits for it.
 
 - The app opens File ▸ Publish to server… for the file in front, addressed to the page's server
   and with that name. **The user still presses Publish**: the page can't publish without them, as
   in the app. The dialog asks the server whether it is open to the public and shows its terms; a
   server that needs its key takes it only when the user types it into the address.
-- The page gets `figcraft:published` with `file`, `name`, `edit` and `view` once the server has the
+- The page gets `borniteui:published` with `file`, `name`, `edit` and `view` once the server has the
   file. A file put on an open server without the key also shows the user its owner token, once,
   as the dialog always does; the page never gets the token.
 - Otherwise it gets `{ error }`, and nothing was published to its server: `"cancelled"` when the
   user closed the dialog (or switched files) without publishing; the reason when the page names no
-  server, no file is open, another `figcraft:publish` still waits, the publish failed, or the
+  server, no file is open, another `borniteui:publish` still waits, the publish failed, or the
   user changed the address to another server (that file's links aren't sent to the page).
 - Only the server in the page's meta tag is ever used: a server or URL in the message is ignored.
 
 ### Same-document host mode
 
-The host application loads the wasm-bindgen module itself and gives FigCraft one of its own
+The host application loads the wasm-bindgen module itself and gives BorniteUI one of its own
 canvases, so there is no iframe and no `?host=parent`. It opts in with `data-host="page"` on that
 canvas — the exact value `page` — and the canvas keeps the id the app looks up
 (`id="figcraft_canvas"`):
@@ -255,15 +255,15 @@ canvas — the exact value `page` — and the canvas keeps the id the app looks 
 ```
 
 The page and the app then talk with DOM `CustomEvent`s on the canvas instead of `postMessage`. The
-app dispatches the same messages it would post to a parent — `figcraft:ready`, `figcraft:save`,
-`figcraft:dirty`, `figcraft:failed`, `figcraft:published` — with the message fields (without the
-type) as the event's `detail`, and it opens a document when the page dispatches a `figcraft:open`
-event with `detail: { name, bytes }` (and offers to publish it on `figcraft:publish` with
+app dispatches the same messages it would post to a parent — `borniteui:ready`, `borniteui:save`,
+`borniteui:dirty`, `borniteui:failed`, `borniteui:published` — with the message fields (without the
+type) as the event's `detail`, and it opens a document when the page dispatches a `borniteui:open`
+event with `detail: { name, bytes }` (and offers to publish it on `borniteui:publish` with
 `detail: { name }`). Events do not bubble, so listen on the canvas itself (two editors on
 one page can't hear each other).
 
 Use the two distinct hashed filenames and the module integrity value from the packaged
-`index.html`. Add the listeners before `init`: the app announces itself with `figcraft:ready` while `init` is
+`index.html`. Add the listeners before `init`: the app announces itself with `borniteui:ready` while `init` is
 still running, and a file sent in reply would otherwise be missed.
 
 ```js
@@ -271,25 +271,25 @@ import init from "./figcraft-web-<hash>.js"; // the wasm-bindgen glue shipped wi
 
 const canvas = document.getElementById("figcraft_canvas");
 
-canvas.addEventListener("figcraft:ready", async () => {
+canvas.addEventListener("borniteui:ready", async () => {
   // The app is listening; hand it a document now, if you have one.
   const bytes = await documentBytes(); // an ArrayBuffer or Uint8Array
-  canvas.dispatchEvent(new CustomEvent("figcraft:open", {
+  canvas.dispatchEvent(new CustomEvent("borniteui:open", {
     detail: { name: "Poster.figcraft", bytes },
   }));
 });
 
-// Every file FigCraft would otherwise download arrives here.
-canvas.addEventListener("figcraft:save", (event) => {
+// Every file BorniteUI would otherwise download arrives here.
+canvas.addEventListener("borniteui:save", (event) => {
   const { name, saveAs, bytes } = event.detail; // bytes is an ArrayBuffer
   // Store the file under `name`; `saveAs` says whether it becomes the document's file.
   // Report your own errors.
   storeFile(name, bytes, saveAs);
 });
-canvas.addEventListener("figcraft:dirty", (event) => {
+canvas.addEventListener("borniteui:dirty", (event) => {
   unsaved = event.detail.dirty; // warn before leaving, as you like
 });
-canvas.addEventListener("figcraft:failed", (event) => {
+canvas.addEventListener("borniteui:failed", (event) => {
   showError(event.detail.error); // the app couldn't start
 });
 
@@ -298,7 +298,7 @@ const stream = packed.body.pipeThrough(new DecompressionStream("gzip"));
 await init({ module_or_path: new Response(stream, { headers: { "Content-Type": "application/wasm" } }) });
 ```
 
-- Saves are not downloads in this mode: the `bytes` in `figcraft:save` hold the file, and the host
+- Saves are not downloads in this mode: the `bytes` in `borniteui:save` hold the file, and the host
   decides where it goes.
 - `?author=` on the page's URL still names the user for comments and board notes.
 - An unframed page that uses `?host=parent` keeps the normal app with downloads.
@@ -306,17 +306,17 @@ await init({ module_or_path: new Response(stream, { headers: { "Content-Type": "
   present it takes precedence, so a same-origin framed page uses the parent bridge, while an
   unframed or cross-origin page gets no bridge and keeps normal downloads.
 
-The messages and both transports are the shared contract of [`craft-web-host`](https://github.com/storytold/craft-libs/tree/main/crates/web-host) (storytold/craft-libs#420), the same for every Craft app: its README lists every message, including `saved`, with the compatibility notes. In `figcraft:ready`, `version` is the contract's (`"1"`) and `appVersion` is this app's release. FigCraft reads bytes, so a host sends `bytes`, not a `File`. `figcraft:publish` and `figcraft:published` are FigCraft's own (the contract has no message for a server): they travel the same way, with the same checks.
+The messages and both transports are the shared contract of [`craft-web-host`](https://github.com/storytold/craft-libs/tree/main/crates/web-host) (storytold/craft-libs#420), the same for every Craft app: its README lists every message, including `saved`, with the compatibility notes. In `borniteui:ready`, `version` is the contract's (`"1"`) and `appVersion` is this app's release. BorniteUI reads bytes, so a host sends `bytes`, not a `File`. `borniteui:publish` and `borniteui:published` are BorniteUI's own (the contract has no message for a server): they travel the same way, with the same checks.
 
 ### Trust and limits
 
-- **Who is trusted.** In page host mode the page and FigCraft share one document, so any script on the page can drive the app: open files in it, receive what it saves and offer to publish the open file to the page's server (the user still confirms). Use this mode only for a page you control. The iframe mode (`?host=parent`) answers only the parent window, on the page's own origin.
+- **Who is trusted.** In page host mode the page and BorniteUI share one document, so any script on the page can drive the app: open files in it, receive what it saves and offer to publish the open file to the page's server (the user still confirms). Use this mode only for a page you control. The iframe mode (`?host=parent`) answers only the parent window, on the page's own origin.
 - **Files from the host are untrusted input.** An opened file goes through the same reading as one picked with File ▸ Open or dropped on the window, with the same format limits; before it is copied into the app's memory, its size is checked against the host open limit (512 MB) and a larger file is refused, and a name is cut to 255 characters.
-- **The event and message names are the interface.** `figcraft:ready`, `figcraft:open`, `figcraft:save`, `figcraft:saved`, `figcraft:dirty`, `figcraft:failed`, `figcraft:publish` and `figcraft:published`, and the fields they carry (the same as the `?host=parent` messages), stay stable; changing one is a breaking change.
+- **The event and message names are the interface.** `borniteui:ready`, `borniteui:open`, `borniteui:save`, `borniteui:saved`, `borniteui:dirty`, `borniteui:failed`, `borniteui:publish` and `borniteui:published`, and the fields they carry (the same as the `?host=parent` messages), stay stable; changing one is a breaking change.
 
 ## Renderer selection and fallback flags
 
-FigCraft renders with wgpu. It uses **WebGPU** when the browser has it and falls back to
+BorniteUI renders with wgpu. It uses **WebGPU** when the browser has it and falls back to
 **WebGL2** on its own. A URL query flag overrides this, and it works on the iframe `src` too:
 
 | Flag | Effect |
@@ -324,7 +324,7 @@ FigCraft renders with wgpu. It uses **WebGPU** when the browser has it and falls
 | *(none)* | WebGPU if available, otherwise WebGL2 |
 | `?webgl` | Force the WebGL2 backend (useful when a WebGPU driver misbehaves, and in headless browsers) |
 
-For example: `<iframe src="https://example.com/figcraft/?webgl" ...>`.
+For example: `<iframe src="https://example.com/borniteui/?webgl" ...>`.
 
 A browser with neither WebGPU nor WebGL2 gets a message in place of the app.
 

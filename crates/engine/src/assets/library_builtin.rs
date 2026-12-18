@@ -19,7 +19,7 @@ struct Shipped {
     file: &'static [u8],
 }
 
-/// The UI kit: made in FigCraft from `assets/libraries/ui-kit.json` (see its README).
+/// The UI kit: made in BorniteUI from `assets/libraries/ui-kit.json` (see its README).
 const SHIPPED: [Shipped; 1] =
     [Shipped { path: "builtin:ui-kit", id: "figcraft-ui-kit", file: include_bytes!("../../../../assets/libraries/ui-kit.figcraft") }];
 
@@ -73,6 +73,6 @@ pub(crate) fn load(path: &str) -> crate::Result<Arc<PublishedLibrary>> {
     match get(path) {
         Some(Ok(lib)) => Ok(lib.clone()),
         Some(Err(e)) => Err(crate::EngineError::Other(format!("the built-in library can't be read ({e})"))),
-        None => Err(crate::EngineError::Other(format!("{path}: this version of FigCraft has no such built-in library"))),
+        None => Err(crate::EngineError::Other(format!("{path}: this version of BorniteUI has no such built-in library"))),
     }
 }

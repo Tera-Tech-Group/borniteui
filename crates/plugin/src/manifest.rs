@@ -28,7 +28,7 @@ pub const MAX_REQUEST_BODY: usize = 1 << 20;
 pub const MAX_REQUEST_HEADERS: usize = 16;
 const MAX_HEADER_NAME: usize = 64;
 const MAX_HEADER_VALUE: usize = 1024;
-/// Headers FigCraft sets itself, or that carry credentials or frame or route the request (any
+/// Headers BorniteUI sets itself, or that carry credentials or frame or route the request (any
 /// `proxy-*` and `sec-*` too): a plugin can't set them.
 const REFUSED_HEADERS: [&str; 13] = [
     "host",
@@ -151,10 +151,10 @@ pub struct Permissions {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub libraries: Vec<String>,
     /// API 9: the web hosts the plugin may read from with `http_request` (HTTPS only, through
-    /// FigCraft), and from API 12 send data to. Without it, a plugin reaches no network.
+    /// BorniteUI), and from API 12 send data to. Without it, a plugin reaches no network.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub network: Option<Network>,
-    /// API 11: team libraries on a `figcraft-server` the plugin may enable with `library.add`, each
+    /// API 11: team libraries on a `borniteui-server` the plugin may enable with `library.add`, each
     /// a share link of the library's file or a server's address alone (any library there). The
     /// engine reads what they name ([`Manifest::parse`] only checks their form); the user approves
     /// them when the plugin is imported. Enabling them needs `write` access; checking them for
@@ -189,7 +189,7 @@ impl Network {
     /// Why a `method` request to `url` with `headers` and `body` isn't one this permission admits,
     /// if it isn't: one of its methods; HTTPS to one of the hosts exactly, on the default port,
     /// without user info; a body only with a method that sends data, of [`MAX_REQUEST_BODY`] at
-    /// most; and [`MAX_REQUEST_HEADERS`] headers at most, none that FigCraft sets itself or that
+    /// most; and [`MAX_REQUEST_HEADERS`] headers at most, none that BorniteUI sets itself or that
     /// carry credentials or frame or route the request.
     pub fn refusal(&self, method: &str, url: &str, headers: &[(String, String)], body: &[u8]) -> Option<String> {
         if !self.methods.iter().any(|m| m == method) {
@@ -607,7 +607,7 @@ impl Manifest {
         self.author = clean("author", &self.author, MAX_NAME)?;
         check_main(&self.main)?;
         if self.api == 0 || self.api > API_VERSION {
-            return Err(format!("plugin API {} isn't supported (this FigCraft runs API {API_VERSION})", self.api));
+            return Err(format!("plugin API {} isn't supported (this BorniteUI runs API {API_VERSION})", self.api));
         }
         if self.permissions.commands.len() > MAX_ALLOW {
             return Err(format!("more than {MAX_ALLOW} entries in `permissions.commands`"));
@@ -678,13 +678,13 @@ impl Manifest {
     }
 }
 
-/// A panel a plugin shows while it runs (ABI v2): a title and controls drawn with FigCraft's own
+/// A panel a plugin shows while it runs (ABI v2): a title and controls drawn with BorniteUI's own
 /// widgets. Fields hold values; a button press or a changed value calls the plugin back.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Panel {
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub title: String,
-    /// Where it shows; an older FigCraft ignores it and floats the panel.
+    /// Where it shows; an older BorniteUI ignores it and floats the panel.
     #[serde(default)]
     pub placement: Placement,
     #[serde(default)]

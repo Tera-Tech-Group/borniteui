@@ -25,7 +25,7 @@
 //! Direct3D 12 took the first `dxcompiler.dll` on the search path, another program's, and failed
 //! on the missing `dxil.dll` beside it; Metal's Intel compiler aborts on them on older Macs. So
 //! Direct3D 12 compiles with FXC, which is part of Windows, and the validation shaders are left
-//! out: FigCraft draws nothing indirectly, so they would check nothing.
+//! out: BorniteUI draws nothing indirectly, so they would check nothing.
 //!
 //! Direct3D 12 presents through a composition visual rather than a swap chain on the window
 //! itself (#1915, #2339). The window draws its own frame, and while it is not maximized the system
@@ -76,10 +76,10 @@ use eframe::egui_wgpu::{WgpuConfiguration, WgpuSetup};
 use eframe::wgpu::{self, AdapterInfo, Backends, DeviceType, Dx12Compiler, Dx12SwapchainKind, InstanceFlags, Limits, PowerPreference};
 
 /// Which of the [`attempts`] this start is: set by the app itself when it starts again.
-pub const ATTEMPT_ENV: &str = "FIGCRAFT_GRAPHICS_ATTEMPT";
+pub const ATTEMPT_ENV: &str = "BORNITEUI_GRAPHICS_ATTEMPT";
 
 /// Set by the app when it starts again because Direct3D 12 drew on WARP (see the module docs).
-pub const WARP_ENV: &str = "FIGCRAFT_GRAPHICS_WARP";
+pub const WARP_ENV: &str = "BORNITEUI_GRAPHICS_WARP";
 
 /// Frames drawn before a failure below which the window was still starting up: the second frame
 /// begins once the first was presented.

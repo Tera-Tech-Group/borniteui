@@ -35,7 +35,7 @@ pub mod agent;
 
 /// In the browser: what joining needs (a page can't host, and https pages can't reach `ws://`).
 const BROWSER_NOTE: &str = tr_noop(
-    "In the browser you can join sessions the desktop app hosts and files on a FigCraft server. A page opened over https reaches other computers only through wss:// links (a server behind TLS).",
+    "In the browser you can join sessions the desktop app hosts and files on a BorniteUI server. A page opened over https reaches other computers only through wss:// links (a server behind TLS).",
 );
 
 /// How undo works in a session (per person).
@@ -58,7 +58,7 @@ const EXPIRIES: [(u64, &str); 4] = [(0, tr_noop("Never")), (1, tr_noop("1 day"))
 
 /// What a published file's links are.
 const PUBLISHED_NOTE: &str = tr_noop(
-    "Anyone with the edit link can change the file; the view link only lets people look. The links carry their secrets: share them like passwords. `figcraft-server links` makes more and revokes them.",
+    "Anyone with the edit link can change the file; the view link only lets people look. The links carry their secrets: share them like passwords. `borniteui-server links` makes more and revokes them.",
 );
 
 /// What the owner token is for (shown once, when a file is published without the server key).
@@ -209,7 +209,7 @@ pub fn avatar(painter: &egui::Painter, center: Pos2, r: f32, name: &str, fill: C
     painter.text(center, Align2::CENTER_CENTER, initials(name), semibold(r * 0.8), text_on(fill));
 }
 
-/// FigCraft's remote pointer: a notched dart pointing up-left from `tip`, filled with the
+/// BorniteUI's remote pointer: a notched dart pointing up-left from `tip`, filled with the
 /// person's colour and edged in white so it shows on any canvas.
 pub fn pointer(painter: &egui::Painter, tip: Pos2, fill: Color32) {
     let at = |x: f32, y: f32| tip + vec2(x, y);
@@ -419,7 +419,7 @@ fn hands(hands: &Hands, tips: &BTreeMap<u32, (Pos2, Color32)>, painter: &egui::P
     }
 }
 
-/// A raised hand drawn for FigCraft: an open palm with four fingers and a thumb in a person's
+/// A raised hand drawn for BorniteUI: an open palm with four fingers and a thumb in a person's
 /// colour on a white disc, `scale` times its size, `alpha` opaque.
 fn paint_hand(painter: &egui::Painter, center: Pos2, scale: f32, fill: Color32, alpha: f32) {
     let (fill, white) = (fill.gamma_multiply(alpha), Color32::WHITE.gamma_multiply(alpha));
@@ -1342,7 +1342,7 @@ fn share_ui(app: &mut FigApp, ui: &mut Ui, t: &Tokens, share: &Share) {
                     app.clipboard_set_text(&code);
                     app.toast(tr("Join code copied"));
                 }
-                if widgets::button(ui, tr("Copy link"), false, true).on_hover_text(tr("An invite link that opens FigCraft and joins")).clicked() {
+                if widgets::button(ui, tr("Copy link"), false, true).on_hover_text(tr("An invite link that opens BorniteUI and joins")).clicked() {
                     app.clipboard_set_text(&link);
                     app.toast(tr("Invite link copied"));
                 }
@@ -1691,7 +1691,7 @@ pub fn publish_dialog(app: &mut FigApp, ctx: &egui::Context) {
         ui.set_width(380.0);
         widgets::label(
             ui,
-            tr("Uploads this file to a FigCraft server and keeps this tab in sync with it. You get a link to edit and a link to view."),
+            tr("Uploads this file to a BorniteUI server and keeps this tab in sync with it. You get a link to edit and a link to view."),
             t.text,
         );
         widgets::label(ui, tr("Server address"), t.text_secondary);
@@ -1721,12 +1721,12 @@ pub fn publish_dialog(app: &mut FigApp, ctx: &egui::Context) {
             }
             Some(_) => widgets::label(
                 ui,
-                tr("This server needs its key: add ?key=… to the address (`figcraft-server key` prints it on the server's machine)."),
+                tr("This server needs its key: add ?key=… to the address (`borniteui-server key` prints it on the server's machine)."),
                 t.danger,
             ),
             None => widgets::label(
                 ui,
-                tr("Give the address of a server open to the public, or a server's address with its key (`figcraft-server key` prints it)."),
+                tr("Give the address of a server open to the public, or a server's address with its key (`borniteui-server key` prints it)."),
                 t.text_secondary,
             ),
         }

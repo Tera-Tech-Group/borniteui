@@ -44,7 +44,7 @@
 
   window.addEventListener('message', event => {
     if (!frames || event.source !== iframe.contentWindow || event.origin !== origin ||
-        event.data?.type !== 'figcraft:prototype-frame-change') return;
+        event.data?.type !== 'borniteui:prototype-frame-change') return;
     const id = event.data.frameId;
     const step = frames.length;
     if (typeof id !== 'string' || !/^\d+$/.test(id) ||
@@ -59,7 +59,7 @@
     }
     const command = commands[step];
     waitFor(command + ' to change the frame');
-    iframe.contentWindow.postMessage({ type: 'figcraft:prototype-' + command }, origin);
+    iframe.contentWindow.postMessage({ type: 'borniteui:prototype-' + command }, origin);
   });
 </script>
 </html>

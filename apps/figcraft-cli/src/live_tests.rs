@@ -8,7 +8,7 @@ use craft_control::agents::Connection;
 use serde_json::json;
 
 fn folder(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("figcraft-cli-live-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("borniteui-cli-live-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir
@@ -18,7 +18,7 @@ fn folder(name: &str) -> PathBuf {
 const TOKEN: &str = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 const OTHER: &str = "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210";
 
-/// A FigCraft window's agents channel: a connection signs in with `token` (the framework's
+/// A BorniteUI window's agents channel: a connection signs in with `token` (the framework's
 /// handshake, as the app's `AgentLink` server takes it), then every request is answered with
 /// `{"from": "window", "method": …}`, while the roots the request carries hold `folder`, which the
 /// window confines its requests to, as the app's forwarder checks them; otherwise with its refusal.
@@ -101,7 +101,7 @@ fn publish(dir: &Path, port: u16, token: &str) {
         use std::os::unix::fs::PermissionsExt;
         std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o600)).unwrap();
     }
-    agents::write_connection(dir, &Connection::new(port, file, "FigCraft")).unwrap();
+    agents::write_connection(dir, &Connection::new(port, file, "BorniteUI")).unwrap();
 }
 
 /// Options confined to `dir`.
@@ -153,7 +153,7 @@ fn a_window_with_folders_outside_the_roots_gets_no_call() {
     };
     for window in [&outside, &dir] {
         let error = backend(window).call("document.inspect", json!({})).unwrap_err();
-        assert!(error.contains("outside the folders `figcraft-cli mcp` was given"), "{error}");
+        assert!(error.contains("outside the folders `borniteui-cli mcp` was given"), "{error}");
     }
     let reply = backend(&inside).call("document.inspect", json!({})).unwrap();
     assert_eq!(reply, json!({"from": "window", "method": "document.inspect"}));
@@ -161,21 +161,21 @@ fn a_window_with_folders_outside_the_roots_gets_no_call() {
 }
 
 // A window from before the roots check would run a call's wrapped parameters as they are and keep
-// nothing inside the roots: it gets no call, and the call says to update FigCraft.
+// nothing inside the roots: it gets no call, and the call says to update BorniteUI.
 #[test]
 fn a_window_that_doesnt_check_the_roots_gets_no_call() {
     let dir = folder("older");
     let ran = Arc::new(Mutex::new(Vec::new()));
     publish(&dir, window_of(TOKEN, &dir, Probe::Unknown, ran.clone()), TOKEN);
     let error = LiveBackend::new(options(&dir, true)).call("document.inspect", json!({})).unwrap_err();
-    assert!(error.contains("older than figcraft-cli"), "{error}");
+    assert!(error.contains("older than borniteui-cli"), "{error}");
     assert!(ran.lock().unwrap().is_empty(), "the window ran {:?}", ran.lock().unwrap());
 
     // A window that drops the connection is not called older: the call says it was lost.
     publish(&dir, window_of(TOKEN, &dir, Probe::HangsUp, ran.clone()), TOKEN);
     let error = LiveBackend::new(options(&dir, true)).call("document.inspect", json!({})).unwrap_err();
     assert!(!error.contains("older than"), "{error}");
-    assert!(error.contains("can't reach the FigCraft window"), "{error}");
+    assert!(error.contains("can't reach the BorniteUI window"), "{error}");
     assert!(ran.lock().unwrap().is_empty(), "the window ran {:?}", ran.lock().unwrap());
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -209,7 +209,7 @@ fn agent_folders_answers_for_the_route_the_call_takes() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-// What a call does while agents may use FigCraft but it is closed comes from the app's saved
+// What a call does while agents may use BorniteUI but it is closed comes from the app's saved
 // preferences (Preferences › AI agents), unless `--when-closed` says otherwise.
 #[test]
 fn the_closed_app_choice_comes_from_the_saved_preferences() {
@@ -223,7 +223,7 @@ fn the_closed_app_choice_comes_from_the_saved_preferences() {
     saved("error");
     let mut backend = LiveBackend::new(options(&dir, true));
     let error = backend.call("engine.commands", json!({})).unwrap_err();
-    assert!(error.contains("FigCraft"), "says the app isn't open: {error}");
+    assert!(error.contains("BorniteUI"), "says the app isn't open: {error}");
 
     // Set to headless: a session without a window in the agent folders Preferences name.
     // (The command's own folders would win: none given.)

@@ -6,7 +6,7 @@ dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd -P)
 readonly dir
 target="$dir/figcraft-bin"
 readonly target
-profile_root="${XDG_DATA_HOME:-$HOME/.local/share}/ai.storyteller.figcraft.nightly"
+profile_root="${XDG_DATA_HOME:-$HOME/.local/share}/studio.norite.borniteui.nightly"
 readonly profile_root
 case "${1-}" in
   # The ArtCraft Launcher passes its own profile and per-install root; the app validates the pair.

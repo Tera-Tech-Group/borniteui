@@ -243,7 +243,7 @@ fn image(cx: &mut Ctx, p: &Value) -> ImagePaint {
         None
     };
     if has_filters && !supported && cx.fig_sources.is_some() && rendition.is_none() {
-        cx.warn("image filters use FigCraft's approximate renderer");
+        cx.warn("image filters use BorniteUI's approximate renderer");
     }
     ImagePaint {
         image,
@@ -448,7 +448,7 @@ pub(super) fn stroke_props(v: &Value, sp: &mut StrokeProps) {
     }
 }
 
-/// `[tl, tr, br, bl]` radii, smoothing and (FigCraft's own `cornerStyle`, which `.sketch` import
+/// `[tl, tr, br, bl]` radii, smoothing and (BorniteUI's own `cornerStyle`, which `.sketch` import
 /// writes) the corner style, when the node sets them.
 pub(super) fn corners(v: &Value, c: &mut figcraft_doc::Corners) {
     if let Some(r) = len(v, "cornerRadius") {

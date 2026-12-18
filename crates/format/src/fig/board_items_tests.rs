@@ -93,7 +93,7 @@ fn texts(doc: &Document, id: NodeId) -> Vec<String> {
 }
 
 /// A code block keeps its code, place and width, and its language picks the highlighting; it
-/// takes FigCraft's own panel.
+/// takes BorniteUI's own panel.
 #[test]
 fn a_jam_code_block_is_a_native_code_block_in_its_language() {
     let (doc, warnings) = jam(vec![code_block(20, "def f():\n    return 1", Some("PYTHON"))]);
@@ -108,7 +108,7 @@ fn a_jam_code_block_is_a_native_code_block_in_its_language() {
     assert!(!warnings.iter().any(|w| w.contains("code block")), "{warnings:?}");
 }
 
-/// A block without a saved language is in the default one; a language FigCraft doesn't colour is
+/// A block without a saved language is in the default one; a language BorniteUI doesn't colour is
 /// plain text, with a note.
 #[test]
 fn a_code_block_language_falls_back_to_typescript_or_plain_text() {
@@ -120,8 +120,8 @@ fn a_code_block_language_falls_back_to_typescript_or_plain_text() {
     assert!(warnings.iter().any(|w| w.contains("show as plain text")), "{warnings:?}");
 }
 
-/// A stamp is FigCraft's stamp of that name, at its saved size and place, stuck to what is under
-/// its middle; one FigCraft has no stamp for keeps its layers, with a note.
+/// A stamp is BorniteUI's stamp of that name, at its saved size and place, stuck to what is under
+/// its middle; one BorniteUI has no stamp for keeps its layers, with a note.
 #[test]
 fn a_jam_stamp_is_stuck_to_the_object_under_it() {
     let (doc, warnings) =
@@ -132,10 +132,10 @@ fn a_jam_stamp_is_stuck_to_the_object_under_it() {
     assert_eq!((heart.width, heart.height), (40.0, 40.0));
     assert_eq!(heart.transform.translation(), figcraft_doc::geom::Vec2::new(200.0, 250.0));
     assert_eq!(heart.fills[0].solid_color(), Some(Stamp::Heart.color()));
-    assert_eq!(heart.children.len(), Stamp::Heart.mark().len(), "FigCraft's mark");
+    assert_eq!(heart.children.len(), Stamp::Heart.mark().len(), "BorniteUI's mark");
     assert!(matches!(named(&doc, "Thumbs up").board, Some(BoardItem::Stamp { stamp: Stamp::ThumbsUp, on: None, .. })), "on nothing");
     assert!(named(&doc, "Party").board.is_none());
-    assert!(warnings.iter().any(|w| w.contains("stamps FigCraft has no stamp for")), "{warnings:?}");
+    assert!(warnings.iter().any(|w| w.contains("stamps BorniteUI has no stamp for")), "{warnings:?}");
 }
 
 /// A table is a native table: rows of cells keeping their text, colour and the grid's sizes, a
@@ -158,7 +158,7 @@ fn a_jam_table_is_a_native_table_of_rows_and_cells() {
     assert!(!warnings.iter().any(|w| w.contains("table")), "{warnings:?}");
 }
 
-/// A table FigCraft can't hold (merged cells, a cell missing from the grid) keeps its cells as
+/// A table BorniteUI can't hold (merged cells, a cell missing from the grid) keeps its cells as
 /// they were, with a note.
 #[test]
 fn a_table_with_merged_or_missing_cells_keeps_its_cells() {

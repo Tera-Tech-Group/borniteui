@@ -28,7 +28,7 @@ pub(crate) fn retained_main(doc: &Document, source: &figcraft_doc::Node) -> Opti
         .map(|n| n.id)
 }
 
-/// Earlier FigCraft versions retained the scoped identities but missed native componentKey.
+/// Earlier BorniteUI versions retained the scoped identities but missed native componentKey.
 /// A later copy of the same source definition can safely teach its published identity.
 fn remember_published_keys(doc: &mut Document, src: &Document) {
     let keys: BTreeMap<_, _> = src
@@ -89,7 +89,7 @@ fn recover_nested_mains(
 
 /// Source definitions exist only in this paste's temporary document. Install their trees on an
 /// editable page and extend the same remap as the visible layers. Library copies from another
-/// native FigCraft file follow their own library import rules.
+/// native BorniteUI file follow their own library import rules.
 pub(crate) fn retain_design_mains(doc: &mut Document, src: &Document, pasted: &mut BTreeMap<NodeId, NodeId>) -> Result<()> {
     remember_published_keys(doc, src);
     let mut needed = BTreeSet::new();

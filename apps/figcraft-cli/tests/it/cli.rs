@@ -4,16 +4,16 @@ use std::io::Write;
 use std::process::{Command, Stdio};
 
 fn bin() -> Command {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_figcraft-cli"));
+    let mut command = Command::new(env!("CARGO_BIN_EXE_borniteui-cli"));
     // The ArtCraft Launcher's agents switch on this machine must not change what `mcp` does here,
-    // nor agents allowed in this machine's FigCraft settings (set but empty: no settings folder).
+    // nor agents allowed in this machine's BorniteUI settings (set but empty: no settings folder).
     command.env("CRAFT_FLAGS", "-AI-MCP");
-    command.env("FIGCRAFT_CONFIG_DIR", "");
+    command.env("BORNITEUI_CONFIG_DIR", "");
     command
 }
 
 fn tmp(name: &str) -> std::path::PathBuf {
-    let d = std::env::temp_dir().join(format!("figcraft-cli-test-{}-{name}", std::process::id()));
+    let d = std::env::temp_dir().join(format!("borniteui-cli-test-{}-{name}", std::process::id()));
     std::fs::create_dir_all(&d).unwrap();
     d
 }
@@ -109,7 +109,7 @@ fn bad_arguments_exit_2_without_panicking() {
         let out = bin().args(args).output().unwrap();
         assert_eq!(out.status.code(), Some(2), "{args:?}: {}", String::from_utf8_lossy(&out.stderr));
         let err = String::from_utf8_lossy(&out.stderr);
-        assert!(err.contains("Usage: figcraft-cli") || err.contains("try '--help'"), "{args:?}: {err}");
+        assert!(err.contains("Usage: borniteui-cli") || err.contains("try '--help'"), "{args:?}: {err}");
         assert!(!err.contains("panicked"));
     }
     let out = bin().args(["info", "/no/such/file.figcraft"]).output().unwrap();
@@ -157,7 +157,7 @@ fn help_after_a_subcommand_prints_the_usage() {
         let out = bin().args(args).stdin(Stdio::null()).output().unwrap();
         assert_eq!(out.status.code(), Some(0), "{args:?}: {}", String::from_utf8_lossy(&out.stderr));
         let text = String::from_utf8_lossy(&out.stdout);
-        assert!(text.contains("Usage: figcraft-cli"), "{args:?}: {text}");
+        assert!(text.contains("Usage: borniteui-cli"), "{args:?}: {text}");
         assert!(out.stderr.is_empty(), "{args:?}: nothing on stderr, got {}", String::from_utf8_lossy(&out.stderr));
     }
     // A value that happens to be `--help` is still a value, not a request for help.
@@ -309,7 +309,7 @@ fn mcp_over_stdio() {
     let _ = std::fs::remove_dir_all(d);
 }
 
-// Without the suite's AI-MCP flag, agents turned on in FigCraft's Preferences › AI agents let
+// Without the suite's AI-MCP flag, agents turned on in BorniteUI's Preferences › AI agents let
 // `mcp` serve the open window's route, which finds the window through its connection file, instead
 // of a headless session; either way it needs both roots (rule 18).
 #[test]
@@ -322,7 +322,7 @@ fn mcp_takes_the_window_route_once_agents_are_allowed_in_the_app() {
     let (read, write) = (d.join("in"), d.join("out"));
     let serve = |d: &std::path::Path, roots: bool| {
         let mut command = bin();
-        command.env("FIGCRAFT_CONFIG_DIR", d).args(["mcp", "--when-closed", "error"]);
+        command.env("BORNITEUI_CONFIG_DIR", d).args(["mcp", "--when-closed", "error"]);
         if roots {
             command.arg("--automation-read-root").arg(&read).arg("--automation-write-root").arg(&write);
         }
@@ -342,7 +342,7 @@ fn mcp_takes_the_window_route_once_agents_are_allowed_in_the_app() {
     let window_route = |out: &std::process::Output| {
         let stderr = String::from_utf8_lossy(&out.stderr).into_owned();
         assert!(out.status.success(), "{stderr}");
-        stderr.contains("open FigCraft window")
+        stderr.contains("open BorniteUI window")
     };
     assert!(!window_route(&serve(&d, true)), "nothing allowed: a headless session");
     std::fs::write(d.join("state.json"), r#"{"prefs":{"agents":{"controlPort":7979}}}"#).unwrap();

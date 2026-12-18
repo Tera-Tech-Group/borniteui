@@ -151,7 +151,7 @@ impl std::fmt::Debug for Face {
 
 impl Face {
     /// The tracking the font's `trak` table gives text of `size` (pixels per glyph; 0 without a
-    /// table): Apple's platform text engine adds it on its own, FigCraft's doesn't.
+    /// table): Apple's platform text engine adds it on its own, BorniteUI's doesn't.
     pub fn tracking(&self, size: f64) -> f64 {
         let (Some(first), Some(last)) = (self.track.first(), self.track.last()) else { return 0.0 };
         if !size.is_finite() || self.upem <= 0.0 {
@@ -705,7 +705,7 @@ pub struct FontDb {
 /// The environment variable that sets stand-ins for missing families, read once when the font
 /// database starts: `Missing Family=Installed A,Installed B;Other=Installed C` (each missing family
 /// with the installed families to draw it with, best first).
-pub const STAND_INS_ENV: &str = "FIGCRAFT_FONT_STAND_INS";
+pub const STAND_INS_ENV: &str = "BORNITEUI_FONT_STAND_INS";
 /// The most missing families given stand-ins.
 pub const MAX_STAND_INS: usize = 256;
 /// The most families one missing family names to draw with.
@@ -2011,7 +2011,7 @@ pub fn family_style_weights(family: &str) -> Vec<(String, u16)> {
 }
 
 /// Scan system fonts into the global db (desktop; a no-op on the web, or with
-/// `FIGCRAFT_NO_SYSTEM_FONTS` set). Runs once per process: a concurrent caller waits for that scan.
+/// `BORNITEUI_NO_SYSTEM_FONTS` set). Runs once per process: a concurrent caller waits for that scan.
 /// The directory walk runs without holding the database lock; results are merged in one short write.
 pub fn scan_system_fonts() {
     SCANNED.get_or_init(|| {
@@ -2031,7 +2031,7 @@ pub fn scan_system_fonts() {
 
 /// Walk the system font folders again, for fonts installed while the app runs (the first scan is
 /// once per process): the families that were unknown before, and every family that gained faces.
-/// Before the first scan this is that scan; a no-op on the web or with `FIGCRAFT_NO_SYSTEM_FONTS`.
+/// Before the first scan this is that scan; a no-op on the web or with `BORNITEUI_NO_SYSTEM_FONTS`.
 pub fn rescan_system_fonts() -> Rescan {
     #[cfg(not(target_arch = "wasm32"))]
     if !system_fonts_opted_out() {
@@ -2107,14 +2107,14 @@ pub fn local_only(family: &str) -> bool {
     db().read().unwrap_or_else(std::sync::PoisonError::into_inner).local_only(family)
 }
 
-/// `FIGCRAFT_NO_SYSTEM_FONTS` is set (and not `0`), or the process opted out
+/// `BORNITEUI_NO_SYSTEM_FONTS` is set (and not `0`), or the process opted out
 /// ([`opt_out_of_system_fonts`]): renders use only the embedded fonts.
 #[cfg(not(target_arch = "wasm32"))]
 fn system_fonts_opted_out() -> bool {
-    OPTED_OUT.load(Ordering::Relaxed) || std::env::var_os("FIGCRAFT_NO_SYSTEM_FONTS").is_some_and(|v| !v.is_empty() && v != "0")
+    OPTED_OUT.load(Ordering::Relaxed) || std::env::var_os("BORNITEUI_NO_SYSTEM_FONTS").is_some_and(|v| !v.is_empty() && v != "0")
 }
 
-/// Use only the embedded fonts for the rest of the process, as `FIGCRAFT_NO_SYSTEM_FONTS` does
+/// Use only the embedded fonts for the rest of the process, as `BORNITEUI_NO_SYSTEM_FONTS` does
 /// (headless runs with `--no-system-fonts`): no call scans the system fonts after this.
 pub fn opt_out_of_system_fonts() {
     OPTED_OUT.store(true, Ordering::Relaxed);

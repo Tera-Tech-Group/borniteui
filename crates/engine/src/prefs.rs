@@ -22,12 +22,13 @@ fn read_ui_scale<'de, D: serde::Deserializer<'de>>(d: D) -> std::result::Result<
     Ok(Value::deserialize(d)?.as_f64().and_then(clamp_ui_scale).unwrap_or(1.0))
 }
 
-/// The interface's built-in accent: FigCraft's green.
-pub const DEFAULT_ACCENT: &str = "#02DA96";
+/// The interface's built-in accent: the BorniteUI badge.
+pub const DEFAULT_ACCENT: &str = "#5443B8";
 
-/// The accent colours Preferences offers, by name (`pref.accentColor` takes the names too). Green
-/// is the built-in one.
-pub const ACCENT_PRESETS: [(&str, &str); 4] = [("green", DEFAULT_ACCENT), ("blue", "#0D99FF"), ("purple", "#9747FF"), ("orange", "#FF7A00")];
+/// The accent colours Preferences offers, by name (`pref.accentColor` takes the names too). Bornite
+/// is the built-in one. Green remains available; it is not the product accent.
+pub const ACCENT_PRESETS: [(&str, &str); 5] =
+    [("bornite", DEFAULT_ACCENT), ("green", "#02DA96"), ("blue", "#0D99FF"), ("purple", "#9747FF"), ("orange", "#FF7A00")];
 
 /// `color` as the accent the preferences keep: a preset's name (any case), or a hex colour as
 /// `#RGB` or `#RRGGBB` (the `#` optional), written `#RRGGBB` in capitals. The built-in green (by
@@ -246,13 +247,13 @@ pub struct Prefs {
     pub shortcuts: BTreeMap<String, Vec<String>>,
     /// What agents in the open window may do (`pref.agents`, the Agents page of Preferences): Allow
     /// Agent Control, the port they connect on, the folders they open from and save to, and what
-    /// `figcraft-cli mcp` does while FigCraft is closed. `figcraft-cli` reads the same key from the
+    /// `borniteui-cli mcp` does while BorniteUI is closed. `borniteui-cli` reads the same key from the
     /// saved preferences.
     #[serde(skip_serializing_if = "is_default_agents", deserialize_with = "read_agents")]
     pub agents: AgentSettings,
     /// The collaboration servers agents in the open window may reach (`pref.agents`
     /// `allowedServers`, the AI agents page of Preferences), as `--automation-allow-server` gives
-    /// them to `figcraft-cli mcp`: `ws://` or `wss://` addresses, never with a key. Empty: agents
+    /// them to `borniteui-cli mcp`: `ws://` or `wss://` addresses, never with a key. Empty: agents
     /// reach no server.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub agent_servers: Vec<String>,

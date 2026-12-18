@@ -351,7 +351,7 @@ fn pref_agents(s: &mut Session, p: &Value) -> Result<Value> {
             s.prefs.connect_agents = connect;
             s.prefs.connect_agents_at = Some(crate::cmd::facilitate::now_ms());
         }
-        // Kept at once: `figcraft-cli mcp` reads them from the saved preferences.
+        // Kept at once: `borniteui-cli mcp` reads them from the saved preferences.
         s.prefs_unsaved = true;
     }
     let mut answer = serde_json::to_value(&s.prefs.agents).map_err(|e| bad(CMD, e.to_string()))?;
@@ -755,7 +755,7 @@ pub fn specs() -> Vec<CommandSpec> {
         spec!("app.preferences", "Preferences", "{}", false, |s, _| ui(s, "dialog.preferences")),
         spec!("app.actions", "Actions", "{}", false, |s, _| ui(s, "palette.actions")),
         spec!("help.shortcuts", "Keyboard shortcuts", "{}", false, |s, _| ui(s, "panel.shortcuts")),
-        spec!("help.about", "About FigCraft", "{}", false, |s, _| ui(s, "dialog.about")),
+        spec!("help.about", "About BorniteUI", "{}", false, |s, _| ui(s, "dialog.about")),
         spec!("help.page", "Help page", "{}", false, |s, _| ui(s, "open.help")),
         spec!(
             "help.gettingStarted",
@@ -1058,7 +1058,7 @@ mod start_on_home_tests {
     fn the_accent_colour_takes_presets_and_hex_and_persists() {
         let mut s = Session::new();
         let read = s.execute("pref.accentColor", &json!({})).unwrap();
-        assert_eq!((read["color"].as_str(), read["preset"].as_str()), (Some(crate::DEFAULT_ACCENT), Some("green")), "the built-in green");
+        assert_eq!((read["color"].as_str(), read["preset"].as_str()), (Some(crate::DEFAULT_ACCENT), Some("bornite")), "the built-in badge");
         assert!(!s.prefs_unsaved, "reading it leaves nothing to save");
         assert_eq!(s.execute("pref.accentColor", &json!({"color": "Blue"})).unwrap()["preset"], "blue");
         assert!(s.prefs_unsaved, "a change is kept at once");

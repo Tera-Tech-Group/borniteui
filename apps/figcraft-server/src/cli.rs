@@ -1,4 +1,4 @@
-//! The command line: `figcraft-server` serves; `key`, `files`, `links` and `plugins` manage the
+//! The command line: `borniteui-server` serves; `key`, `files`, `links` and `plugins` manage the
 //! data directory. When a server is running on the directory they ask it (so revoking a link
 //! disconnects whoever joined with it at once); otherwise they change the directory themselves.
 
@@ -23,29 +23,29 @@ use crate::store::{self, KEY, Store};
 pub const SERVER_JSON: &str = "server.json";
 
 pub const USAGE: &str = "\
-figcraft-server: FigCraft's collaboration server (files, share links, live sessions)
+borniteui-server: BorniteUI's collaboration server (files, share links, live sessions)
 
 Usage:
-  figcraft-server [serve] [--listen ADDR] [--data DIR] [--public-url URL] [--config FILE]
-  figcraft-server key [--rotate]                 the address to publish to, with the server key
-  figcraft-server check                          check the settings (after editing the --config file)
-  figcraft-server healthcheck                    exit 0 if the server on the listen address answers /healthz
-  figcraft-server files [list] [--sort size|age|idle]  the files kept (biggest, oldest or longest unopened first)
-  figcraft-server files add PATH [--name TEXT]   publish a .figcraft file (prints its id and an edit and a view link)
-  figcraft-server files remove FILE              remove a file and its links for good
-  figcraft-server links list FILE                a file's share links
-  figcraft-server links create FILE --access edit|comment|view [--label TEXT] [--expires DAY|TIME]
+  borniteui-server [serve] [--listen ADDR] [--data DIR] [--public-url URL] [--config FILE]
+  borniteui-server key [--rotate]                 the address to publish to, with the server key
+  borniteui-server check                          check the settings (after editing the --config file)
+  borniteui-server healthcheck                    exit 0 if the server on the listen address answers /healthz
+  borniteui-server files [list] [--sort size|age|idle]  the files kept (biggest, oldest or longest unopened first)
+  borniteui-server files add PATH [--name TEXT]   publish a .figcraft file (prints its id and an edit and a view link)
+  borniteui-server files remove FILE              remove a file and its links for good
+  borniteui-server links list FILE                a file's share links
+  borniteui-server links create FILE --access edit|comment|view [--label TEXT] [--expires DAY|TIME]
                                                  a new link; with --expires it stops opening after
                                                  that day (2027-01-31, UTC) or at that time
                                                  (2027-01-31T18:00:00Z)
-  figcraft-server links revoke FILE LINK         revoke a link (whoever joined with it is disconnected)
-  figcraft-server plugins [list]                 the plugin directory: every plugin and its versions
-  figcraft-server plugins remove ID [--version V]  unpublish a plugin (every version, or one)
-  figcraft-server plugins clear-ratings ID       forget every rating of a plugin
-  figcraft-server reports                        what people reported about files
-  figcraft-server block-ip IP                    refuse an address (an IPv6 address: its /64) and drop its connections
-  figcraft-server unblock-ip IP                  accept an address again
-  figcraft-server blocked                        the blocked addresses
+  borniteui-server links revoke FILE LINK         revoke a link (whoever joined with it is disconnected)
+  borniteui-server plugins [list]                 the plugin directory: every plugin and its versions
+  borniteui-server plugins remove ID [--version V]  unpublish a plugin (every version, or one)
+  borniteui-server plugins clear-ratings ID       forget every rating of a plugin
+  borniteui-server reports                        what people reported about files
+  borniteui-server block-ip IP                    refuse an address (an IPv6 address: its /64) and drop its connections
+  borniteui-server unblock-ip IP                  accept an address again
+  borniteui-server blocked                        the blocked addresses
 
 Options (also keys of the --config TOML file):
   --listen ADDR       where to listen (default 127.0.0.1:47900; 0.0.0.0:47900 for every network)
@@ -241,8 +241,8 @@ pub fn run(cli: &Cli) -> Result<String, String> {
     let cfg = &cli.config;
     match &cli.command {
         Command::Help => Ok(USAGE.to_string()),
-        Command::Version => Ok(format!("figcraft-server {}\n", env!("CARGO_PKG_VERSION"))),
-        Command::Serve => Err("serving runs in the foreground: run figcraft-server without a command".into()),
+        Command::Version => Ok(format!("borniteui-server {}\n", env!("CARGO_PKG_VERSION"))),
+        Command::Serve => Err("serving runs in the foreground: run borniteui-server without a command".into()),
         Command::Key { rotate } => key(cfg, *rotate),
         Command::Files { sort } => match admin(cfg, Admin::Listing)? {
             AdminReply::Listing(files) => Ok(files_table(files, *sort, store::now())),
@@ -327,7 +327,7 @@ fn directory(cfg: &Config, req: PluginReq) -> Result<PluginReply, String> {
 
 fn plugins_table(entries: &[PluginEntry]) -> String {
     if entries.is_empty() {
-        return "No plugins yet (publish one with `figcraft-cli plugin publish FOLDER --server ws://host:port/?key=KEY`).\n".into();
+        return "No plugins yet (publish one with `borniteui-cli plugin publish FOLDER --server ws://host:port/?key=KEY`).\n".into();
     }
     let mut out = String::from(
         "ID                                VERSIONS            NAME                  AUTHOR            ACCESS  SIZE       RATING      SHA-256\n",
@@ -391,7 +391,7 @@ fn healthcheck(cfg: &Config) -> Result<String, String> {
     s.write_all(b"GET /healthz HTTP/1.1\r\nHost: localhost\r\n\r\n").map_err(fail)?;
     let mut reply = Vec::new();
     s.take(64).read_to_end(&mut reply).map_err(fail)?;
-    if reply.starts_with(b"HTTP/1.1 200") { Ok("ok\n".into()) } else { Err(format!("{addr} isn't a healthy figcraft-server")) }
+    if reply.starts_with(b"HTTP/1.1 200") { Ok("ok\n".into()) } else { Err(format!("{addr} isn't a healthy borniteui-server")) }
 }
 
 /// The address to publish to, with the key.
@@ -412,7 +412,7 @@ fn key(cfg: &Config, rotate: bool) -> Result<String, String> {
     if rotate {
         out.push_str("A new server key: the old one no longer works.\n");
     }
-    let _ = writeln!(out, "Publish to this address (in FigCraft: File > Publish to server…):");
+    let _ = writeln!(out, "Publish to this address (in BorniteUI: File > Publish to server…):");
     let _ = writeln!(out, "  {}?key={key}", public.url());
     let _ = writeln!(out, "Whoever has it can publish files and manage their links: share it only with people you trust.");
     if cfg.open_publish {
@@ -503,7 +503,7 @@ fn used(f: &FileRow) -> u64 {
 
 fn files_table(mut files: Vec<FileRow>, sort: Sort, now: u64) -> String {
     if files.is_empty() {
-        return "No files yet (publish one from FigCraft: File > Publish to server…).\n".into();
+        return "No files yet (publish one from BorniteUI: File > Publish to server…).\n".into();
     }
     match sort {
         Sort::Id => {}
@@ -552,7 +552,7 @@ fn day(secs: u64) -> String {
 
 fn links_table(links: &[LinkInfo]) -> String {
     if links.is_empty() {
-        return "No links (make one with `figcraft-server links create FILE --access view`).\n".into();
+        return "No links (make one with `borniteui-server links create FILE --access view`).\n".into();
     }
     let mut out = String::from("LINK              ACCESS  CREATED               EXPIRES               LABEL\n");
     for l in links {

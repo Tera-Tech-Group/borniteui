@@ -1,14 +1,14 @@
-//! `figcraft-cli mcp` while the person lets agents use FigCraft (#2740, #2963): without the suite's
-//! `AI-MCP` flag their own choice in FigCraft's Preferences › AI agents (*Let AI agents use this
+//! `borniteui-cli mcp` while the person lets agents use BorniteUI (#2740, #2963): without the suite's
+//! `AI-MCP` flag their own choice in BorniteUI's Preferences › AI agents (*Let AI agents use this
 //! window*), with it the ArtCraft Launcher's agents switch ([`allowed`]). Each tool call
-//! goes to the open FigCraft window, found through the connection file it publishes and signed in
-//! with the challenge handshake, and otherwise follows *When FigCraft is closed* (start it, a
+//! goes to the open BorniteUI window, found through the connection file it publishes and signed in
+//! with the challenge handshake, and otherwise follows *When BorniteUI is closed* (start it, a
 //! session without a window, or an error; [`craft_control::agents::Live`] decides, before every
 //! call). The MCP client's configuration holds no port and no token, and the app may start, quit or
 //! move to another port while the client stays connected. The command needs both automation roots,
 //! as every route does (rule 18): a session without a window is confined to them, and a call goes
 //! to the window only while the folders it confines this connection to lie inside them: the agent
-//! folders (`Documents/ArtCraft/Agents/FigCraft` unless the person picked their own in
+//! folders (`Documents/ArtCraft/Agents/BorniteUI` unless the person picked their own in
 //! Preferences), or the roots the app was started with. Every call carries the command's roots
 //! ([`Attached::within`]) and the window checks them with the roots it then runs that call under
 //! (`figcraft_engine::file_access::lies_within`), so nothing changes between the check and the run.
@@ -23,15 +23,15 @@ use figcraft_engine::file_access::{Roots, confined};
 use figcraft_mcp::{Attached, Backend, Headless};
 use serde_json::Value;
 
-/// FigCraft's id in the ArtCraft Launcher's app list.
+/// BorniteUI's id in the ArtCraft Launcher's app list.
 pub const LAUNCHER_APP_ID: &str = "figcraft";
 /// The app's name in messages and its agent folder's name.
-const APP_NAME: &str = "FigCraft";
+const APP_NAME: &str = "BorniteUI";
 /// The settings folder's name in the platform folder, as the app has it (`services::APP_ID`).
-const SETTINGS_ID: &str = "FigCraft";
+const SETTINGS_ID: &str = "BorniteUI";
 
 /// The stable app's settings folder, resolved as the app does (`apps/figcraft/src/services.rs`):
-/// `FIGCRAFT_CONFIG_DIR`, a `portable` marker beside the executable, else `FigCraft` in the
+/// `BORNITEUI_CONFIG_DIR`, a `portable` marker beside the executable, else `BorniteUI` in the
 /// platform folder. A Nightly keeps its own profile and never accepts agents.
 pub fn settings_dir() -> Option<PathBuf> {
     use craft_settings::{Location, Portable, Rule};
@@ -86,7 +86,7 @@ pub fn saved(dir: &Path) -> (bool, AgentSettings) {
     (consent, settings)
 }
 
-/// Whether agents may use FigCraft now, given the person's own `consent` saved in the app
+/// Whether agents may use BorniteUI now, given the person's own `consent` saved in the app
 /// ([`saved`]): with the suite's `AI-MCP` flag the launcher's switch decides, without it that
 /// consent, the same rule the window follows.
 pub fn allows(consent: bool) -> bool {
@@ -122,7 +122,7 @@ fn session(folders: &HeadlessFolders, more_write: &[PathBuf], servers: &[String]
     Ok(Session(Arc::new(Mutex::new(Headless::new())), Arc::new(roots)))
 }
 
-/// What `figcraft-cli mcp` was given.
+/// What `borniteui-cli mcp` was given.
 pub struct Options {
     /// The app's settings folder, where its connection file is.
     pub config_dir: PathBuf,
@@ -139,8 +139,8 @@ pub struct Options {
     pub timeout: Option<std::time::Duration>,
     /// Starts the app when a call finds it closed; `None` where this install can't.
     pub launch: Option<agents::LaunchFn>,
-    /// `--when-closed`: what a call does while agents may use FigCraft but it is closed; `None`:
-    /// the app's *When FigCraft is closed* setting.
+    /// `--when-closed`: what a call does while agents may use BorniteUI but it is closed; `None`:
+    /// the app's *When BorniteUI is closed* setting.
     pub when_closed: Option<WhenAppClosed>,
     /// What the person allows, given their own consent saved in the app ([`saved`], read before
     /// every call together with the agent settings).
@@ -152,7 +152,7 @@ pub struct Options {
 fn checks_within(a: &mut Attached) -> Result<(), String> {
     let older = || {
         format!(
-            "the open {APP_NAME} window is older than figcraft-cli and can't keep calls inside the automation roots; update {APP_NAME}, or start `mcp` with --headless"
+            "the open {APP_NAME} window is older than borniteui-cli and can't keep calls inside the automation roots; update {APP_NAME}, or start `mcp` with --headless"
         )
     };
     match a.call(figcraft_engine::file_access::WITHIN_PROBE, serde_json::json!({})) {
@@ -185,11 +185,11 @@ impl LiveBackend {
             },
             move |w: &Window| {
                 let mut a =
-                    Attached::signed_in(&w.addr(), w.token.clone()).map_err(|e| format!("can't reach the FigCraft window at {}: {e}", w.addr()))?;
+                    Attached::signed_in(&w.addr(), w.token.clone()).map_err(|e| format!("can't reach the BorniteUI window at {}: {e}", w.addr()))?;
                 checks_within(&mut a)?;
                 let a = a.within(&roots);
                 let a = match timeout {
-                    Some(t) => a.with_timeout(t).map_err(|e| format!("can't reach the FigCraft window at {}: {e}", w.addr()))?,
+                    Some(t) => a.with_timeout(t).map_err(|e| format!("can't reach the BorniteUI window at {}: {e}", w.addr()))?,
                     None => a,
                 };
                 Ok(Arc::new(Mutex::new(a)))
@@ -228,7 +228,7 @@ impl Backend for LiveBackend {
     }
 
     fn describe(&self) -> String {
-        "the open FigCraft window while agents may use it, otherwise headless".into()
+        "the open BorniteUI window while agents may use it, otherwise headless".into()
     }
 
     fn render_png(&mut self, ids: &[u64], scale: f64) -> Result<Vec<u8>, String> {

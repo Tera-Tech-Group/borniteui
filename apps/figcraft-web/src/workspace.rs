@@ -1,4 +1,4 @@
-//! Workspace mode: a page served beside its own `figcraft-server` that says
+//! Workspace mode: a page served beside its own `borniteui-server` that says
 //! `<meta name="figcraft-workspace" content="on">` keeps every file on that server. Each open
 //! document that isn't on a server already (a new design, a file opened from the computer, each one
 //! kept from a stopped page, in front or not) is published there once, as File ▸ Publish to

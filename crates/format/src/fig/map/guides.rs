@@ -13,7 +13,7 @@ use super::{Kv, each_mapped_layer, glass_source, node_id, origin, own_guid, warn
 /// Where a mapped layer hands its ruler guides to the importer (not a field of the format).
 pub(crate) const GUIDES_FIELD: &str = "figcraftGuides";
 /// Most ruler guides read on one layer: as many as the editor lets a page or frame hold (`guide.add`), so every
-/// document FigCraft writes comes back whole. A file with more is hostile or broken; the rest are skipped with a note.
+/// document BorniteUI writes comes back whole. A file with more is hostile or broken; the rest are skipped with a note.
 pub(crate) const MAX_GUIDES: usize = 10_000;
 
 /// Copy each record's ruler guides onto its mapped layers. An expanded copy shows its component layer's guides, unless

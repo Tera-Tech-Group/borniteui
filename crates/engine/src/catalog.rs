@@ -1,4 +1,4 @@
-//! The incumbent's main-menu tree with stable FigCraft command ids. A command registered under a
+//! The incumbent's main-menu tree with stable BorniteUI command ids. A command registered under a
 //! catalog id lights up its menu item, and `cargo xtask parity` measures coverage against it.
 //!
 //! Entries: (menu path, label, command id). `/` separates submenus; a label of `-` is a
@@ -26,7 +26,7 @@ pub static MENU: &[MenuItem] = &[
     // File
     m!("File", "New design file", "file.new"),
     m!("File", "New board", "file.newBoard"),
-    // FigCraft's own: boards and starter templates (not counted by `parity`, like the other items
+    // BorniteUI's own: boards and starter templates (not counted by `parity`, like the other items
     // of its own listed in `OWN`).
     m!("File", "New from template…", "file.newFromTemplate"),
     m!("File", "New window", "window.new"),
@@ -38,16 +38,16 @@ pub static MENU: &[MenuItem] = &[
     m!("File", "Save as…", "file.saveAs"),
     m!("File", "Save to version history…", "file.saveVersion"),
     m!("File", "Show version history", "file.versionHistory"),
-    // FigCraft's own: branches of the file.
+    // BorniteUI's own: branches of the file.
     m!("File", "Create branch…", "branch.create"),
     m!("File", SEP, ""),
-    // FigCraft's own (live sessions): not in the reference menu, so not counted by `parity`.
+    // BorniteUI's own (live sessions): not in the reference menu, so not counted by `parity`.
     m!("File", "Join live session…", "collab.join"),
     m!("File", "Publish to server…", "collab.publish"),
     m!("File", SEP, ""),
     m!("File", "Export…", "file.export"),
     m!("File", "Export frames to PDF…", "file.exportFramesPdf"),
-    // FigCraft's own (in `OWN`): the prototype as one HTML file to open offline.
+    // BorniteUI's own (in `OWN`): the prototype as one HTML file to open offline.
     m!("File", "Export prototype as HTML…", "file.exportPrototypeHtml"),
     // In `OWN`: the page's Motion timeline as a video (the UI asks where to save it).
     m!("File", "Export animation as MP4…", "motion.export"),
@@ -60,12 +60,12 @@ pub static MENU: &[MenuItem] = &[
     m!("File", SEP, ""),
     m!("File", "Duplicate", "file.duplicate"),
     m!("File", "Rename", "file.rename"),
-    // FigCraft's own (in `OWN`): the file's link for an agent, as a file tab's menu copies it.
+    // BorniteUI's own (in `OWN`): the file's link for an agent, as a file tab's menu copies it.
     m!("File", "Copy file ID", "file.copyId"),
     m!("File", "Color profile…", "file.colorProfile"),
     m!("File", "Revert to saved", "file.revert"),
     m!("File", "Close tab", "file.close"),
-    // FigCraft's own (in `OWN`): the last closed tabs, one at a time.
+    // BorniteUI's own (in `OWN`): the last closed tabs, one at a time.
     m!("File", "Reopen closed tab", "file.reopenClosed"),
     m!("File", "Open recent", "file.openRecent"),
     // Edit
@@ -83,7 +83,7 @@ pub static MENU: &[MenuItem] = &[
     m!("Edit", "Paste over selection", "edit.pasteOver"),
     m!("Edit", "Paste to replace", "edit.pasteReplace"),
     m!("Edit", "Duplicate", "edit.duplicate"),
-    // FigCraft's own (in `OWN`): a copy whose mains are instances of the originals.
+    // BorniteUI's own (in `OWN`): a copy whose mains are instances of the originals.
     m!("Edit", "Duplicate as instances", "edit.duplicateAsInstances"),
     m!("Edit", "Delete", "edit.delete"),
     m!("Edit", SEP, ""),
@@ -120,13 +120,13 @@ pub static MENU: &[MenuItem] = &[
     m!("View", "Pixel preview", "view.pixelPreview"),
     m!("View", "Mask outlines", "view.maskOutlines"),
     m!("View", "Frame outlines", "view.frameOutlines"),
-    // FigCraft's own: the canvas shows sRGB, so Display P3 files can mark what it can't show.
+    // BorniteUI's own: the canvas shows sRGB, so Display P3 files can mark what it can't show.
     m!("View", "Soft-proof sRGB", "view.proofSrgb"),
     m!("View", SEP, ""),
     m!("View/Panels", "Show/Hide UI", "view.toggleUi"),
     // Not counted by `parity` (in `OWN`).
     m!("View/Panels", "Auto-hide navigation bar", "view.autoHideNavBar"),
-    // FigCraft's own: the window fills the screen (F11), for setups that hide the taskbar then.
+    // BorniteUI's own: the window fills the screen (F11), for setups that hide the taskbar then.
     m!("View", "Full screen", "view.fullscreen"),
     m!("View/Panels", "Reset panel widths", "view.panelWidths"),
     m!("View/Panels", "Layers", "view.layers"),
@@ -172,7 +172,7 @@ pub static MENU: &[MenuItem] = &[
     m!("Object", "Use as mask", "object.mask"),
     m!("Object", "Release mask", "object.releaseMask"),
     m!("Object", "Set as thumbnail", "object.setThumbnail"),
-    // FigCraft's own (in `OWN`): the way into crop mode that the Design panel also offers.
+    // BorniteUI's own (in `OWN`): the way into crop mode that the Design panel also offers.
     m!("Object", "Crop image", "image.crop"),
     m!("Object", "Vectorize", "image.vectorize"),
     m!("Object", "Edit in PhotoCraft", "image.editInPhotoCraft"),
@@ -195,7 +195,7 @@ pub static MENU: &[MenuItem] = &[
     m!("Object/Boolean groups", "Subtract", "bool.subtract"),
     m!("Object/Boolean groups", "Intersect", "bool.intersect"),
     m!("Object/Boolean groups", "Exclude", "bool.exclude"),
-    // FigCraft's own (in `OWN`): the top layer cuts each layer beneath it in a group of its own.
+    // BorniteUI's own (in `OWN`): the top layer cuts each layer beneath it in a group of its own.
     m!("Object/Boolean groups", "Subtract top layer from each", "bool.subtractEach"),
     m!("Object/Boolean groups", "Intersect each with top layer", "bool.intersectEach"),
     m!("Object/Boolean groups", "Flatten", "bool.flatten"),
@@ -245,12 +245,12 @@ pub static MENU: &[MenuItem] = &[
     m!("Text/Case", "Lowercase", "text.caseLower"),
     m!("Text/Case", "Title case", "text.caseTitle"),
     // "Go to Text > Text direction. Select Left to right or Right to left." (Add right-to-left
-    // text); Auto, the way back to detection, is FigCraft's own (in `OWN`).
+    // text); Auto, the way back to detection, is BorniteUI's own (in `OWN`).
     m!("Text/Text direction", "Auto", "text.directionAuto"),
     m!("Text/Text direction", "Left to right", "text.directionLtr"),
     m!("Text/Text direction", "Right to left", "text.directionRtl"),
     m!("Text", SEP, ""),
-    // FigCraft's own (in `OWN`): math typed into text layers becomes its result.
+    // BorniteUI's own (in `OWN`): math typed into text layers becomes its result.
     m!("Text", "Replace math with result", "text.calculate"),
     m!("Text", "Missing fonts…", "text.missingFonts"),
     // Arrange
@@ -289,7 +289,7 @@ pub static MENU: &[MenuItem] = &[
     m!("Preferences", "Rename duplicated layers", "pref.renameDuplicates"),
     m!("Preferences", "Show dimensions on objects", "pref.showDimensions"),
     m!("Preferences", "Use number keys for opacity", "pref.numberKeysOpacity"),
-    // FigCraft's own (in `OWN`): only the outline follows a drag, for heavy files.
+    // BorniteUI's own (in `OWN`): only the outline follows a drag, for heavy files.
     m!("Preferences", "Redraw layers while dragging", "pref.liveDrag"),
     m!("Preferences", "Nudge amount…", "pref.nudge"),
     m!("Preferences", "Preferences…", "app.preferences"),
@@ -301,7 +301,7 @@ pub static MENU: &[MenuItem] = &[
     m!("Help", "Getting started", "help.gettingStarted"),
     m!("Help", "Keyboard shortcuts", "help.shortcuts"),
     m!("Help", "Help page", "help.page"),
-    m!("Help", "About FigCraft", "help.about"),
+    m!("Help", "About BorniteUI", "help.about"),
     // Toolbar
     m!("Tools", "Move", "tool.move"),
     m!("Tools", "Scale", "tool.scale"),
@@ -331,7 +331,7 @@ pub fn items() -> impl Iterator<Item = &'static MenuItem> {
     MENU.iter().filter(|m| m.label != SEP)
 }
 
-/// Items the parity count leaves out (as it does the `collab.` ones): FigCraft's own, and the
+/// Items the parity count leaves out (as it does the `collab.` ones): BorniteUI's own, and the
 /// navigation bar's auto-hide and the document tool and export, whose places in the reference menu
 /// aren't recorded here.
 const OWN: [&str; 20] = [
@@ -384,7 +384,7 @@ pub fn shortcut(id: &str) -> Option<&'static str> {
 /// `headless` is `no` or `partial`; `reach` is `window` (needs a desktop window, dialog or pointer),
 /// `os` (needs an OS service the engine doesn't wrap) or `engine-gap` (could be an engine command,
 /// isn't one yet). `yes` is never written here: an id is `yes` only when [`crate::find_command`] has
-/// it, the registry `figcraft-cli` and the MCP server load. The UI-layer ids that `cargo xtask parity`
+/// it, the registry `borniteui-cli` and the MCP server load. The UI-layer ids that `cargo xtask parity`
 /// passes as `extra` light up a menu item but are not `yes`. An unmarked id is `unknown`.
 pub const HEADLESS: &[(&str, &str, &str, &str)] = &[
     ("edit.copyAsSvg", "partial", "os", "`file.exportSvg` writes the same SVG to a file; the clipboard is the OS's"),

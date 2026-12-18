@@ -676,7 +676,7 @@ pub enum Action {
     Conditional {
         blocks: Vec<ConditionalBlock>,
     },
-    /// Play, pause, mute or skip the video of layer `dest` (FigCraft plays no sound: mute is
+    /// Play, pause, mute or skip the video of layer `dest` (BorniteUI plays no sound: mute is
     /// state only). `secs`: how far a skip goes, or where Skip to goes.
     Video {
         dest: NodeId,

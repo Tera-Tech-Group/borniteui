@@ -158,14 +158,14 @@ fn the_environment_overrides_the_config_file_and_flags_override_it() {
     let file = file.to_str().unwrap();
     let env = |name: &str| {
         let value = match name {
-            "FIGCRAFT_SERVER_LISTEN" => "0.0.0.0:47900",
-            "FIGCRAFT_SERVER_PUBLIC_URL" => "wss://env.example.com/",
-            "FIGCRAFT_SERVER_TRUSTED_PROXY" => "10.0.0.1",
-            "FIGCRAFT_SERVER_MAX_FILE_MB" => "8",
-            "FIGCRAFT_SERVER_OPEN_PUBLISH" => "true",
-            "FIGCRAFT_SERVER_IDLE_DAYS" => "0.5",
+            "BORNITEUI_SERVER_LISTEN" => "0.0.0.0:47900",
+            "BORNITEUI_SERVER_PUBLIC_URL" => "wss://env.example.com/",
+            "BORNITEUI_SERVER_TRUSTED_PROXY" => "10.0.0.1",
+            "BORNITEUI_SERVER_MAX_FILE_MB" => "8",
+            "BORNITEUI_SERVER_OPEN_PUBLISH" => "true",
+            "BORNITEUI_SERVER_IDLE_DAYS" => "0.5",
             // Another program's variable with the same prefix is left alone.
-            "FIGCRAFT_SERVER_KEY" => "not a setting",
+            "BORNITEUI_SERVER_KEY" => "not a setting",
             _ => return None,
         };
         Some(value.to_string())
@@ -179,12 +179,12 @@ fn the_environment_overrides_the_config_file_and_flags_override_it() {
     let c = parse_env(&args(&["--config", file, "--listen", "127.0.0.1:2"]), env).unwrap().config;
     assert_eq!(c.listen, "127.0.0.1:2", "flags win");
     // Empty counts as unset.
-    let c = parse_env(&args(&["--config", file]), |name| (name == "FIGCRAFT_SERVER_LISTEN").then(|| " ".to_string())).unwrap().config;
+    let c = parse_env(&args(&["--config", file]), |name| (name == "BORNITEUI_SERVER_LISTEN").then(|| " ".to_string())).unwrap().config;
     assert_eq!(c.listen, "127.0.0.1:1");
     // A value that isn't one is an error naming the variable.
-    let bad = |name: &str| (name == "FIGCRAFT_SERVER_MAX_FILES").then(|| "many".to_string());
+    let bad = |name: &str| (name == "BORNITEUI_SERVER_MAX_FILES").then(|| "many".to_string());
     let e = parse_env(&args(&[]), bad).unwrap_err();
-    assert!(e.contains("FIGCRAFT_SERVER_MAX_FILES"), "{e}");
+    assert!(e.contains("BORNITEUI_SERVER_MAX_FILES"), "{e}");
     // Help and version still answer.
     assert_eq!(parse_env(&args(&["--help"]), bad).unwrap().command, Command::Help);
     assert_eq!(parse_env(&args(&["--version"]), bad).unwrap().command, Command::Version);

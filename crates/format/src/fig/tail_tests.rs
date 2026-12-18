@@ -1259,7 +1259,7 @@ fn an_elbow_connector_saved_with_its_path_keeps_it() {
 
 /// Saved control points that don't make a path from the connector's sides (#1910): a first run
 /// that would leave the bottom sideways, a point off both axes, or two runs in a row the same way
-/// leave the connector to FigCraft's routing, as one saved without a path is.
+/// leave the connector to BorniteUI's routing, as one saved without a path is.
 #[test]
 fn an_elbow_whose_saved_path_doesnt_fit_its_sides_is_routed_here() {
     let mut message = tail_message();

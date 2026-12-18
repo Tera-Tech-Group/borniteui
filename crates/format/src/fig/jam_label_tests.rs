@@ -171,7 +171,7 @@ fn connectors_round_trip_through_a_jam() {
 }
 
 /// Every cap a board connector takes comes back at each end, the reversed triangle included
-/// (the format has none: FigCraft keeps it), and gives no warning.
+/// (the format has none: BorniteUI keeps it), and gives no warning.
 #[test]
 fn every_connector_cap_round_trips_through_a_jam() {
     use figcraft_doc::StrokeCap as Cap;

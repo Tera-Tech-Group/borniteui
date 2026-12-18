@@ -1,8 +1,8 @@
-# FigCraft architecture
+# BorniteUI architecture
 
-> **Last reviewed:** 2026-10-10 · **Last updated:** 2026-12-01 · **Change:** minor (keyframe animation: `figcraft_doc::anim::motion`, 10 `motion.*` engine commands and the Motion timeline, inspector and easing panel in `ui-egui`; the canvas preview is evaluated for the renderer only; earlier: named the same-layer exceptions the layer check allows; earlier: corrected the file I/O overview to include the existing best-effort `.fig` import and experimental export; earlier: the `vectordrawable` crate, L4: Android Vector Drawable export; the shared hub in `collab-net` and the `figcraft-server` app) · **Target:** Figma Design
+> **Last reviewed:** 2026-10-10 · **Last updated:** 2026-12-01 · **Change:** minor (keyframe animation: `figcraft_doc::anim::motion`, 10 `motion.*` engine commands and the Motion timeline, inspector and easing panel in `ui-egui`; the canvas preview is evaluated for the renderer only; earlier: named the same-layer exceptions the layer check allows; earlier: corrected the file I/O overview to include the existing best-effort `.fig` import and experimental export; earlier: the `vectordrawable` crate, L4: Android Vector Drawable export; the shared hub in `collab-net` and the `borniteui-server` app) · **Target:** Figma Design
 
-How FigCraft is built today. Engine first, a thin swappable UI, everything a command; a Figma-shaped
+How BorniteUI is built today. Engine first, a thin swappable UI, everything a command; a Figma-shaped
 data model (a scene graph of frames with auto layout, components and variables). ~108,800 lines of
 Rust (2026-10-10).
 
@@ -33,8 +33,8 @@ replaced.
 | L6 | `figcraft-ui-egui` | ~31.9k | The UI3-style frontend: canvas (render worker), toolbar, layers, Design/Prototype/Inspect panels, colour picker, menus, dialogs, presenter, comments, accessibility (AccessKit), the control channel server |
 | L6 | `figcraft-mcp` | ~2.4k | MCP server (JSON-RPC over stdio), headless or bridged to a running app |
 | L6 | `figcraft-agent` | ~1.6k | The in-app agent: OpenAI Completions and Anthropic Messages adapters, the tool-call loop over the MCP tools, and the bridge to the open window (desktop; [harness.md](harness.md)) |
-| L6 | `figcraft-collab-net` | ~3.0k | Live sessions over the network: the WebSocket transport (tungstenite, a reader and a writer thread per connection), the hub that runs a collaboration core server per open file for the session host the app embeds and for `figcraft-server` (behind a `Backend`), the joining and managing clients (publishing), invite links, presence relay and limits; the browser client; the only crate allowed networking dependencies |
-| apps | `figcraft`, `figcraft-cli`, `figcraft-web`, `figcraft-server` | ~3.2k | Desktop app (eframe + wgpu), command line, browser build (WASM, WebGPU/WebGL2), collaboration server (files, share links, persistence; [`server.md`](server.md)) |
+| L6 | `figcraft-collab-net` | ~3.0k | Live sessions over the network: the WebSocket transport (tungstenite, a reader and a writer thread per connection), the hub that runs a collaboration core server per open file for the session host the app embeds and for `borniteui-server` (behind a `Backend`), the joining and managing clients (publishing), invite links, presence relay and limits; the browser client; the only crate allowed networking dependencies |
+| apps | `borniteui`, `borniteui-cli`, `figcraft-web`, `borniteui-server` | ~3.2k | Desktop app (eframe + wgpu), command line, browser build (WASM, WebGPU/WebGL2), collaboration server (files, share links, persistence; [`server.md`](server.md)) |
 | plugins | `plugins/` (own workspace) | | Rust plugin SDK and two example plugins, built for wasm32 by `cargo xtask plugins` ([`plugins.md`](plugins.md)) |
 | tools | `xtask` | | `ci`, `layers`, `assets`, `parity`, `version`, `icon`, `wasm`, `plugins`, `bench` |
 
@@ -52,7 +52,7 @@ undo with one step per gesture.
 
 Every user-visible behaviour is a command in `crates/engine/src/cmd/*` (697 ids; the 10 motion commands in `crates/engine/src/cmd/animation.rs` bring the engine from 687 to 697)
 with an id, label, parameter docs and undo flag. The menus (generated from the catalog), keyboard
-shortcuts, Actions palette, CLI (`figcraft-cli run`), JSON control channel (`--control <port>`) and
+shortcuts, Actions palette, CLI (`borniteui-cli run`), JSON control channel (`--control <port>`) and
 MCP server all dispatch the same ids, so agents can do anything a person can; WebAssembly plugins call them too, within their manifest's permissions. Commands never open
 dialogs themselves; they request UI, and programmatic callers drop those requests.
 `cargo xtask parity` measures the catalog's coverage ([`parity-checklist.md`](parity-checklist.md)).
@@ -92,6 +92,6 @@ input.
 | 2026-12-01 | minor | Named the same-layer dependencies `cargo xtask layers` allows (`same_layer_ok`), including L6 agent → mcp and ui-egui → agent. No capability or readiness change. |
 | 2026-11-04 | minor | Corrected the file I/O overview and format-crate row: best-effort `.fig` import and experimental export already exist in `figcraft-format`. No capability or readiness change. |
 | 2026-10-18 | minor | Added `vectordrawable` (L4), the Android Vector Drawable (XML) writer |
-| 2026-10-11 | minor | `collab-net` hosts through one hub for the app's sessions and the standalone server; added the `figcraft-server` app |
+| 2026-10-11 | minor | `collab-net` hosts through one hub for the app's sessions and the standalone server; added the `borniteui-server` app |
 | 2026-10-10 | minor | Merged main after #101–#103: WASM plugins (plugins area 0% → 35% breadth, 20% ready; ecosystem 5% → 20%) and the multiplayer core without networking (multiplayer 5% → 15% breadth, 5% ready; collaboration 8% → 12%); menu breadth 97.5% → 98.5% (200/203); ready for real work ~46% → ~47%; full parity 420–790 h → 390–745 h; beta 210–380 h → 200–365 h. Fixed the stated weight sums (areas 1–16 sum to 94, total 113; percentages were already computed with those) |
 | 2026-10-10 | major | Created from the code as of PR #99 |

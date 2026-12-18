@@ -10,27 +10,27 @@ use std::net::{Ipv4Addr, SocketAddr};
 use clap::{ArgAction, Args, CommandFactory, FromArgMatches, Parser, Subcommand};
 use figcraft_doc::{PrintSettings, VdCompat};
 
-/// FigCraft without a window
+/// BorniteUI without a window
 ///
-/// Files: .figcraft (native), .penpot (Penpot 2.x), .json (FigCraft or REST API file JSON), .fig
+/// Files: .figcraft (native), .penpot (Penpot 2.x), .json (BorniteUI or REST API file JSON), .fig
 /// (best effort; `info` lists what wasn't imported), .sketch (Sketch 48 or newer, best effort),
 /// .xd (Adobe XD, best effort),
 /// .svg, .png/.jpg/.webp/.gif/.bmp (open as an image layer), camera raw files such as .rw2, .cr2,
 /// .cr3, .nef, .arw, .raf, .orf and .dng (developed as shot into an image layer).
 #[derive(Parser)]
 #[command(
-    name = "figcraft-cli",
-    bin_name = "figcraft-cli",
+    name = "borniteui-cli",
+    bin_name = "borniteui-cli",
     version,
     propagate_version = true,
     arg_required_else_help = true,
     after_help = "Exit status:\n  0  success\n  1  a command failed\n  2  usage error\n\nA process ended by a signal exits 128 + the signal number (130 for Ctrl-C), as in the shell.\n\nSee docs/cli.md and docs/mcp.md."
 )]
 pub struct Cli {
-    /// Lay text out with the fonts built into FigCraft only, for renders that match on every
-    /// machine (FIGCRAFT_NO_SYSTEM_FONTS=1 does the same). Otherwise installed fonts are indexed
+    /// Lay text out with the fonts built into BorniteUI only, for renders that match on every
+    /// machine (BORNITEUI_NO_SYSTEM_FONTS=1 does the same). Otherwise installed fonts are indexed
     /// the first time text is laid out, as in the app
-    #[arg(long, global = true, env = "FIGCRAFT_NO_SYSTEM_FONTS", value_parser = env_flag)]
+    #[arg(long, global = true, env = "BORNITEUI_NO_SYSTEM_FONTS", value_parser = env_flag)]
     pub no_system_fonts: bool,
     #[command(subcommand)]
     pub command: Command,
@@ -270,27 +270,27 @@ pub struct CommandsArgs {
 
 /// Serve MCP on stdio: the open app, headless, or attached to a running app
 ///
-/// Both automation roots are required, except with --attach. While agents may use FigCraft
+/// Both automation roots are required, except with --attach. While agents may use BorniteUI
 /// (Preferences › AI agents, or the ArtCraft Launcher's switch with the suite's AI-MCP flag), each
-/// call goes to the open FigCraft window (while it is closed, --when-closed or the app's When FigCraft
+/// call goes to the open BorniteUI window (while it is closed, --when-closed or the app's When BorniteUI
 /// is closed setting starts it, serves a session without a window, or fails), which runs it only while its
 /// agent folders lie inside the roots and otherwise refuses it with an error (no fallback to a
-/// session without a window); while agents may not use FigCraft, calls go to a session without a
+/// session without a window); while agents may not use BorniteUI, calls go to a session without a
 /// window confined to the roots. A server
 /// started with --attach is confined by the app it attaches to: start that app with `figcraft
 /// --control PORT` and the same roots.
 #[derive(Args)]
 pub struct McpArgs {
     /// Deprecated, goes in a future release: `mcp` with the automation roots finds the open window
-    /// while agents may use FigCraft. Attaches to the app started with `figcraft --control
+    /// while agents may use BorniteUI. Attaches to the app started with `figcraft --control
     /// PORT`; a bare port means 127.0.0.1:PORT. Refuses the automation roots
     #[arg(long, value_name = "PORT", value_parser = attach, conflicts_with_all = ["automation_read_root", "automation_write_root"])]
     pub attach: Option<String>,
     /// Never use the open app: a session without a window, confined to the automation roots
     #[arg(long, conflicts_with_all = ["attach", "when_closed"])]
     pub headless: bool,
-    /// While agents may use FigCraft but it is closed: start it, serve a headless session, or fail
-    /// (default: the app's When FigCraft is closed setting)
+    /// While agents may use BorniteUI but it is closed: start it, serve a headless session, or fail
+    /// (default: the app's When BorniteUI is closed setting)
     #[arg(long, value_name = "launch|headless|error", value_parser = when_closed, conflicts_with = "attach")]
     pub when_closed: Option<figcraft_engine::WhenAppClosed>,
     /// How long the attached app may take over each request, in seconds (1–600; default 60)
@@ -308,10 +308,10 @@ pub enum PluginCommand {
     Publish(PublishArgs),
 }
 
-/// Send a plugin folder to a figcraft-server's plugin directory as a new version
+/// Send a plugin folder to a borniteui-server's plugin directory as a new version
 ///
 /// The folder holds figcraft-plugin.json, its module and an optional assets/ folder. The server's
-/// key comes from the address or the FIGCRAFT_SERVER_KEY environment variable (which keeps it out
+/// key comes from the address or the BORNITEUI_SERVER_KEY environment variable (which keeps it out
 /// of the shell history); it is never printed.
 #[derive(Args)]
 pub struct PublishArgs {
@@ -321,8 +321,8 @@ pub struct PublishArgs {
     /// The server, ws://host:port/ (optionally ?key=KEY)
     #[arg(long, value_name = "URL")]
     pub server: String,
-    /// The server's key, when the address has none (FIGCRAFT_SERVER_KEY)
-    #[arg(long, value_name = "KEY", env = "FIGCRAFT_SERVER_KEY", hide_env_values = true)]
+    /// The server's key, when the address has none (BORNITEUI_SERVER_KEY)
+    #[arg(long, value_name = "KEY", env = "BORNITEUI_SERVER_KEY", hide_env_values = true)]
     pub key: Option<String>,
 }
 
@@ -391,7 +391,7 @@ fn scale(s: &str) -> Result<f64, ValueError> {
     s.strip_suffix('x').unwrap_or(s).parse::<f64>().ok().filter(|v| v.is_finite() && *v > 0.0 && *v <= 64.0).ok_or(ValueError::Scale)
 }
 
-/// `FIGCRAFT_NO_SYSTEM_FONTS`: the usual boolean spellings; an empty value is unset (RFC-0018 rule 1.7).
+/// `BORNITEUI_NO_SYSTEM_FONTS`: the usual boolean spellings; an empty value is unset (RFC-0018 rule 1.7).
 fn env_flag(s: &str) -> Result<bool, NotBoolean> {
     match s.trim().to_ascii_lowercase().as_str() {
         "" | "0" | "false" | "no" | "off" | "n" | "f" => Ok(false),
@@ -467,7 +467,7 @@ pub fn parse(args: Vec<OsString>) -> Result<Cli, clap::Error> {
     }
 }
 
-/// The program name and the subcommands `args` names (`figcraft-cli plugin publish`): at each
+/// The program name and the subcommands `args` names (`borniteui-cli plugin publish`): at each
 /// level, the first argument that isn't a flag, while it names a subcommand.
 fn subcommand_path(cmd: &clap::Command, args: &[OsString]) -> Vec<OsString> {
     let mut path: Vec<OsString> = args.first().cloned().into_iter().collect();
@@ -488,7 +488,7 @@ mod tests {
     use super::{Cli, Command, ConnectCommand, PluginCommand, parse};
 
     fn try_parse(args: &[&str]) -> Result<Cli, clap::Error> {
-        parse(std::iter::once("figcraft-cli").chain(args.iter().copied()).map(Into::into).collect())
+        parse(std::iter::once("borniteui-cli").chain(args.iter().copied()).map(Into::into).collect())
     }
 
     fn ok(args: &[&str]) -> Command {
@@ -715,7 +715,7 @@ mod tests {
 
         // The help is the subcommand's, even after a mistake.
         let help = try_parse(&["plugin", "publish", "--bogus", "--help"]).err().map(|e| e.to_string()).unwrap_or_default();
-        assert!(help.contains("Usage: figcraft-cli plugin publish"), "{help}");
+        assert!(help.contains("Usage: borniteui-cli plugin publish"), "{help}");
         // After `--`, `-h` is a file name.
         let Command::Info(a) = ok(&["info", "--", "-h"]) else { panic!("info") };
         assert_eq!(a.file, "-h");
@@ -746,7 +746,7 @@ mod tests {
         let mut todo = vec![cli];
         while let Some(mut cmd) = todo.pop() {
             let help = cmd.render_long_help().to_string();
-            assert!(help.contains("Usage: figcraft-cli"), "{}: {help}", cmd.get_name());
+            assert!(help.contains("Usage: borniteui-cli"), "{}: {help}", cmd.get_name());
             for arg in cmd.get_arguments().filter(|a| !matches!(a.get_long(), Some("help" | "version"))) {
                 assert!(arg.get_help().is_some(), "{} {}", cmd.get_name(), arg.get_id());
             }

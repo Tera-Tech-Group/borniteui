@@ -225,7 +225,7 @@ pub fn paste_replace(app: &mut FigApp) {
     );
 }
 
-/// The marker FigCraft puts on the system clipboard for copied layers with no text/SVG mirror.
+/// The marker BorniteUI puts on the system clipboard for copied layers with no text/SVG mirror.
 fn is_clipboard_marker(text: &str) -> bool {
     text.starts_with("figcraft://clipboard/")
 }

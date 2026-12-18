@@ -21,7 +21,7 @@ pub const DEFAULT_MAX_STEPS: usize = 60;
 pub const MAX_STEPS_CEILING: usize = 10_000;
 /// The environment variable that sets the step limit (a whole number from 1 to
 /// [`MAX_STEPS_CEILING`]; anything else keeps [`DEFAULT_MAX_STEPS`]).
-pub const MAX_STEPS_ENV: &str = "FIGCRAFT_AGENT_MAX_STEPS";
+pub const MAX_STEPS_ENV: &str = "BORNITEUI_AGENT_MAX_STEPS";
 /// Characters of conversation kept before the oldest tool output is shortened, per the model's
 /// context window (about three characters a token, with room for the answer).
 const CHARS_PER_TOKEN: usize = 3;
@@ -37,7 +37,7 @@ pub(crate) const TOOL_TEXT_MAX: usize = 60_000;
 /// a small context window; a request longer than its model's budget is refused.
 pub const MIN_REQUEST: usize = 60_000;
 /// The name every command runs as in the app (its avatar, its comment signature).
-pub const AGENT_NAME: &str = "FigCraft Agent";
+pub const AGENT_NAME: &str = "BorniteUI Agent";
 /// What the agent is told when it is handed the canvas to check its own work.
 const REVIEW_PROMPT: &str = "Automatic self-review: the canvas after your changes is attached. \
 Compare it with what the user asked for. Fix anything wrong with the tools (overlap, clipping, \
@@ -105,7 +105,7 @@ pub struct Agent {
     cli_session: Option<(ApiKind, String)>,
     /// Last known mode of the command-line conversation. An interrupted switch can leave it unknown.
     cli_read_only: Option<bool>,
-    /// FigCraft's tools served to a command-line agent, started on its first turn.
+    /// BorniteUI's tools served to a command-line agent, started on its first turn.
     endpoint: Option<crate::mcp_http::Endpoint>,
     /// Set by the endpoint when the command-line agent changed the document this turn.
     cli_edited: Arc<AtomicBool>,
@@ -361,7 +361,7 @@ impl Agent {
     }
 
     /// One turn through an installed command-line agent: it runs its own loop and calls
-    /// FigCraft's tools over MCP; the tool cards reach the panel from the MCP side.
+    /// BorniteUI's tools over MCP; the tool cards reach the panel from the MCP side.
     fn run_cli_turn(
         &mut self,
         prompt: &str,
@@ -429,10 +429,10 @@ impl Agent {
                 read_only: self.read_only.clone(),
                 turn_read_only: self.turn_read_only.clone(),
             };
-            let endpoint = crate::mcp_http::start(self.backend.clone(), gate).map_err(|e| format!("can't serve FigCraft's tools: {e}"))?;
+            let endpoint = crate::mcp_http::start(self.backend.clone(), gate).map_err(|e| format!("can't serve BorniteUI's tools: {e}"))?;
             self.endpoint = Some(endpoint);
         }
-        let endpoint = self.endpoint.as_ref().ok_or_else(|| "can't serve FigCraft's tools".to_string())?;
+        let endpoint = self.endpoint.as_ref().ok_or_else(|| "can't serve BorniteUI's tools".to_string())?;
         let workdir = self.workdir.clone().unwrap_or_else(|| std::env::temp_dir().join("figcraft-agent"));
         let session = self.cli_session.as_ref().filter(|(k, _)| *k == kind).map(|(_, s)| s.clone());
         let read_only = self.turn_read_only.load(Ordering::Relaxed);
@@ -1139,9 +1139,9 @@ pub fn system_prompt() -> String {
 }
 
 /// How the in-app agent behaves in front of the person. A command-line agent gets these alone:
-/// FigCraft's tool conventions reach it through the MCP server's own instructions.
+/// BorniteUI's tool conventions reach it through the MCP server's own instructions.
 pub fn app_rules() -> String {
-    "You are the FigCraft agent, running inside the window the user has open. \
+    "You are the BorniteUI agent, running inside the window the user has open. \
 They see every change on the canvas as you make it.\n\
 - Work in small steps and verify with `screenshot` (or `design_context`) before claiming a screen is done.\n\
 - The user's current selection is given with each request; change that unless they name something else.\n\
@@ -1861,7 +1861,7 @@ mod tests {
             Stopped,
             Failed,
         }
-        let dir = std::env::temp_dir().join(format!("figcraft-cli-mode-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("borniteui-cli-mode-{}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("dir");
         let path = dir.join("chat.context.json");
 

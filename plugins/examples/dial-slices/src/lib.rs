@@ -8,7 +8,7 @@
 //! host exposes no tight/export bounds to plugins, so placements here are the
 //! layer's local box — a tight-crop PNG can sit a stroke/shadow margin away
 //! (see the README). It exports no PNGs and renames nothing: the PNG slices
-//! themselves are exported from FigCraft by hand, following this manifest.
+//! themselves are exported from BorniteUI by hand, following this manifest.
 
 use figcraft_plugin_sdk::{Input, Result, Value, call, entry, json, notify, save_file};
 use std::collections::HashSet;

@@ -190,7 +190,7 @@ fn write_inner(doc: &Document, pages: &[(Vec<NodeId>, Rect)], opts: &PdfOptions)
     } else {
         krilla::Document::new()
     };
-    let mut meta = krilla::metadata::Metadata::new().creator("FigCraft".into()).producer("FigCraft".into());
+    let mut meta = krilla::metadata::Metadata::new().creator("BorniteUI".into()).producer("BorniteUI".into());
     if let Some(t) = opts.title.as_ref().filter(|t| !t.trim().is_empty()) {
         meta = meta.title(t.clone());
     }

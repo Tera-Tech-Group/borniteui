@@ -48,7 +48,7 @@ pub mod version_compare;
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// Where a report goes.
-const ISSUES: &str = "https://github.com/storytold/figcraft/issues";
+const ISSUES: &str = "https://github.com/Tera-Tech-Group/borniteui/issues";
 
 /// What the desktop app says when its window couldn't open with `error` (no frame was drawn: the
 /// language is the one [`i18n::set`] picked from the preferences). `backend_set`: `WGPU_BACKEND`
@@ -57,11 +57,11 @@ const ISSUES: &str = "https://github.com/storytold/figcraft/issues";
 pub fn window_failed(error: &str, backend_set: bool, tried: Option<&str>) -> String {
     let hint = if let Some(apis) = tried {
         trf(
-            "FigCraft tried {apis}, then again with lower requirements on the power-saving GPU. Updating the graphics driver often helps.",
+            "BorniteUI tried {apis}, then again with lower requirements on the power-saving GPU. Updating the graphics driver often helps.",
             &[("apis", &apis)],
         )
     } else if backend_set {
-        tr("WGPU_BACKEND is set and names the graphics API to use; unsetting it lets FigCraft choose.").to_string()
+        tr("WGPU_BACKEND is set and names the graphics API to use; unsetting it lets BorniteUI choose.").to_string()
     } else if cfg!(windows) {
         // Direct3D 12 and OpenGL are both offered, but wgpu keeps the Direct3D 12 adapter it picked
         // even when its device then fails, so naming OpenGL alone can still help.
@@ -69,8 +69,8 @@ pub fn window_failed(error: &str, backend_set: bool, tried: Option<&str>) -> Str
             "{}
 
 set WGPU_BACKEND=gl
-figcraft.exe",
-            tr("Updating the graphics driver often helps. To use OpenGL only, start FigCraft from a Command Prompt with:")
+borniteui.exe",
+            tr("Updating the graphics driver often helps. To use OpenGL only, start BorniteUI from a Command Prompt with:")
         )
     } else {
         tr("Updating the graphics driver often helps. WGPU_BACKEND (vulkan, gl, metal) names another graphics API to try.").to_string()
@@ -81,7 +81,7 @@ figcraft.exe",
 {hint}
 
 {}",
-        trf("FigCraft couldn't open its window: {error}", &[("error", &error)]),
+        trf("BorniteUI couldn't open its window: {error}", &[("error", &error)]),
         trf("If it keeps happening, please report it at {link} with this message.", &[("link", &ISSUES)])
     )
 }
@@ -184,20 +184,20 @@ fn about_body(ui: &mut egui::Ui, t: &Tokens) {
             if crate::channel::is_nightly() {
                 let build = crate::channel::describe();
                 ui.label(RichText::new(build).color(t.text_secondary).font(regular(11.0)));
-                ui.hyperlink_to("Report a problem", "https://github.com/storytold/figcraft/issues/new/choose");
+                ui.hyperlink_to("Report a problem", "https://github.com/Tera-Tech-Group/borniteui/issues/new/choose");
             }
         });
     });
     ui.add_space(12.0);
-    ui.label(tr(
-        "Interface design and prototyping. A free, open-source, clean-room design tool written from scratch in Rust, part of the ArtCraft Crafting Apps.",
-    ));
+    ui.label(tr("Interface design and prototyping, part of the Norite Suite."));
     ui.add_space(8.0);
-    ui.hyperlink_to("getartcraft.com/apps/figcraft", "https://getartcraft.com/apps/figcraft");
-    ui.hyperlink_to(tr("Join us on Discord"), "https://discord.gg/artcraft");
+    ui.hyperlink_to("norite.studio/borniteui", "https://norite.studio/borniteui");
+    ui.hyperlink_to("norite.studio/docs/borniteui", "https://norite.studio/docs/borniteui");
     ui.add_space(8.0);
     ui.label(
-        RichText::new(tr("Dual-licensed MIT OR Apache-2.0. Made by the ArtCraft team and community.")).color(t.text_secondary).font(regular(11.0)),
+        RichText::new(tr("Dual-licensed MIT OR Apache-2.0. Based on FigCraft by the ArtCraft team and contributors."))
+            .color(t.text_secondary)
+            .font(regular(11.0)),
     );
 }
 
@@ -263,7 +263,7 @@ pub fn show(app: &mut FigApp, ctx: &Context) {
     let t = Tokens::get(ctx);
     if app.ui.about {
         let mut open = true;
-        window(tr("About FigCraft"), ctx).open(&mut open).show(ctx, |ui| {
+        window(tr("About BorniteUI"), ctx).open(&mut open).show(ctx, |ui| {
             ui.set_width(ABOUT_WIDTH);
             tab_strip(ui, &t, &AboutTab::ALL, AboutTab::label, &mut app.ui.about_tab);
             ui.add_space(12.0);
@@ -329,7 +329,7 @@ pub fn show(app: &mut FigApp, ctx: &Context) {
                 }
                 // Where the app registers itself as the opener of invite links (Windows).
                 if let Some(on) = app.session.invite_links_on() {
-                    if crate::widgets::checkbox(ui, on, tr("Open invite links in FigCraft")) {
+                    if crate::widgets::checkbox(ui, on, tr("Open invite links in BorniteUI")) {
                         app.run("collab.registerLinks", json!({"on": !on}));
                     }
                     crate::widgets::label(
@@ -355,7 +355,7 @@ pub fn show(app: &mut FigApp, ctx: &Context) {
                         app.run("pref.publishServer", json!({"url": url}));
                     }
                     let usual = prefs.publish_server == figcraft_engine::live::DEFAULT_SERVER;
-                    if crate::widgets::button(ui, tr("Reset"), false, !usual).on_hover_text(tr("Back to the FigCraft server")).clicked() {
+                    if crate::widgets::button(ui, tr("Reset"), false, !usual).on_hover_text(tr("Back to the BorniteUI server")).clicked() {
                         app.run("pref.publishServer", json!({}));
                     }
                 });
@@ -468,9 +468,9 @@ pub fn show(app: &mut FigApp, ctx: &Context) {
 /// suite's `AI-MCP` flag the person's own consent comes first (*Let AI agents use this window*,
 /// `connectAgents`, off by default, as PhotoCraft saves it), then the page's Allow Agent Control and
 /// Control Port. With the flag the ArtCraft Launcher's switch decides (the page has no switch of
-/// its own) and the page adds the folders, When FigCraft is closed and
+/// its own) and the page adds the folders, When BorniteUI is closed and
 /// the servers agents can reach. A change runs `pref.agents`, which keeps it in the preferences,
-/// where `figcraft-cli mcp` reads it too.
+/// where `borniteui-cli mcp` reads it too.
 #[cfg(not(target_arch = "wasm32"))]
 fn agent_settings(app: &mut FigApp, ctx: &Context) {
     use craft_automation::ui::agents::AgentsPage;
@@ -508,7 +508,7 @@ fn agent_settings(app: &mut FigApp, ctx: &Context) {
             return;
         }
         // The collaboration servers agents may join and publish to, as `--automation-allow-server`
-        // gives them to `figcraft-cli mcp`; none unless the person adds them.
+        // gives them to `borniteui-cli mcp`; none unless the person adds them.
         ui.add_space(8.0);
         ui.label(tr("Servers agents can reach"));
         next_servers = crate::widgets::multiline_field(
@@ -559,6 +559,7 @@ fn accent_color(app: &mut FigApp, ui: &mut egui::Ui) {
     ui.horizontal_wrapped(|ui| {
         for (name, hex) in figcraft_engine::ACCENT_PRESETS {
             let label = match name {
+                "bornite" => tr("Bornite"),
                 "green" => tr("Green"),
                 "blue" => tr("Blue"),
                 "purple" => tr("Purple"),

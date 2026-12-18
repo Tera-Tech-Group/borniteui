@@ -94,12 +94,12 @@ fn request_timeout(v: &Value, default: Duration) -> Duration {
 fn timeout_message(failure: &WaitFailure, needs_frame: bool, waited: Duration) -> String {
     let secs = waited.as_secs_f64().ceil();
     match failure {
-        WaitFailure::Disconnected => "the FigCraft window closed before answering".into(),
+        WaitFailure::Disconnected => "the BorniteUI window closed before answering".into(),
         WaitFailure::StillRunning => format!(
             "the app is still running this request after {secs} s: it will take effect when it finishes, but its reply is lost. Check the document before retrying"
         ),
         WaitFailure::Timeout if needs_frame => {
-            "timed out waiting for the UI: screenshots and input need the FigCraft window on screen (is it minimised or covered?)".into()
+            "timed out waiting for the UI: screenshots and input need the BorniteUI window on screen (is it minimised or covered?)".into()
         }
         WaitFailure::Timeout => {
             format!("timed out after {secs} s before the app started this request (it was busy, or its window isn't drawing): it was not applied")
@@ -424,7 +424,7 @@ fn serve_with_events(
                         v.get("token").and_then(Value::as_str).zip(token).is_some_and(|(given, want)| craft_control::auth::tokens_match(given, want));
                     if !carries {
                         // Nothing is queued before the token: refused, and the connection ends.
-                        let error = "this FigCraft control channel needs its token: send `\"token\"` with the first request, read from the token file the app wrote (docs/control-protocol.md)";
+                        let error = "this BorniteUI control channel needs its token: send `\"token\"` with the first request, read from the token file the app wrote (docs/control-protocol.md)";
                         writeln!(out, "{}", json!({"id": id, "ok": false, "error": error}))?;
                         break;
                     }
@@ -568,7 +568,7 @@ pub fn forward_agents(
                     return;
                 }
                 let waits = request.deadline.map_or(TIMEOUT, |at| at.saturating_duration_since(Instant::now())).min(MAX_TIMEOUT);
-                // Every request `figcraft-cli mcp` sends comes wrapped with its roots, `events.poll` too.
+                // Every request `borniteui-cli mcp` sends comes wrapped with its roots, `events.poll` too.
                 let (params, within) = figcraft_engine::file_access::unwrap_within(request.params);
                 let reply = if request.method == figcraft_engine::file_access::WITHIN_PROBE {
                     json!({"ok": true, "result": {"within": true}})

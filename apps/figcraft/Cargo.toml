@@ -4,8 +4,12 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish = false
-description = "FigCraft desktop app"
-default-run = "figcraft"
+description = "BorniteUI desktop app"
+default-run = "borniteui"
+
+[[bin]]
+name = "borniteui"
+path = "src/main.rs"
 
 [lints]
 workspace = true
@@ -19,7 +23,7 @@ figcraft-text = { workspace = true }
 # Shared decision of who draws the window frame on Linux (compositor vs. app), replacing the
 # bespoke Wayland xdg-decoration probe. The `rev` is set in `[workspace.dependencies]`.
 craft-window = { workspace = true }
-# The suite's settings folder: `FIGCRAFT_CONFIG_DIR`, a portable marker, then the platform folder.
+# The suite's settings folder: `BORNITEUI_CONFIG_DIR`, a portable marker, then the platform folder.
 craft-settings = { workspace = true }
 # The project library's file: replaced atomically and flushed with its folder (src/projects_store.rs).
 craft-atomic = { workspace = true }
@@ -27,7 +31,7 @@ craft-atomic = { workspace = true }
 craft-nightly = { workspace = true }
 # The control channel's token and the ArtCraft Launcher's agents switch (src/agents.rs).
 craft-control = { workspace = true }
-# The agents channel's requests (`AgentLink`), forwarded to FigCraft's control methods.
+# The agents channel's requests (`AgentLink`), forwarded to BorniteUI's control methods.
 craft-automation = { workspace = true, features = ["agents", "ui"] }
 # The pen: its pressure, handed to the canvas each frame, and on native Wayland its pointer input (src/main.rs).
 craft-tablet = { workspace = true }
@@ -86,7 +90,7 @@ rustix = { version = "1.1", default-features = false, features = ["std", "proces
 pulseaudio = "0.3"
 pollster = "1"
 
-# Finder double-clicks, Open With, Dock drops and `open -a FigCraft file.figcraft` arrive as a
+# Finder double-clicks, Open With, Dock drops and `open -a BorniteUI file.figcraft` arrive as a
 # kAEOpenDocuments Apple event, which winit 0.30 doesn't handle. This crate (also used by GridCraft,
 # EffectCraft and PhotoCraft) registers the handler behind a safe API (Objective-C interop needs
 # unsafe, which the workspace forbids). Pinned exactly: review the diff before bumping.

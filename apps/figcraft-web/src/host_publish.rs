@@ -2,7 +2,7 @@
 //! request can start, and what to answer once the user and the server are done with it.
 //!
 //! The page can only ask for the Publish to server dialog for the open file, addressed to the server
-//! the page names for itself (`<meta name="figcraft-server">`, [`crate::query::page_server`]); the
+//! the page names for itself (`<meta name="borniteui-server">`, [`crate::query::page_server`]); the
 //! user still presses Publish there, and the dialog runs `collab.publish` as File ▸ Publish to
 //! server… does. The page hears `figcraft:published` with the file's links once the server has it,
 //! or `{ error }`: refused before anything changed, the dialog closed without publishing
@@ -11,7 +11,7 @@
 use figcraft_engine::live::{Live, SessionId, Status};
 
 /// The page names no server for itself.
-pub const NO_SERVER: &str = "this page names no server: add <meta name=\"figcraft-server\" content=\"wss://…/\">";
+pub const NO_SERVER: &str = "this page names no server: add <meta name=\"borniteui-server\" content=\"wss://…/\">";
 /// No document is open to publish.
 pub const NO_DOCUMENT: &str = "no document is open";
 /// Another `figcraft:publish` is still waiting for its answer.

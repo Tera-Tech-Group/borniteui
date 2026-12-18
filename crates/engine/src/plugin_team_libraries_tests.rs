@@ -1,7 +1,7 @@
 //! A plugin enables a team library (plugin API 11): `library.add` with a share link passes only for
 //! a library its manifest's `permissions.teamLibraries` names (or any on a server it names), once
 //! the user approved them on import; a session that reaches no server says why, and nothing
-//! undeclared is asked of any server. Enabling one from a real server: figcraft-server's
+//! undeclared is asked of any server. Enabling one from a real server: borniteui-server's
 //! `plugin_team_library_tests`.
 
 use std::sync::{Arc, Mutex};

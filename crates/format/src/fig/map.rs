@@ -1,5 +1,5 @@
 //! Decoded `.fig` message → REST API file JSON, which [`crate::rest`] then imports. The mapping
-//! is `craft_fig::rest`; FigCraft gives it its own connector routing and text measure, so an
+//! is `craft_fig::rest`; BorniteUI gives it its own connector routing and text measure, so an
 //! imported connector runs as one drawn here, and takes the networks it hands over.
 
 use craft_fig::rest::{self, Geometry, RouteEnd, Routing, SavedRuns, Side};
@@ -17,7 +17,7 @@ mod mind_maps;
 pub(crate) use guides::layer_guides;
 pub(crate) use mind_maps::MIND_NODE_STASH;
 
-/// FigCraft's board routing and text measure, for the mapping.
+/// BorniteUI's board routing and text measure, for the mapping.
 struct FigGeometry;
 
 fn end(e: RouteEnd) -> figcraft_doc::RouteEnd {
@@ -1111,8 +1111,8 @@ fn span(boundaries: &[f64], start: f64, end: Option<f64>) -> (usize, usize) {
     (first, last)
 }
 
-/// FigJam shapes whose generated records are complete are native board items in FigCraft. The
-/// shared mapper owns the neutral generated layers; this adapter supplies only FigCraft's board
+/// FigJam shapes whose generated records are complete are native board items in BorniteUI. The
+/// shared mapper owns the neutral generated layers; this adapter supplies only BorniteUI's board
 /// shape model, outline, and layout semantics.
 fn native_board_shapes(msg: &Kv, json: &mut Value, warnings: &mut Vec<String>) {
     let Some(changes) = msg.get("nodeChanges") else { return };
@@ -1132,7 +1132,7 @@ fn native_board_shapes(msg: &Kv, json: &mut Value, warnings: &mut Vec<String>) {
         };
         let kind = node.get("shapeWithTextType").and_then(Kv::str).unwrap_or("SQUARE");
         let Some(shape) = board_shape(kind) else {
-            warnings.push(format!("shape with text kind {} has no FigCraft outline; kept as a frame", crate::rest::props::clip_str(kind)));
+            warnings.push(format!("shape with text kind {} has no BorniteUI outline; kept as a frame", crate::rest::props::clip_str(kind)));
             continue;
         };
         // An outer text fallback means the generated body was absent or invalid. Keep the shared
@@ -1304,7 +1304,7 @@ fn page_transform(records: &std::collections::HashMap<String, &Kv>, id: &str) ->
 }
 
 /// A whiteboard file's connectors are native board connectors: the line the shared mapper drew
-/// stays, and the connector is attached to the layers it joins, so FigCraft routes it again when
+/// stays, and the connector is attached to the layers it joins, so BorniteUI routes it again when
 /// they move. A free end's point is in the connector's parent's space and becomes a page point;
 /// a labelled connector (a frame holding its line and label) becomes the line and a board label.
 /// Its saved control points go along on the page ([`crate::rest::connector_path`]), so a path
@@ -1351,7 +1351,7 @@ fn native_board_connectors(msg: &Kv, json: &mut Value, warnings: &mut Vec<String
                 && let Some((x, y)) = r.get("x").and_then(Kv::f64).zip(r.get("y").and_then(Kv::f64))
             {
                 out["at"] = serde_json::json!([x, y]);
-                // The side it leaves by, which FigCraft keeps for an end placed by hand.
+                // The side it leaves by, which BorniteUI keeps for an end placed by hand.
                 if let Some(side) = kept.get(side_key).and_then(Value::as_str).filter(|s| figcraft_doc::Side::from_id(s).is_some()) {
                     out["side"] = Value::String(side.to_ascii_lowercase());
                 }
@@ -1432,7 +1432,7 @@ fn native_board_connectors(msg: &Kv, json: &mut Value, warnings: &mut Vec<String
     attached
 }
 
-/// The plugin id and key under which a connector written by FigCraft keeps what the format has no
+/// The plugin id and key under which a connector written by BorniteUI keeps what the format has no
 /// field for: `reversedCaps` (`[start, end]`, which of its triangle caps are reversed) and
 /// `fromSide` / `toSide` (the side an end placed on its layer by hand leaves by), and `branch` (it
 /// is a mind map's branch, written as its connector because it carries a label).
@@ -1440,13 +1440,13 @@ pub(crate) const CONNECTOR_STASH: (&str, &str) = ("figcraft", "connector");
 /// Longest such plugin data read.
 const MAX_CONNECTOR_STASH: usize = 1024;
 
-/// What connector record `node` keeps for FigCraft ([`CONNECTOR_STASH`]); an empty object when
+/// What connector record `node` keeps for BorniteUI ([`CONNECTOR_STASH`]); an empty object when
 /// nothing, or nothing readable.
 fn kept_by_figcraft(node: &Kv) -> Value {
     figcraft_stash(node, CONNECTOR_STASH, MAX_CONNECTOR_STASH).unwrap_or_else(|| serde_json::json!({}))
 }
 
-/// The object record `node` keeps for FigCraft under plugin id and key `stash`, at most `max`
+/// The object record `node` keeps for BorniteUI under plugin id and key `stash`, at most `max`
 /// bytes long; `None` when it keeps none, or none readable.
 fn figcraft_stash(node: &Kv, stash: (&str, &str), max: usize) -> Option<Value> {
     let entry = node
@@ -1588,7 +1588,7 @@ fn uncount(warnings: &mut Vec<String>, what: &str, n: usize) {
 }
 
 /// The shared snapshot mapper omits a generated text child whose characters are blank (empty, or
-/// only spaces and line breaks). FigCraft still keeps that child on a native shape or sticky, with
+/// only spaces and line breaks). BorniteUI still keeps that child on a native shape or sticky, with
 /// those characters: they are returned when the body is complete and blank.
 fn generated_blank_body(node: &Kv) -> Option<String> {
     let bounds = node.get("derivedImmutableFrameData");
@@ -1652,7 +1652,7 @@ pub(super) const SHAPE_KINDS: [&str; 30] = [
     "OR",
 ];
 
-/// FigJam's `shapeWithTextType` values that have a corresponding FigCraft board outline.
+/// FigJam's `shapeWithTextType` values that have a corresponding BorniteUI board outline.
 pub(super) fn board_shape(kind: &str) -> Option<BoardShape> {
     Some(match kind {
         "SQUARE" => BoardShape::Rectangle,

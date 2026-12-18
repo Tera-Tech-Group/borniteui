@@ -835,7 +835,7 @@ impl<'a> Ctx<'a> {
         }
     }
 
-    /// The `board` field (a FigCraft extension): what the object is on a board. A sticky, shape,
+    /// The `board` field (a BorniteUI extension): what the object is on a board. A sticky, shape,
     /// code block (`language`), table or mind map node is set at once; a connector (a vector), a connector's label
     /// (a frame) or a stamp (a frame, `stamp` its kind) once every layer is in and what it names or
     /// sits on can be found; anything else, or junk, is ignored with a warning.

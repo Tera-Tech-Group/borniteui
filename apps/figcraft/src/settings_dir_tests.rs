@@ -23,10 +23,10 @@ fn root(name: &str) -> PathBuf {
 }
 
 /// What the rules see: the executable in `root/app`, the platform folder `platform`, and
-/// `FIGCRAFT_CONFIG_DIR` set to `config_dir` when given.
+/// `BORNITEUI_CONFIG_DIR` set to `config_dir` when given.
 fn probe(root: &Path, platform: Option<PathBuf>, config_dir: Option<&'static str>) -> Probe {
     Probe {
-        env: Box::new(move |name| config_dir.filter(|_| name == "FIGCRAFT_CONFIG_DIR").map(OsString::from)),
+        env: Box::new(move |name| config_dir.filter(|_| name == "BORNITEUI_CONFIG_DIR").map(OsString::from)),
         exe_dir: Some(root.join("app")),
         platform_config_dir: platform,
     }
@@ -45,7 +45,7 @@ fn loaded_name(dir: PathBuf) -> Option<String> {
 #[test]
 fn without_a_marker_the_settings_stay_where_they_always_were() {
     let root = root("installed");
-    let old = root.join("appdata").join("FigCraft");
+    let old = root.join("appdata").join("BorniteUI");
     write_prefs(&old, &prefs("Ada")).unwrap();
     let dir = settings_dir(&probe(&root, Some(root.join("appdata")), None));
     assert_eq!(dir, Some(old.clone()), "the folder every earlier version used");
@@ -57,7 +57,7 @@ fn without_a_marker_the_settings_stay_where_they_always_were() {
 #[test]
 fn a_portable_marker_keeps_the_settings_next_to_the_executable_and_takes_the_old_ones() {
     let root = root("portable");
-    let old = root.join("appdata").join("FigCraft");
+    let old = root.join("appdata").join("BorniteUI");
     write_prefs(&old, &prefs("Ada")).unwrap();
     std::fs::write(root.join("app").join("portable"), "").unwrap();
     let portable = root.join("app").join("config");
@@ -108,7 +108,7 @@ fn without_a_platform_folder_there_are_no_settings() {
 fn a_nightly_profile_replaces_every_stable_data_root() {
     let root = root("nightly");
     let profile = root.join("profiles").join("figcraft");
-    let stable = root.join("appdata").join("FigCraft");
+    let stable = root.join("appdata").join("BorniteUI");
     write_prefs(&stable, &prefs("stable user")).unwrap();
     // The portable marker would decide for a stable start; the profile decides instead.
     std::fs::write(root.join("app").join("portable"), "").unwrap();
@@ -119,5 +119,33 @@ fn a_nightly_profile_replaces_every_stable_data_root() {
     assert_eq!(nightly.root(), Some(profile.as_path()));
     assert_eq!(loaded_name(profile), None, "the stable preferences are not carried over");
     assert_eq!(loaded_name(stable), Some("stable user".into()), "and they stay where they were");
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+/// BorniteUI is a different product. `FIGCRAFT_CONFIG_DIR` and a FigCraft settings folder are not
+/// read, written, or migrated.
+#[test]
+fn figcraft_config_dir_and_figcraft_folders_are_ignored() {
+    let root = root("isolation");
+    let upstream = root.join("appdata").join("FigCraft");
+    write_prefs(&upstream, &prefs("figcraft-sentinel")).unwrap();
+    let sentinel = root.join("figcraft-sentinel-dir");
+    std::fs::create_dir_all(&sentinel).unwrap();
+    std::fs::write(sentinel.join("app.ron"), b"figcraft settings").unwrap();
+    let before = std::fs::read(sentinel.join("app.ron")).unwrap();
+    let platform = root.join("appdata");
+    let sentinel_env = sentinel.clone();
+    let probe = Probe {
+        env: Box::new(move |name| (name == "FIGCRAFT_CONFIG_DIR").then(|| OsString::from(sentinel_env.as_os_str()))),
+        exe_dir: Some(root.join("app")),
+        platform_config_dir: Some(platform.clone()),
+    };
+    let dir = settings_dir(&probe);
+    assert_eq!(dir, Some(platform.join("BorniteUI")), "the app uses its own folder");
+    assert_ne!(dir.as_deref(), Some(upstream.as_path()));
+    assert_ne!(dir.as_deref(), Some(sentinel.as_path()));
+    assert_eq!(std::fs::read(sentinel.join("app.ron")).unwrap(), before, "the sentinel file is unchanged");
+    assert_eq!(loaded_name(upstream.clone()), Some("figcraft-sentinel".into()), "FigCraft preferences stay put");
+    assert!(loaded_name(platform.join("BorniteUI")).is_none(), "nothing was copied out of FigCraft");
     let _ = std::fs::remove_dir_all(&root);
 }

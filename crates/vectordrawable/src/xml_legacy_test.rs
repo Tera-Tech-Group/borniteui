@@ -1,4 +1,4 @@
-// Test-only parity oracle: FigCraft XML writer before shared cutover.
+// Test-only parity oracle: BorniteUI XML writer before shared cutover.
 // Original writer by Filip Strajnar (8b5441eb), with subsequent contributor fixes.
 //! The pretty-printed XML: elements two spaces deeper per level, one attribute per line four
 //! spaces past its element (as Android Studio formats drawables). Numbers are compact (at most
