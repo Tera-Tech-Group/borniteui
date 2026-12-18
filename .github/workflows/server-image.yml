@@ -46,16 +46,16 @@ jobs:
           : "${DHI_USERNAME:?Configure DOCKERHUB_USERNAME for this repository}"
           : "${DHI_TOKEN:?Configure DOCKERHUB_TOKEN for this repository}"
           printf '%s' "$DHI_TOKEN" | docker login dhi.io -u "$DHI_USERNAME" --password-stdin
-      - run: docker build -f packaging/server/Dockerfile -t figcraft-server:ci .
+      - run: docker build -f packaging/server/Dockerfile -t borniteui-server:ci .
       - name: The container reports healthy
         run: |
-          docker run -d --name figcraft-server figcraft-server:ci
+          docker run -d --name borniteui-server borniteui-server:ci
           for _ in $(seq 60); do
-            status="$(docker inspect -f '{{.State.Health.Status}}' figcraft-server)"
+            status="$(docker inspect -f '{{.State.Health.Status}}' borniteui-server)"
             [ "$status" = healthy ] && exit 0
             [ "$status" = starting ] || break
             sleep 2
           done
-          docker logs figcraft-server
-          echo "::error::figcraft-server is $status, not healthy"
+          docker logs borniteui-server
+          echo "::error::borniteui-server is $status, not healthy"
           exit 1

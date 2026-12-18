@@ -1,6 +1,6 @@
 name: Nightly macOS build
 
-# Builds the unsigned Apple-silicon FigCraft Nightly (packaging/macos/nightly.sh) on a hosted macOS
+# Builds the unsigned Apple-silicon BorniteUI Nightly (packaging/macos/nightly.sh) on a hosted macOS
 # runner and checks the archive as the Launcher unpacks it, ending with the bundle's version query
 # (packaging/macos/nightly-verify.sh --expect unsigned). No secrets and no environment: the real Nightly
 # is signed and notarized by the shared release-ref signer (craft-common-actions), which calls
@@ -53,7 +53,7 @@ jobs:
         uses: storytold/craft-common-actions/actions/rust-channel@main
         with:
           targets: aarch64-apple-darwin
-      - uses: step-security/dtolnay-rust-toolchain@v1.0.0
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # 1.95.0
         with:
           toolchain: ${{ steps.rust.outputs.toolchain }}
           targets: ${{ steps.rust.outputs.targets }}
@@ -85,7 +85,7 @@ jobs:
       - name: Keep the unsigned archive
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: figcraft-nightly-macos-aarch64-unsigned
+          name: borniteui-nightly-macos-aarch64-unsigned
           path: ${{ runner.temp }}/nightly-dist/figcraft-${{ env.FIGCRAFT_VERSION }}-macos-aarch64-nightly.zip
           if-no-files-found: error
           retention-days: 7

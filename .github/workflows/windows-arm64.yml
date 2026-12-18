@@ -1,14 +1,9 @@
-# Windows on ARM: package the ARM64 release the way release.yml does (cross-compiled on an x64
-# runner, unsigned here), then install that MSI on a Windows 11 ARM64 runner, check the installed
-# binaries are ARM64, run the CLI natively, and uninstall. (A native ARM64 `cargo test` job is left
-# out for now: PdfCraft saw an intermittent access violation in egui UI tests there.)
 name: Windows ARM64
 
-# Nightly on main and on pushes to `release` (dependency and runner-image drift shows up within a
-# day, and always before a release ships), and on PRs that change the Windows packaging itself.
+# Cross-compile the unsigned ARM64 MSI on an x64 runner with the upstream Rust toolchain
+# action. The step-security fork of dtolnay/rust-toolchain refuses to run on a private
+# repository without a StepSecurity subscription.
 on:
-  schedule:
-    - cron: "41 4 * * *"
   push:
     branches: [release]
   pull_request:
@@ -17,19 +12,226 @@ on:
       - packaging/windows/**
   workflow_dispatch:
 
-concurrency:
-  group: windows-arm64-${{ github.ref }}
-  cancel-in-progress: true
-
 permissions:
   contents: read
 
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  # Sets init.defaultBranch for every git command in the jobs, so the `git init` that
+  # actions/checkout runs does not print the default branch name hint.
+  GIT_CONFIG_COUNT: 1
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
+
 jobs:
-  windows-arm64:
-    # Intentionally tracked at @main (not SHA-pinned) so org-wide CI improvements, security fixes, and build optimizations propagate without PR churn across all craftapp repos.
-    uses: storytold/craft-common-actions/.github/workflows/windows-arm64.yml@main
-    with:
-      app-name: figcraft
-      app-dir: FigCraft
-      install-relative-path: Programs/ArtCraft/FigCraft
-      install-scope: perUser
+  package:
+    name: package (cross-compiled on x64)
+    runs-on: windows-latest
+    # The build is usually cold: an app whose repository is near the 10 GB cache limit loses
+    # this job's cache before the next nightly run. A cold VectorCraft build took 81 minutes on
+    # 2026-11-30, and 90 minutes stopped three of its nightly runs. From 2026-12-06 to
+    # 2026-12-13 its builds took 76 to 113 minutes.
+    timeout-minutes: 180
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+          allowed-endpoints: >
+            *.amazontrust.com:80
+            esm.ubuntu.com:443
+            motd.ubuntu.com:443
+            *.crates.io:443
+            *.github.com:443
+            *.githubusercontent.com:443
+            api.github.com:443
+            crates.io:443
+            github.com:443
+            index.crates.io:443
+            objects.githubusercontent.com:443
+            release-assets.githubusercontent.com:443
+            static.crates.io:443
+            static.rust-lang.org:443
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check out craft-i18n
+        uses: storytold/craft-common-actions/actions/checkout-craft-i18n@main
+      - id: rust
+        uses: storytold/craft-common-actions/actions/rust-channel@main
+        with:
+          targets: aarch64-pc-windows-msvc
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # 1.95.0
+        with:
+          toolchain: ${{ steps.rust.outputs.toolchain }}
+          targets: ${{ steps.rust.outputs.targets }}
+          components: ${{ steps.rust.outputs.components }}
+      # The nightly run on main saves; pull requests and `release` restore it. A pull request's
+      # cache (about 0.7 GB) is visible to that pull request alone, and the apps' caches sit at
+      # the 10 GB limit, so each one evicted a cache main's gate restores.
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: windows-arm64-package
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Install WiX
+        uses: storytold/craft-common-actions/actions/install-wix@main
+        with:
+          wix-version: "5.0.2"
+      - name: Set up the shared signing script
+        # package.ps1 calls the same CRAFT_SIGN_SCRIPT as in a release. This job has no signing
+        # secrets, so the script leaves the files unsigned and, with CRAFT_ALLOW_UNSIGNED=1,
+        # prints a notice instead of a warning.
+        uses: storytold/craft-common-actions/actions/setup-windows-signing@main
+        with:
+          product-name: BorniteUI
+      - name: Build and package (unsigned)
+        shell: pwsh
+        env:
+          DIST: ${{ github.workspace }}\dist\arm64
+          CRAFT_ALLOW_UNSIGNED: '1'
+        run: ./packaging/windows/package.ps1 -Arch arm64
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: borniteui-windows-arm64
+          path: dist/arm64/*
+          if-no-files-found: error
+          retention-days: 7
+
+  install:
+    name: install and run on ARM64
+    needs: package
+    runs-on: windows-11-arm
+    timeout-minutes: 30
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+          allowed-endpoints: >
+            *.amazontrust.com:80
+            esm.ubuntu.com:443
+            motd.ubuntu.com:443
+            *.crates.io:443
+            *.github.com:443
+            *.githubusercontent.com:443
+            api.github.com:443
+            crates.io:443
+            github.com:443
+            index.crates.io:443
+            objects.githubusercontent.com:443
+            release-assets.githubusercontent.com:443
+            static.crates.io:443
+            static.rust-lang.org:443
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: borniteui-windows-arm64
+          path: dist
+      - name: Install the MSI, check it, run it, uninstall it
+        shell: pwsh
+        env:
+          APP_NAME: borniteui
+          APP_DIR: BorniteUI
+          MAIN_BINARY: borniteui.exe
+          CLI_BINARY: borniteui-cli.exe
+          IS_PER_USER: false
+          INSTALL_RELATIVE_PATH: Programs/Norite/BorniteUI
+          INSTALL_SCOPE: perUser
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $mainExeName = if ($env:MAIN_BINARY -ne '') { $env:MAIN_BINARY } else { "$env:APP_NAME.exe" }
+          $cliExeName = if ($env:CLI_BINARY -ne '') { $env:CLI_BINARY } else { "$env:APP_NAME-cli.exe" }
+          # Require single path components before installing or running anything.
+          foreach ($name in $env:APP_DIR, $mainExeName, $cliExeName) {
+            if ([string]::IsNullOrEmpty($name) -or $name -match '[<>:"/\\|?*\x00-\x1F]' -or $name -match '[. ]\z') {
+              throw 'app-dir and executable names must be nonempty names without paths, invalid Windows filename characters, or trailing dots/spaces'
+            }
+          }
+          # Keep display/registry/shortcut names separate from the nested install path.
+          $scope = [string]$env:INSTALL_SCOPE
+          if ($scope -notin '', 'perUser', 'perMachine') { throw 'install-scope must be perUser or perMachine' }
+          if ($env:IS_PER_USER -eq 'true' -and $scope -eq 'perMachine') { throw 'A per-user-only installer cannot request machine scope' }
+          $perUser = $scope -eq 'perUser' -or ($scope -eq '' -and $env:IS_PER_USER -eq 'true')
+          $relativePath = [string]$env:INSTALL_RELATIVE_PATH
+          if (-not $relativePath) { $relativePath = if ($perUser) { "Programs\$env:APP_DIR" } else { $env:APP_DIR } }
+          # Split with StringSplitOptions.None so leading, trailing and doubled separators fail.
+          $parts = $relativePath.Split([char[]]@('/', '\'), [StringSplitOptions]::None)
+          foreach ($part in $parts) {
+            if ([string]::IsNullOrEmpty($part) -or $part -in '.', '..' -or $part -match '[<>:"|?*\x00-\x1F]' -or $part -match '[. ]\z') {
+              throw 'install-relative-path must contain only safe relative Windows path components'
+            }
+          }
+          $installDirectory = if ($perUser) { $env:LOCALAPPDATA } else { $env:ProgramFiles }
+          foreach ($part in $parts) { $installDirectory = Join-Path $installDirectory $part }
+          $scopeProperties = @()
+          if ($scope -eq 'perUser') { $scopeProperties = @('ALLUSERS=2', 'MSIINSTALLPERUSER=1') }
+          if ($scope -eq 'perMachine') { $scopeProperties = @('ALLUSERS=1', 'MSIINSTALLPERUSER=""') }
+          $msi = (Get-ChildItem dist/*.msi | Select-Object -First 1).FullName
+
+          if ($env:IS_PER_USER -eq "true") {
+            $startLnk = Join-Path ([Environment]::GetFolderPath('Programs')) "$env:APP_DIR.lnk"
+            $deskLnk = Join-Path ([Environment]::GetFolderPath('Desktop')) "$env:APP_DIR.lnk"
+            $key = "HKCU:\Software\Learning Machines LLC\$env:APP_DIR"
+            function Install([string[]] $props) {
+              $p = Start-Process msiexec.exe -ArgumentList (@('/i', "`"$msi`"", '/qn', '/l*v', 'install.log') + $scopeProperties + $props) -Wait -PassThru
+              if ($p.ExitCode -ne 0) { Get-Content install.log -Tail 60; throw "msiexec /i exited $($p.ExitCode)" }
+            }
+            function Uninstall([string] $exe) {
+              $p = Start-Process msiexec.exe -ArgumentList '/x', "`"$msi`"", '/qn' -Wait -PassThru
+              if ($p.ExitCode -ne 0) { throw "msiexec /x exited $($p.ExitCode)" }
+              foreach ($left in $exe, $startLnk, $deskLnk) { if (Test-Path -LiteralPath $left) { throw "uninstall left $left behind" } }
+              if ((Get-ItemProperty -LiteralPath $key -ErrorAction SilentlyContinue).InstallDir) { throw "uninstall left InstallDir in $key" }
+              Write-Output 'ok uninstalled'
+            }
+            function Expect([bool] $ok, [string] $what) { if (-not $ok) { Get-Content install.log -Tail 60; throw $what }; Write-Output "ok $what" }
+
+            Install @()
+            $exe = Join-Path $installDirectory $mainExeName
+            Expect (Test-Path -LiteralPath $exe) "installed in default folder: $exe"
+            $bytes = [System.IO.File]::ReadAllBytes($exe)
+            $machine = [BitConverter]::ToUInt16($bytes, [BitConverter]::ToInt32($bytes, 0x3C) + 4)
+            Expect ($machine -eq 0xAA64) "the exe is ARM64 (machine 0x$('{0:X}' -f $machine))"
+            Expect (Test-Path -LiteralPath $startLnk) "Start Menu shortcut: $startLnk"
+            Expect (Test-Path -LiteralPath $deskLnk) "desktop shortcut: $deskLnk"
+            Uninstall $exe
+
+            $dir = Join-Path $env:LOCALAPPDATA "$env:APP_DIR Test Folder"
+            Install @("INSTALLFOLDER=`"$dir\`"", 'INSTALLDESKTOPSHORTCUT=0')
+            $exe = Join-Path $dir $mainExeName
+            Expect (Test-Path -LiteralPath $exe) "installed in chosen folder: $exe"
+            Expect (Test-Path -LiteralPath $startLnk) "Start Menu shortcut: $startLnk"
+            Expect (-not (Test-Path -LiteralPath $deskLnk)) 'no desktop shortcut when not wanted'
+            Uninstall $exe
+            Expect (-not (Test-Path -LiteralPath $dir)) 'uninstall removed chosen folder'
+          } else {
+            $p = Start-Process msiexec.exe -ArgumentList (@('/i', "`"$msi`"", '/qn', '/l*v', 'install.log') + $scopeProperties) -Wait -PassThru
+            if ($p.ExitCode -ne 0) { Get-Content install.log -Tail 60; throw "msiexec /i exited $($p.ExitCode)" }
+            $dir = $installDirectory
+
+            $exeList = @($mainExeName)
+            if ($cliExeName -ne '' -and $cliExeName -ne $mainExeName) {
+              $exeList += $cliExeName
+            }
+            foreach ($exe in $exeList) {
+              $path = Join-Path $dir $exe
+              if (-not (Test-Path -LiteralPath $path)) { throw "$exe not installed in $dir" }
+              $bytes = [System.IO.File]::ReadAllBytes($path)
+              $machine = [BitConverter]::ToUInt16($bytes, [BitConverter]::ToInt32($bytes, 0x3C) + 4)
+              if ($machine -ne 0xAA64) { throw "$exe is for machine 0x$('{0:X}' -f $machine), not ARM64" }
+              Write-Output "ok $path (ARM64)"
+            }
+
+            if ($cliExeName -ne '') {
+              $cli = Join-Path $dir $cliExeName
+              if (Test-Path -LiteralPath $cli) {
+                $out = & $cli --version 2>&1 | Out-String
+                if ($LASTEXITCODE -ne 0) { Write-Output $out; throw "$cli --version exited $LASTEXITCODE" }
+                Write-Output "ok $cliExeName --version: $($out.Trim())"
+              }
+            }
+
+            $p = Start-Process msiexec.exe -ArgumentList '/x', "`"$msi`"", '/qn' -Wait -PassThru
+            if ($p.ExitCode -ne 0) { throw "msiexec /x exited $($p.ExitCode)" }
+            if (Test-Path -LiteralPath (Join-Path $dir $mainExeName)) { throw "uninstall left $mainExeName behind" }
+            Write-Output 'ok uninstalled'
+          }
