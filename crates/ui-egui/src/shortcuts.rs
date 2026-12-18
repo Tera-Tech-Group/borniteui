@@ -927,11 +927,7 @@ fn text_keys(app: &mut FigApp, ctx: &Context, events: &[Event], ime_input: Optio
             continue;
         }
         match ev {
-            Event::Text(t) => {
-                if !std::mem::take(&mut skip_text) {
-                    insert_text(app, ctx, t);
-                }
-            }
+            Event::Text(t) if !std::mem::take(&mut skip_text) => insert_text(app, ctx, t),
             Event::Ime(ime) => ime_event(app, ctx, ime),
             Event::Paste(t) => paste_text(app, ctx, t, match_style),
             // An image copied in another app, while typing in a mind map node: it goes on the node.

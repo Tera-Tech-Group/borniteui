@@ -449,11 +449,10 @@ fn type_settings(
             w,
         ) {
             Some(1) if truncating != Some(true) => app.set_props(ids, json!({"textAutoResize": "truncate"})),
-            Some(0) if resize == Some(TextAutoResize::Height) => {
-                if truncating == Some(true) {
-                    app.set_props(ids, json!({"maxLines": 0}));
-                }
+            Some(0) if resize == Some(TextAutoResize::Height) && truncating == Some(true) => {
+                app.set_props(ids, json!({"maxLines": 0}));
             }
+            Some(0) if resize == Some(TextAutoResize::Height) => {}
             Some(0) if resize != Some(TextAutoResize::WidthAndHeight) => app.set_props(ids, json!({"textAutoResize": "none"})),
             _ => {}
         }
