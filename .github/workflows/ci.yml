@@ -1,7 +1,8 @@
 name: CI
 
-# Quality gates for every push to main and every pull request (`cargo xtask ci`), through the
-# suite's shared gate workflow in craft-common-actions.
+# Quality gates for every push to main and every pull request (`cargo xtask ci`) on a
+# GitHub-hosted runner. This repository does not use the suite's shared gate: that workflow
+# selects a self-hosted runner label that is not registered here, so main pushes stayed queued.
 on:
   push:
     branches: [main]
@@ -16,16 +17,52 @@ concurrency:
   group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  GIT_CONFIG_COUNT: 1
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
+
 jobs:
   gate:
-    # Tracks @main so suite-wide CI fixes reach every app without a PR in each repository.
-    uses: storytold/craft-common-actions/.github/workflows/gate.yml@main
-    with:
-      os: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && '["artcraft-k8s-main"]' || '["ubuntu-24.04"]' }}
+    name: cargo xtask ci
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
       # Combined Latin presentation and core UI catalog. Required web builds enforce
       # Inter Regular/SemiBold and Noto Sans Georgian Regular after asset-policy filtering.
-      craft-fonts-ref: 24784f1552471dad877558495d2f3acfc50430c5
-      require-craft-fonts: true
-      packages: >-
-        libxkbcommon-dev libwayland-dev libx11-dev libxrandr-dev libxi-dev libgl1-mesa-dev
-        libgtk-3-dev
+      - name: Check out craft-fonts
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: storytold/craft-fonts
+          ref: 24784f1552471dad877558495d2f3acfc50430c5
+          path: craft-fonts
+          persist-credentials: false
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libxkbcommon-dev libwayland-dev libx11-dev libxrandr-dev libxi-dev libgl1-mesa-dev \
+            libgtk-3-dev
+      - uses: dtolnay/rust-toolchain@v1
+        with:
+          toolchain: "1.95.0"
+          targets: wasm32-unknown-unknown
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2.9.3
+        with:
+          key: ci-ubuntu-24.04
+          save-if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+      - name: cargo xtask ci
+        env:
+          CRAFT_FONTS_DIR: ${{ github.workspace }}/craft-fonts
+          CRAFT_FONTS_REQUIRED: "1"
+        run: cargo xtask ci

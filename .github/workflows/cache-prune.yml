@@ -1,10 +1,9 @@
 name: Cache prune
 
-# Deletes main's dependency-cache entries that a newer entry replaced (after a toolchain or
-# lockfile update) and no run has used since, so the repository stays within its 10 GB Actions
-# cache budget, where GitHub evicts entries a run still needs. It runs once after every main CI
-# attempt, re-runs of failed jobs and canceled runs included (craft-common-actions
-# actions/cache-prune).
+# Deletes main's dependency-cache entries that a newer entry of the same family replaced, so the
+# repository stays within its 10 GB Actions cache budget. A family is the cache key with trailing
+# hexadecimal chunks removed (the hashes a Rust cache appends). The newest entry of each family
+# stays. A failed pass warns; the next run tries again.
 on:
   workflow_run:
     workflows: [CI]
@@ -25,10 +24,18 @@ jobs:
       actions: write
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@v2.23.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
-      # A failed pass warns; the next run's prune deletes what it missed.
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
       - name: Prune replaced cache entries
-        uses: storytold/craft-common-actions/actions/cache-prune@main
         continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api --paginate "/repos/${GITHUB_REPOSITORY}/actions/caches?per_page=100&ref=refs/heads/main" \
+            --jq '.actions_caches[] | [.id, .key, .created_at] | @tsv' >"${RUNNER_TEMP}/caches.tsv"
+          python3 .github/scripts/prune-actions-cache.py

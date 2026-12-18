@@ -2,9 +2,7 @@ name: Nightly macOS build
 
 # Builds the unsigned Apple-silicon BorniteUI Nightly (packaging/macos/nightly.sh) on a hosted macOS
 # runner and checks the archive as the Launcher unpacks it, ending with the bundle's version query
-# (packaging/macos/nightly-verify.sh --expect unsigned). No secrets and no environment: the real Nightly
-# is signed and notarized by the shared release-ref signer (craft-common-actions), which calls
-# packaging/macos/nightly-sign.sh.
+# (packaging/macos/nightly-verify.sh --expect unsigned). No secrets and no environment.
 on:
   # macOS runners are shared with release builds: pull requests run this only with the `full-ci`
   # label, never by changed paths. `labeled` so adding it starts a run.
@@ -34,30 +32,33 @@ jobs:
       CARGO_TERM_COLOR: always
       CARGO_INCREMENTAL: 0
       RUST_BACKTRACE: 1
+      GIT_CONFIG_COUNT: 1
+      GIT_CONFIG_KEY_0: init.defaultBranch
+      GIT_CONFIG_VALUE_0: main
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@v2.23.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      # The same craft-fonts commit the Nightly producer pins (nightly.yml craft-fonts-ref), so the
-      # bundle's notices and fonts match a shipped build.
+      # The same craft-fonts commit the release builds pin, so the bundle's notices and fonts match.
       - name: Check out craft-fonts
-        uses: storytold/craft-common-actions/actions/checkout-craft-fonts@main
+        uses: actions/checkout@v7.0.1
         with:
+          repository: storytold/craft-fonts
           ref: 24784f1552471dad877558495d2f3acfc50430c5
-      - uses: storytold/craft-common-actions/actions/checkout-craft-i18n@main
-      - id: rust
-        uses: storytold/craft-common-actions/actions/rust-channel@main
+          path: craft-fonts
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@v1
         with:
+          toolchain: "1.95.0"
           targets: aarch64-apple-darwin
-      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # 1.95.0
+      - uses: Swatinem/rust-cache@v2.9.3
         with:
-          toolchain: ${{ steps.rust.outputs.toolchain }}
-          targets: ${{ steps.rust.outputs.targets }}
-          components: ${{ steps.rust.outputs.components }}
+          key: nightly-macos-aarch64
+          save-if: ${{ github.event_name != 'pull_request' }}
       # A version of the prepared Nightly form for this commit; the real one comes from the feed's
       # identity job. Only nightly.sh's input checks read it.
       - name: Prepare a Nightly identity for this commit

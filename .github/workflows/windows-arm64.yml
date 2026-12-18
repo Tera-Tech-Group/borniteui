@@ -1,8 +1,8 @@
 name: Windows ARM64
 
-# Cross-compile the unsigned ARM64 MSI on an x64 runner with the upstream Rust toolchain
-# action. The step-security fork of dtolnay/rust-toolchain refuses to run on a private
-# repository without a StepSecurity subscription.
+# Unsigned ARM64 MSI and portable zip, built natively on a GitHub-hosted Windows ARM runner.
+# Does not sign, tag, or publish a GitHub Release. The install job then installs the MSI,
+# checks the executables are ARM64, runs the CLI, and uninstalls.
 on:
   push:
     branches: [release]
@@ -15,86 +15,78 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: windows-arm64-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: 0
-  # Sets init.defaultBranch for every git command in the jobs, so the `git init` that
-  # actions/checkout runs does not print the default branch name hint.
   GIT_CONFIG_COUNT: 1
   GIT_CONFIG_KEY_0: init.defaultBranch
   GIT_CONFIG_VALUE_0: main
 
 jobs:
   package:
-    name: package (cross-compiled on x64)
-    runs-on: windows-latest
-    # The build is usually cold: an app whose repository is near the 10 GB cache limit loses
-    # this job's cache before the next nightly run. A cold VectorCraft build took 81 minutes on
-    # 2026-11-30, and 90 minutes stopped three of its nightly runs. From 2026-12-06 to
-    # 2026-12-13 its builds took 76 to 113 minutes.
+    name: package (native ARM64)
+    runs-on: windows-11-arm
     timeout-minutes: 180
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
-          allowed-endpoints: >
-            *.amazontrust.com:80
-            esm.ubuntu.com:443
-            motd.ubuntu.com:443
-            *.crates.io:443
-            *.github.com:443
-            *.githubusercontent.com:443
-            api.github.com:443
-            crates.io:443
-            github.com:443
-            index.crates.io:443
-            objects.githubusercontent.com:443
-            release-assets.githubusercontent.com:443
-            static.crates.io:443
-            static.rust-lang.org:443
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - name: Check out craft-i18n
-        uses: storytold/craft-common-actions/actions/checkout-craft-i18n@main
-      - id: rust
-        uses: storytold/craft-common-actions/actions/rust-channel@main
+      - name: Check out craft-fonts
+        uses: actions/checkout@v7.0.1
         with:
+          repository: storytold/craft-fonts
+          ref: 24784f1552471dad877558495d2f3acfc50430c5
+          path: craft-fonts
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@v1
+        with:
+          toolchain: "1.95.0"
           targets: aarch64-pc-windows-msvc
-      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # 1.95.0
-        with:
-          toolchain: ${{ steps.rust.outputs.toolchain }}
-          targets: ${{ steps.rust.outputs.targets }}
-          components: ${{ steps.rust.outputs.components }}
-      # The nightly run on main saves; pull requests and `release` restore it. A pull request's
-      # cache (about 0.7 GB) is visible to that pull request alone, and the apps' caches sit at
-      # the 10 GB limit, so each one evicted a cache main's gate restores.
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: Swatinem/rust-cache@v2.9.3
         with:
           key: windows-arm64-package
-          save-if: ${{ github.ref == 'refs/heads/main' }}
-      - name: Install WiX
-        uses: storytold/craft-common-actions/actions/install-wix@main
-        with:
-          wix-version: "5.0.2"
-      - name: Set up the shared signing script
-        # package.ps1 calls the same CRAFT_SIGN_SCRIPT as in a release. This job has no signing
-        # secrets, so the script leaves the files unsigned and, with CRAFT_ALLOW_UNSIGNED=1,
-        # prints a notice instead of a warning.
-        uses: storytold/craft-common-actions/actions/setup-windows-signing@main
-        with:
-          product-name: BorniteUI
+          save-if: ${{ github.event_name != 'pull_request' }}
+      - name: Install WiX 5.0.2
+        shell: pwsh
+        run: |
+          $tools = Join-Path $env:RUNNER_TEMP 'borniteui-wix'
+          dotnet tool install --tool-path $tools wix --version 5.0.2
+          if ($LASTEXITCODE -ne 0) { throw 'WiX installation failed.' }
+          $tools >> $env:GITHUB_PATH
+          & (Join-Path $tools 'wix.exe') extension add -g WixToolset.UI.wixext/5.0.2
+          if ($LASTEXITCODE -ne 0) { throw 'WiX UI extension installation failed.' }
+          & (Join-Path $tools 'wix.exe') extension add -g WixToolset.Util.wixext/5.0.2
+          if ($LASTEXITCODE -ne 0) { throw 'WiX Util extension installation failed.' }
       - name: Build and package (unsigned)
         shell: pwsh
         env:
-          DIST: ${{ github.workspace }}\dist\arm64
-          CRAFT_ALLOW_UNSIGNED: '1'
+          CRAFT_FONTS_DIR: ${{ github.workspace }}/craft-fonts
+          CRAFT_FONTS_REQUIRED: "1"
+          FIGCRAFT_BUILD_SHA: ${{ github.sha }}
         run: ./packaging/windows/package.ps1 -Arch arm64
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - name: Require the MSI and the portable zip
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $release = Join-Path $env:GITHUB_WORKSPACE 'dist/release'
+          $msis = @(Get-ChildItem -LiteralPath $release -Filter 'borniteui-*-windows-arm64.msi')
+          $zips = @(Get-ChildItem -LiteralPath $release -Filter 'borniteui-*-windows-arm64-portable.zip')
+          if ($msis.Count -ne 1) { throw "Expected exactly one MSI, found $($msis.Count)." }
+          if ($zips.Count -ne 1) { throw "Expected exactly one portable zip, found $($zips.Count)." }
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: borniteui-windows-arm64
-          path: dist/arm64/*
+          path: |
+            dist/release/borniteui-*-windows-arm64.msi
+            dist/release/borniteui-*-windows-arm64-portable.zip
           if-no-files-found: error
           retention-days: 7
 
@@ -105,25 +97,10 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
-          allowed-endpoints: >
-            *.amazontrust.com:80
-            esm.ubuntu.com:443
-            motd.ubuntu.com:443
-            *.crates.io:443
-            *.github.com:443
-            *.githubusercontent.com:443
-            api.github.com:443
-            crates.io:443
-            github.com:443
-            index.crates.io:443
-            objects.githubusercontent.com:443
-            release-assets.githubusercontent.com:443
-            static.crates.io:443
-            static.rust-lang.org:443
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - uses: actions/download-artifact@v8.0.2
         with:
           name: borniteui-windows-arm64
           path: dist
@@ -141,20 +118,17 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $mainExeName = if ($env:MAIN_BINARY -ne '') { $env:MAIN_BINARY } else { "$env:APP_NAME.exe" }
           $cliExeName = if ($env:CLI_BINARY -ne '') { $env:CLI_BINARY } else { "$env:APP_NAME-cli.exe" }
-          # Require single path components before installing or running anything.
           foreach ($name in $env:APP_DIR, $mainExeName, $cliExeName) {
             if ([string]::IsNullOrEmpty($name) -or $name -match '[<>:"/\\|?*\x00-\x1F]' -or $name -match '[. ]\z') {
               throw 'app-dir and executable names must be nonempty names without paths, invalid Windows filename characters, or trailing dots/spaces'
             }
           }
-          # Keep display/registry/shortcut names separate from the nested install path.
           $scope = [string]$env:INSTALL_SCOPE
           if ($scope -notin '', 'perUser', 'perMachine') { throw 'install-scope must be perUser or perMachine' }
           if ($env:IS_PER_USER -eq 'true' -and $scope -eq 'perMachine') { throw 'A per-user-only installer cannot request machine scope' }
           $perUser = $scope -eq 'perUser' -or ($scope -eq '' -and $env:IS_PER_USER -eq 'true')
           $relativePath = [string]$env:INSTALL_RELATIVE_PATH
           if (-not $relativePath) { $relativePath = if ($perUser) { "Programs\$env:APP_DIR" } else { $env:APP_DIR } }
-          # Split with StringSplitOptions.None so leading, trailing and doubled separators fail.
           $parts = $relativePath.Split([char[]]@('/', '\'), [StringSplitOptions]::None)
           foreach ($part in $parts) {
             if ([string]::IsNullOrEmpty($part) -or $part -in '.', '..' -or $part -match '[<>:"|?*\x00-\x1F]' -or $part -match '[. ]\z') {

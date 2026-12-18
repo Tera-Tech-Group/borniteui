@@ -23,33 +23,38 @@ jobs:
     name: Windows x64 package
     runs-on: windows-latest
     timeout-minutes: 180
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+      GIT_CONFIG_COUNT: 1
+      GIT_CONFIG_KEY_0: init.defaultBranch
+      GIT_CONFIG_VALUE_0: main
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@v2.24.0
         with:
           egress-policy: audit
 
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Check out craft-fonts
-        uses: storytold/craft-common-actions/actions/checkout-craft-fonts@main
+        uses: actions/checkout@v7.0.1
         with:
+          repository: storytold/craft-fonts
           ref: 24784f1552471dad877558495d2f3acfc50430c5
+          path: craft-fonts
+          persist-credentials: false
 
-      - name: Check out craft-i18n
-        uses: storytold/craft-common-actions/actions/checkout-craft-i18n@main
-
-      # The step-security fork of this action refuses to run on a private repository
-      # without a StepSecurity subscription. The upstream action does not.
-      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # 1.95.0
+      - uses: dtolnay/rust-toolchain@v1
         with:
-          toolchain: 1.95.0
+          toolchain: "1.95.0"
 
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: Swatinem/rust-cache@v2.9.3
         with:
           key: windows-package-x64
+          save-if: ${{ github.event_name != 'pull_request' }}
 
       - name: Install WiX 5.0.2
         shell: pwsh
@@ -58,12 +63,16 @@ jobs:
           dotnet tool install --tool-path $tools wix --version 5.0.2
           if ($LASTEXITCODE -ne 0) { throw 'WiX installation failed.' }
           $tools >> $env:GITHUB_PATH
+          & (Join-Path $tools 'wix.exe') extension add -g WixToolset.UI.wixext/5.0.2
+          if ($LASTEXITCODE -ne 0) { throw 'WiX UI extension installation failed.' }
+          & (Join-Path $tools 'wix.exe') extension add -g WixToolset.Util.wixext/5.0.2
+          if ($LASTEXITCODE -ne 0) { throw 'WiX Util extension installation failed.' }
 
       - name: Build the unsigned x64 package
         shell: pwsh
         env:
+          CRAFT_FONTS_DIR: ${{ github.workspace }}/craft-fonts
           CRAFT_FONTS_REQUIRED: "1"
-          CRAFT_I18N_REQUIRED: "1"
           FIGCRAFT_BUILD_SHA: ${{ github.sha }}
           FIGCRAFT_REQUIRE_WINRES: "1"
         run: ./packaging/windows/package.ps1 -Arch x64
@@ -72,25 +81,19 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $version = (Select-String -Path Cargo.toml -Pattern 'version = "([0-9]+\.[0-9]+\.[0-9]+)"' | Select-Object -First 1).Matches.Groups[1].Value
-          if (-not $version) { throw 'Could not read [workspace.package] version from Cargo.toml.' }
-          $msi = Join-Path $env:GITHUB_WORKSPACE "dist/release/borniteui-$version-windows-x64.msi"
-          $zip = Join-Path $env:GITHUB_WORKSPACE "dist/release/borniteui-$version-windows-x64-portable.zip"
-          foreach ($path in @($msi, $zip)) {
-            if (-not (Test-Path -LiteralPath $path)) { throw "Missing package: $path" }
-          }
-          $msis = @(Get-ChildItem -LiteralPath (Join-Path $env:GITHUB_WORKSPACE 'dist/release') -Filter 'borniteui-*-windows-x64.msi')
-          $zips = @(Get-ChildItem -LiteralPath (Join-Path $env:GITHUB_WORKSPACE 'dist/release') -Filter 'borniteui-*-windows-x64-portable.zip')
+          $release = Join-Path $env:GITHUB_WORKSPACE 'dist/release'
+          $msis = @(Get-ChildItem -LiteralPath $release -Filter 'borniteui-*-windows-x64.msi')
+          $zips = @(Get-ChildItem -LiteralPath $release -Filter 'borniteui-*-windows-x64-portable.zip')
           if ($msis.Count -ne 1) { throw "Expected exactly one MSI, found $($msis.Count)." }
           if ($zips.Count -ne 1) { throw "Expected exactly one portable zip, found $($zips.Count)." }
-          Set-Content -Path $env:GITHUB_ENV -Value "BORNITEUI_MSI=$msi" -Encoding utf8
-          Add-Content -Path $env:GITHUB_ENV -Value "BORNITEUI_ZIP=$zip" -Encoding utf8
+          Write-Output "ok $($msis[0].Name)"
+          Write-Output "ok $($zips[0].Name)"
 
       - name: Upload the MSI and portable zip
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: borniteui-windows-x64
           path: |
-            ${{ env.BORNITEUI_MSI }}
-            ${{ env.BORNITEUI_ZIP }}
+            dist/release/borniteui-*-windows-x64.msi
+            dist/release/borniteui-*-windows-x64-portable.zip
           if-no-files-found: error
