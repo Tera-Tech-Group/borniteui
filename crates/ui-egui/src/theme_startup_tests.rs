@@ -12,13 +12,19 @@ fn frame(ctx: &Context, app: &mut FigApp, system: Option<Theme>) {
     output.textures_delta.clear();
 }
 
+/// The palette a fresh app paints: the light or dark tokens, with the built-in BorniteUI accent.
+fn shown(dark: bool) -> Tokens {
+    let base = if dark { Tokens::dark() } else { Tokens::light() };
+    base.with_accent(crate::theme::accent_color(""))
+}
+
 #[test]
 fn fresh_app_uses_system_dark_theme_on_its_first_frame() {
     let ctx = crate::framework::headless_context();
     let mut app = FigApp::new(Session::empty(), Box::new(NoServices));
     frame(&ctx, &mut app, Some(Theme::Dark));
     assert!(app.ui.dark, "a first run must use the OS dark theme before drawing");
-    assert_eq!(Tokens::get(&ctx), Tokens::dark());
+    assert_eq!(Tokens::get(&ctx), shown(true));
     assert_eq!(app.session.prefs.theme, "system", "following the OS must remain a preference, not a saved snapshot");
 }
 
@@ -31,13 +37,13 @@ fn first_run_and_preferences_without_a_theme_follow_system_light() {
         let mut app = FigApp::new(session, Box::new(NoServices));
         frame(&ctx, &mut app, Some(Theme::Light));
         assert_eq!(app.session.prefs.theme, "system");
-        assert_eq!(Tokens::get(&ctx), Tokens::light());
+        assert_eq!(Tokens::get(&ctx), shown(false));
     }
 }
 
 #[test]
 fn saved_manual_themes_survive_startup_and_os_changes() {
-    for (saved, expected) in [("light", Tokens::light()), ("dark", Tokens::dark())] {
+    for (saved, expected) in [("light", shown(false)), ("dark", shown(true))] {
         let ctx = crate::framework::headless_context();
         let mut session = Session::empty();
         session.prefs = serde_json::from_value(json!({"theme": saved})).unwrap();
@@ -82,7 +88,7 @@ fn unavailable_system_theme_uses_the_existing_light_fallback() {
     let mut app = FigApp::new(Session::empty(), Box::new(NoServices));
     app.session.execute("view.themeSystem", &json!({})).unwrap();
     frame(&ctx, &mut app, None);
-    assert_eq!(Tokens::get(&ctx), Tokens::light());
+    assert_eq!(Tokens::get(&ctx), shown(false));
 }
 
 /// Services whose colour scheme answer stands in for the platform's (winit gives no theme on Linux
@@ -96,7 +102,7 @@ impl Services for Scheme {
 
 #[test]
 fn without_a_system_theme_the_colour_scheme_services_decide() {
-    for (dark, expected) in [(Some(true), Tokens::dark()), (Some(false), Tokens::light())] {
+    for (dark, expected) in [(Some(true), shown(true)), (Some(false), shown(false))] {
         let ctx = crate::framework::headless_context();
         let mut app = FigApp::new(Session::empty(), Box::new(Scheme(dark)));
         app.session.execute("view.themeSystem", &json!({})).unwrap();
@@ -123,7 +129,7 @@ fn manual_themes_ignore_the_colour_scheme_services() {
     let mut app = FigApp::new(Session::empty(), Box::new(Scheme(Some(false))));
     app.session.execute("view.themeDark", &json!({})).unwrap();
     frame(&ctx, &mut app, None);
-    assert_eq!(Tokens::get(&ctx), Tokens::dark());
+    assert_eq!(Tokens::get(&ctx), shown(true));
 }
 
 #[test]
@@ -135,14 +141,14 @@ fn the_accent_preference_recolours_both_themes_on_the_next_frame() {
         app.session.execute("pref.accentColor", &json!({"color": "blue"})).unwrap();
         frame(&ctx, &mut app, Some(os));
         let blue = Tokens::get(&ctx);
-        let builtin = if blue.dark { Tokens::dark() } else { Tokens::light() };
+        let builtin = shown(blue.dark);
         assert_eq!(blue.accent, crate::theme::accent_color("#0D99FF"));
         assert_ne!(blue.accent_strong, builtin.accent_strong, "outlines and handles follow the accent");
         assert_ne!(blue.focus, builtin.focus, "the focus ring follows it");
         assert_ne!(ctx.global_style().visuals.selection.bg_fill, builtin.accent.gamma_multiply(0.3), "so does the text selection");
         app.session.execute("pref.accentColor", &json!({"color": "default"})).unwrap();
         frame(&ctx, &mut app, Some(os));
-        assert_eq!(Tokens::get(&ctx), builtin, "back to the built-in green");
+        assert_eq!(Tokens::get(&ctx), builtin, "back to the BorniteUI accent");
     }
 }
 

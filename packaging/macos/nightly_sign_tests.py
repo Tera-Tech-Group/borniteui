@@ -24,7 +24,7 @@ PLIST = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(PLIST)
 COMMIT = "b" * 40
 VERSION = "0.18.1-nightly.20261124.4567.1.g" + COMMIT[:12]
-ASSET = f"figcraft-{VERSION}-macos-aarch64-nightly.zip"
+ASSET = f"borniteui-{VERSION}-macos-aarch64-nightly.zip"
 APP = "BorniteUI Nightly.app"
 APP_NOTICES = ("README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "ATTRIBUTION.md")
 OPTIONAL_NOTICES = ("LICENSE", "COPYRIGHT")
@@ -264,8 +264,10 @@ DETAILS = (f"Identifier=studio.norite.borniteui.nightly\nCodeDirectory v=20500 s
 class Checks(unittest.TestCase):
     def test_the_version_comes_only_from_a_prepared_nightly_asset_name(self):
         self.assertEqual(lib("mac_nightly_version_from_asset", ASSET), (0, VERSION))
-        for name in (f"figcraft-0.18.1-macos-aarch64.zip", f"figcraft-{VERSION}-macos-universal-nightly.zip",
-                     f"figcraft-{VERSION}-linux-x86_64-nightly.tar.gz", ASSET.replace(".g", ".x"), "../" + ASSET):
+        for name in (f"borniteui-0.18.1-macos-aarch64.zip", f"borniteui-{VERSION}-macos-universal-nightly.zip",
+                     f"borniteui-{VERSION}-linux-x86_64-nightly.tar.gz",
+                     f"figcraft-{VERSION}-macos-aarch64-nightly.zip",
+                     ASSET.replace(".g", ".x"), "../" + ASSET):
             with self.subTest(name=name):
                 self.assertNotEqual(lib("mac_nightly_version_from_asset", name)[0], 0)
 

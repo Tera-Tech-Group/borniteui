@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # App-owned GUI-only Nightly for macOS, compile step only (no signing material):
 #
-#   $DIST/figcraft-<version>-macos-$ARCH-nightly.zip   BorniteUI Nightly.app, unsigned
+#   $DIST/borniteui-<version>-macos-$ARCH-nightly.zip   BorniteUI Nightly.app, unsigned
 #
 # Usage: packaging/macos/nightly.sh --arch aarch64|x86_64
 #

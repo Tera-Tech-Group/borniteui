@@ -921,11 +921,10 @@ pub fn show(app: &mut FigApp, ui: &mut Ui) {
             place(app, &src, id, cx, cy);
         }
         Some(Act::Style(src, style)) => apply_style(app, &src, &style),
-        Some(Act::Hide(id, on)) => {
-            if !crate::menus::dev_mode_refuses(app, "component.hideWhenPublishing") {
-                app.run("component.hideWhenPublishing", json!({"ids": [id], "on": on}));
-            }
+        Some(Act::Hide(id, on)) if !crate::menus::dev_mode_refuses(app, "component.hideWhenPublishing") => {
+            app.run("component.hideWhenPublishing", json!({"ids": [id], "on": on}));
         }
+        Some(Act::Hide(..)) => {}
         Some(Act::OpenDocs(url)) => crate::component_panel::open_docs(app, &url),
         Some(Act::Toggle(id)) => {
             let mut c = collapsed;

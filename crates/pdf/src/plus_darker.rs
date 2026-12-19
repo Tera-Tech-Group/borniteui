@@ -73,7 +73,8 @@ pub(crate) fn own_layer(doc: &Document, n: &Node) -> bool {
     let plain_blend = matches!(n.blend, BlendMode::Normal | BlendMode::PassThrough);
     let opaque = n.opacity >= 0.999;
     let effects = || n.effects.iter().filter(|e| e.shows());
-    if !(opaque && plain_blend && !n.isolates_children()) {
+    let plain_opaque = opaque && plain_blend && !n.isolates_children();
+    if !plain_opaque {
         return true;
     }
     if effects().next().is_none() {

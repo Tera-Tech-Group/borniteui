@@ -418,11 +418,10 @@ fn install(s: &mut Session, p: &Value) -> Result<Value> {
         None => {}
     }
     match get(p, "teamLibraries") {
-        Some(shown) => {
-            if !approved_team_libraries(shown).is_some_and(|shown| same_team_libraries(&manifest, &shown)) {
-                return Err(fail("it enables other team libraries than the ones shown: review them and install it again"));
-            }
+        Some(shown) if !approved_team_libraries(shown).is_some_and(|shown| same_team_libraries(&manifest, &shown)) => {
+            return Err(fail("it enables other team libraries than the ones shown: review them and install it again"));
         }
+        Some(_) => {}
         None if !manifest.permissions.team_libraries.is_empty() && !same_permissions => {
             let shown: Vec<String> = entry
                 .team_libraries

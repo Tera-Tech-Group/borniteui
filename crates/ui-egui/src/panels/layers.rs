@@ -408,11 +408,10 @@ fn branch_header(app: &mut FigApp, ui: &mut Ui, head: Rect, rtl: bool) {
             }
         }
         Some(MenuAction::Review) => crate::branch_ui::open(app, None),
-        Some(MenuAction::Archive) => {
-            if app.run("branch.archive", json!({})).is_some() {
-                app.toast(tr("Branch archived"));
-            }
+        Some(MenuAction::Archive) if app.run("branch.archive", json!({})).is_some() => {
+            app.toast(tr("Branch archived"));
         }
+        Some(MenuAction::Archive) => {}
         Some(MenuAction::CreateBranch(uid, from_branch)) => {
             if from_branch {
                 crate::windows::focus_doc(app, ui.ctx(), uid);

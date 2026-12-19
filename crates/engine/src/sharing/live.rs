@@ -338,10 +338,8 @@ impl Live {
     /// when it hasn't.
     fn note_confirmed(&mut self) {
         match self.upload() {
-            Some(Upload::Saved) if self.syncing() => {
-                if self.unconfirmed_since.take().is_some() || self.confirmed_at.is_none() {
-                    self.confirmed_at = Some(crate::cmd::comment::now_secs());
-                }
+            Some(Upload::Saved) if self.syncing() && (self.unconfirmed_since.take().is_some() || self.confirmed_at.is_none()) => {
+                self.confirmed_at = Some(crate::cmd::comment::now_secs());
             }
             Some(Upload::Preparing | Upload::Uploading { .. } | Upload::Waiting { .. }) => {
                 self.unconfirmed_since.get_or_insert_with(web_time::Instant::now);

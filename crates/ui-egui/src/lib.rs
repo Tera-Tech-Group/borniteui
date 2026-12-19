@@ -5,12 +5,13 @@
 //! below this crate knows about egui, so the frontend can be replaced.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
+/// Where a person reads about BorniteUI releases.
+#[cfg(not(target_arch = "wasm32"))]
+pub const RELEASES_PAGE: &str = "https://norite.studio/borniteui";
+
 /// BorniteUI as craft-update knows it, with its 128 px icon and accent colour: the update
 /// prompt shows both, and an AppImage's menu entry gets the icon.
 #[cfg(not(target_arch = "wasm32"))]
-/// Where a person reads about BorniteUI releases. Not FigCraft's GitHub releases.
-pub const RELEASES_PAGE: &str = "https://norite.studio/borniteui";
-
 pub const UPDATE_APP: craft_update::app::App = craft_update::app::App {
     id: "borniteui",
     name: "BorniteUI",

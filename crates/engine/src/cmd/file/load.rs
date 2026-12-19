@@ -11,7 +11,7 @@ pub(crate) fn recovered(path: &str) -> Result<(DocState, usize)> {
 /// A recovery copy's bytes as a document with unsaved changes and no path (the browser keeps its
 /// copies in the page's storage, not in files), and how many of its images weren't loaded.
 pub(crate) fn recovered_from(bytes: &[u8]) -> Result<(DocState, usize)> {
-    let loaded = figcraft_format::load_bytes_with_versions(bytes).map_err(|e| EngineError::Other(e.to_string()))?;
+    let loaded = figcraft_format::load_bytes_with_versions(bytes).map_err(|e| EngineError::Other(figcraft_format::error_text(&e)))?;
     let left_out = loaded.images_past_budget;
     Ok((DocState::new(loaded.doc, None).with_versions(loaded.versions).with_branches(loaded.branches).unsaved(), left_out))
 }
@@ -177,7 +177,7 @@ fn load_any(
                 optical_size_follows_text_size(&mut doc);
                 return Ok((figcraft_format::Loaded { issues: warnings, ..doc.into() }, true, false));
             }
-            let mut loaded = figcraft_format::load_bytes_with_versions(bytes).map_err(|e| EngineError::Other(e.to_string()))?;
+            let mut loaded = figcraft_format::load_bytes_with_versions(bytes).map_err(|e| EngineError::Other(figcraft_format::error_text(&e)))?;
             // Older files saved an untouched default title even after the user chose a filename.
             if loaded.doc.name.is_empty() || loaded.doc.name == "Untitled" {
                 loaded.doc.name = file_stem(name_hint);
@@ -492,7 +492,7 @@ pub(crate) fn load_fig_pasted(
     renditions: &figcraft_format::rest::SourceRenditions,
 ) -> Option<Result<figcraft_format::Loaded>> {
     let r = figcraft_format::fig::try_import_pasted_with_renditions(bytes, name, image, renditions)?;
-    Some(r.map_err(|e| EngineError::Other(e.to_string())).map(|(mut doc, warnings)| {
+    Some(r.map_err(|e| EngineError::Other(figcraft_format::error_text(&e))).map(|(mut doc, warnings)| {
         link_instances(&mut doc, true);
         installed_fonts_first();
         optical_size_follows_text_size(&mut doc);
@@ -505,15 +505,19 @@ fn load_fig_with_budget(bytes: &[u8], name: &str, higher: bool) -> Option<Result
         return None;
     }
     let r = figcraft_format::fig::import_with_budget(bytes, name, higher);
-    Some(r.map_err(|e| if e.retryable { EngineError::FigImportBudget(e.error.to_string()) } else { EngineError::Other(e.error.to_string()) }).map(
-        |mut imported| {
+    Some(
+        r.map_err(|e| {
+            let message = figcraft_format::error_text(&e.error);
+            if e.retryable { EngineError::FigImportBudget(message) } else { EngineError::Other(message) }
+        })
+        .map(|mut imported| {
             link_instances(&mut imported.doc, true);
             crate::board::settle_imported(&mut imported.doc);
             installed_fonts_first();
             optical_size_follows_text_size(&mut imported.doc);
             (figcraft_format::Loaded { issues: imported.warnings, ..imported.doc.into() }, imported.retryable)
-        },
-    ))
+        }),
+    )
 }
 
 /// The most layers all of a Penpot file's raw SVG placeholders may expand to together.
