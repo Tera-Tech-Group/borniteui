@@ -194,11 +194,7 @@ fn about_body(ui: &mut egui::Ui, t: &Tokens) {
     ui.hyperlink_to("norite.studio/borniteui", "https://norite.studio/borniteui");
     ui.hyperlink_to("norite.studio/docs/borniteui", "https://norite.studio/docs/borniteui");
     ui.add_space(8.0);
-    ui.label(
-        RichText::new(tr("Dual-licensed MIT OR Apache-2.0. Based on FigCraft by the ArtCraft team and contributors."))
-            .color(t.text_secondary)
-            .font(regular(11.0)),
-    );
+    ui.label(RichText::new(tr("Dual-licensed MIT OR Apache-2.0.")).color(t.text_secondary).font(regular(11.0)));
 }
 
 /// Escape closes the topmost simple dialog (one without menus of its own), before the canvas's

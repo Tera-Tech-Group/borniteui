@@ -249,10 +249,12 @@ fn draw_modes_standing_tools_widen_the_strip_zoom_keeps_clear_of() {
 fn draw_modes_standing_tools_are_painted_above_the_pill() {
     let mut u = Ui::new(Session::new());
     click(&mut u, "Draw");
-    for (name, theme) in [("light", crate::theme::Tokens::light()), ("dark", crate::theme::Tokens::dark())] {
+    for (name, dark) in [("light", false), ("dark", true)] {
         u.app.session.prefs.theme = name.into();
         u.frame(vec![]);
         let all = all_buttons(&mut u);
+        let base = if dark { crate::theme::Tokens::dark() } else { crate::theme::Tokens::light() };
+        let theme = base.with_accent(crate::theme::accent_color(""));
         assert!(crate::theme::Tokens::get(&u.ctx) == theme, "the theme took");
         let get = |l: &str| all.iter().find(|(n, _)| n == l).map(|(_, r)| *r).unwrap_or_else(|| panic!("no {l} button"));
         let (mv, pen, pencil) = (get("Move"), get("Pen"), get("Pencil"));
