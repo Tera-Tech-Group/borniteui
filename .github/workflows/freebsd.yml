@@ -35,7 +35,7 @@ jobs:
     timeout-minutes: 360
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@v2.24.0
+        uses: step-security/harden-runner@v2.24.1
         with:
           egress-policy: audit
       - uses: actions/checkout@v7.0.1
@@ -57,7 +57,7 @@ jobs:
           sudo mkswap /swapfile-borniteui >/dev/null
           sudo swapon /swapfile-borniteui
       - name: Build, test, and package in FreeBSD 15.1
-        uses: step-security/freebsd-vm@v1.5.9
+        uses: step-security/freebsd-vm@v1.6.1
         with:
           release: "15.1"
           cpu: 4
